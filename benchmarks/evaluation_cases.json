@@ -1,0 +1,168 @@
+[
+  {
+    "id": "exact_audit_chain",
+    "category": "exact",
+    "task": "Improve AuditLogger.verify_chain",
+    "targets": [
+      ["security/audit.py", "AuditLogger.verify_chain"]
+    ]
+  },
+  {
+    "id": "exact_engine_discovery",
+    "category": "exact",
+    "task": "Refactor discover_engines",
+    "targets": [
+      ["engine/_discovery.py", "discover_engines"]
+    ]
+  },
+  {
+    "id": "exact_event_publish",
+    "category": "exact",
+    "task": "Improve EventBus.publish",
+    "targets": [
+      ["core/events.py", "EventBus.publish"]
+    ]
+  },
+  {
+    "id": "exact_config_write",
+    "category": "exact",
+    "task": "Refactor AgentConfigEvolver.write_config",
+    "targets": [
+      ["learning/agents/agent_evolver.py", "AgentConfigEvolver.write_config"]
+    ]
+  },
+  {
+    "id": "exact_async_client",
+    "category": "exact",
+    "task": "Improve AsyncHTTPEngineMixin._get_async_client",
+    "targets": [
+      ["engine/_http_async.py", "AsyncHTTPEngineMixin._get_async_client"]
+    ]
+  },
+  {
+    "id": "natural_token_estimation",
+    "category": "natural",
+    "task": "Calculate how many tokens a conversation will consume before inference",
+    "targets": [
+      ["engine/_base.py", "estimate_prompt_tokens"]
+    ]
+  },
+  {
+    "id": "natural_gpu_detection",
+    "category": "natural",
+    "task": "Recognize Radeon graphics hardware on the local machine",
+    "targets": [
+      ["core/config.py", "_detect_amd_gpu"]
+    ]
+  },
+  {
+    "id": "natural_email_polling",
+    "category": "natural",
+    "task": "Periodically receive incoming messages from an IMAP mailbox",
+    "targets": [
+      ["channels/email_channel.py", "EmailChannel._imap_poll_loop"]
+    ]
+  },
+  {
+    "id": "natural_due_tasks",
+    "category": "natural",
+    "task": "Find scheduled jobs whose execution time has arrived",
+    "targets": [
+      ["scheduler/store.py", "SchedulerStore.get_due_tasks"]
+    ]
+  },
+  {
+    "id": "natural_skill_discovery",
+    "category": "natural",
+    "task": "Learn reusable capabilities from previous agent execution traces",
+    "targets": [
+      ["learning/agents/skill_discovery.py", "SkillDiscovery.analyze_traces"]
+    ]
+  },
+  {
+    "id": "cross_scheduler",
+    "category": "cross_module",
+    "task": "Improve scheduled task creation and database persistence",
+    "targets": [
+      ["scheduler/scheduler.py", "TaskScheduler.create_task"],
+      ["scheduler/store.py", "SchedulerStore.save_task"]
+    ]
+  },
+  {
+    "id": "cross_model_catalog",
+    "category": "cross_module",
+    "task": "Improve model discovery and merging discovered models into the catalog",
+    "targets": [
+      ["engine/_discovery.py", "discover_models"],
+      ["intelligence/model_catalog.py", "merge_discovered_models"]
+    ]
+  },
+  {
+    "id": "cross_security",
+    "category": "cross_module",
+    "task": "Inspect outbound data security checks and audit logging",
+    "targets": [
+      ["security/boundary.py", "BoundaryGuard.check_outbound"],
+      ["security/audit.py", "AuditLogger.log"]
+    ]
+  },
+  {
+    "id": "cross_speech",
+    "category": "cross_module",
+    "task": "Improve speech backend selection and Deepgram transcription",
+    "targets": [
+      ["speech/_discovery.py", "get_speech_backend"],
+      ["speech/deepgram.py", "DeepgramSpeechBackend.transcribe"]
+    ]
+  },
+  {
+    "id": "cross_toml",
+    "category": "cross_module",
+    "task": "Improve TOML configuration value formatting and file writing",
+    "targets": [
+      ["learning/agents/agent_evolver.py", "_format_toml_value"],
+      ["learning/agents/agent_evolver.py", "_write_toml"]
+    ]
+  },
+  {
+    "id": "ambiguous_discord",
+    "category": "ambiguous",
+    "task": "Discord keeps losing its connection",
+    "targets": [
+      ["channels/discord_channel.py", "DiscordChannel._gateway_loop"],
+      ["channels/discord_channel.py", "DiscordChannel._run_gateway_lifecycle"]
+    ]
+  },
+  {
+    "id": "ambiguous_network",
+    "category": "ambiguous",
+    "task": "Determine whether a remote endpoint belongs to the local network",
+    "targets": [
+      ["core/_network.py", "endpoint_is_local_network"]
+    ]
+  },
+  {
+    "id": "ambiguous_permissions",
+    "category": "ambiguous",
+    "task": "Agents sometimes perform actions they should not be allowed to perform",
+    "targets": [
+      ["security/capabilities.py", "CapabilityPolicy.check"]
+    ]
+  },
+  {
+    "id": "ambiguous_learning",
+    "category": "ambiguous",
+    "task": "Measure whether the learning process produces correct answers",
+    "targets": [
+      ["learning/agents/ace_optimizer.py", "_TraceDataProcessor.evaluate_accuracy"]
+    ]
+  },
+  {
+    "id": "ambiguous_shutdown",
+    "category": "ambiguous",
+    "task": "The application hangs when asynchronous background work is stopped",
+    "targets": [
+      ["engine/_async_loop.py", "AsyncLoopRunner.shutdown"]
+    ]
+  }
+]
