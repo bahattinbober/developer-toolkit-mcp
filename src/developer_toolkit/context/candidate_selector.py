@@ -5,52 +5,14 @@ import os
 from pathlib import Path
 
 from developer_toolkit.config import ToolkitConfig
+from developer_toolkit.context.ranking import score_candidate
 from developer_toolkit.context.task_analyzer import (
     TaskAnalysis,
-    split_identifier,
 )
 from developer_toolkit.security.paths import resolve_workspace
 from developer_toolkit.security.secure_open import open_workspace_file
 from developer_toolkit.tools.project import IGNORED_DIRS, SENSITIVE_NAMES
 from developer_toolkit.tools.symbols import extract_symbols
-
-
-def match_symbol(symbol, file, analysis):
-    """Return preliminary relevance score and matching evidence."""
-
-    name = symbol["name"].casefold()
-    qualified = symbol["qualified_name"].casefold()
-
-    parts = {part.casefold() for part in split_identifier(symbol["qualified_name"])}
-
-    score = 0
-    reasons = []
-
-    if file in analysis.file_paths:
-        score += 100
-        reasons.append("explicit_file")
-
-    for identifier in analysis.identifiers:
-        term = identifier.casefold()
-
-        if term == qualified:
-            score += 80
-            reasons.append(f"qualified:{identifier}")
-        elif term == name:
-            score += 60
-            reasons.append(f"identifier:{identifier}")
-
-    for keyword in analysis.keywords:
-        term = keyword.casefold()
-
-        if term == name:
-            score += 20
-            reasons.append(f"name:{keyword}")
-        elif term in parts:
-            score += 10
-            reasons.append(f"keyword:{keyword}")
-
-    return score, reasons
 
 
 def select_candidates(
@@ -133,7 +95,7 @@ def select_candidates(
             analyzed += 1
 
             for symbol in symbols:
-                score, reasons = match_symbol(symbol, relative, analysis)
+                score, reasons = score_candidate(symbol, relative, analysis)
 
                 if score <= 0:
                     continue
