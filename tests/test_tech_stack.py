@@ -7,9 +7,7 @@ from developer_toolkit.tools.tech_stack import detect_tech_stack
 
 
 def detect(path):
-    return json.loads(
-        detect_tech_stack(ToolkitConfig(workspace=path))
-    )
+    return json.loads(detect_tech_stack(ToolkitConfig(workspace=path)))
 
 
 def test_empty_workspace(tmp_path):
@@ -39,14 +37,9 @@ def test_multiple_technologies(tmp_path):
 
     result = detect(tmp_path)
 
-    names = {
-        item["name"]
-        for item in result["technologies"]
-    }
+    names = {item["name"] for item in result["technologies"]}
 
-    assert names == {
-        "Node.js", "TypeScript", "Next.js"
-    }
+    assert names == {"Node.js", "TypeScript", "Next.js"}
 
 
 def test_multiple_evidence_files(tmp_path):
@@ -93,3 +86,104 @@ def test_directory_not_detected_as_file(tmp_path):
     (tmp_path / "package.json").mkdir()
 
     assert detect(tmp_path)["total_technologies"] == 0
+
+
+def test_nested_rust_project(tmp_path):
+    nested = tmp_path / "rust" / "crates" / "core"
+    nested.mkdir(parents=True)
+    (nested / "Cargo.toml").write_text("")
+
+    config = ToolkitConfig(workspace=tmp_path)
+    result = json.loads(detect_tech_stack(config))
+
+    assert result["technologies"] == [
+        {
+            "name": "Rust",
+            "evidence": ["rust/crates/core/Cargo.toml"],
+        }
+    ]
+
+
+def test_nested_frontend_project(tmp_path):
+    frontend = tmp_path / "frontend"
+    frontend.mkdir()
+
+    for name in [
+        "package.json",
+        "tsconfig.json",
+        "vite.config.ts",
+    ]:
+        (frontend / name).write_text("")
+
+    config = ToolkitConfig(workspace=tmp_path)
+    result = json.loads(detect_tech_stack(config))
+
+    names = {item["name"] for item in result["technologies"]}
+
+    assert names == {"Node.js", "TypeScript", "Vite"}
+
+
+def test_nested_dockerfile(tmp_path):
+    deploy = tmp_path / "deploy" / "docker"
+    deploy.mkdir(parents=True)
+    (deploy / "Dockerfile").write_text("")
+
+    config = ToolkitConfig(workspace=tmp_path)
+    result = json.loads(detect_tech_stack(config))
+
+    assert result["technologies"] == [
+        {
+            "name": "Docker",
+            "evidence": ["deploy/docker/Dockerfile"],
+        }
+    ]
+
+
+def test_ignored_nested_directories(tmp_path):
+    for name in [
+        "node_modules",
+        ".venv",
+        "target",
+        "build",
+        ".git",
+    ]:
+        directory = tmp_path / name
+        directory.mkdir()
+        (directory / "package.json").write_text("")
+
+    config = ToolkitConfig(workspace=tmp_path)
+    result = json.loads(detect_tech_stack(config))
+
+    assert result["total_technologies"] == 0
+
+
+def test_nested_symlink_directory(tmp_path):
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+
+    external = tmp_path / "external"
+    external.mkdir()
+
+    (external / "Cargo.toml").write_text("")
+
+    (workspace / "linked").symlink_to(external, target_is_directory=True)
+
+    config = ToolkitConfig(workspace=workspace)
+    result = json.loads(detect_tech_stack(config))
+
+    assert result["total_technologies"] == 0
+
+
+def test_technology_scan_limit(tmp_path):
+    for index in range(5):
+        (tmp_path / f"file_{index}.txt").write_text("")
+
+    config = ToolkitConfig(
+        workspace=tmp_path,
+        max_files=2,
+    )
+
+    result = json.loads(detect_tech_stack(config))
+
+    assert result["scanned_files"] == 2
+    assert result["truncated"] is True

@@ -1,9 +1,14 @@
-"""Detect project technologies from configuration files."""
+"""Detect technology indicators across nested workspaces."""
 
 import json
+import os
+from collections import defaultdict
+from fnmatch import fnmatchcase
+from pathlib import Path
 
 from developer_toolkit.config import ToolkitConfig
 from developer_toolkit.security.paths import resolve_workspace
+from developer_toolkit.tools.project import IGNORED_DIRS
 
 TECH_MARKERS = {
     "Python": [
@@ -37,50 +42,80 @@ TECH_MARKERS = {
         "vite.config.mjs",
     ],
     "Terraform": ["*.tf"],
-    "GitHub Actions": [
-        ".github/workflows/*.yml",
-        ".github/workflows/*.yaml",
-    ],
 }
 
 
 def detect_tech_stack(config: ToolkitConfig) -> str:
-    """Detect technology indicators in the workspace."""
+    """Detect technology indicators throughout the workspace."""
+
     root = resolve_workspace(config.workspace)
-    technologies = []
+    evidence = defaultdict(set)
 
-    for technology, patterns in TECH_MARKERS.items():
-        evidence = set()
+    scanned = 0
+    truncated = False
 
-        for pattern in patterns:
-            for path in root.glob(pattern):
-                relative = path.relative_to(root)
+    for directory, dirs, files in os.walk(root, followlinks=False):
+        current = Path(directory)
 
-                if any(
-                    (root / parent).is_symlink()
-                    for parent in [relative, *relative.parents]
-                ):
-                    continue
+        dirs[:] = sorted(
+            name
+            for name in dirs
+            if name not in IGNORED_DIRS
+            and (not name.startswith(".") or name == ".github")
+            and not (current / name).is_symlink()
+        )
 
-                if not path.is_file():
+        for name in sorted(files):
+            if scanned >= config.max_files:
+                truncated = True
+                break
+
+            scanned += 1
+
+            path = current / name
+
+            try:
+                if path.is_symlink() or not path.is_file():
                     continue
 
                 if not path.resolve().is_relative_to(root):
                     continue
 
-                evidence.add(relative.as_posix())
+                relative = path.relative_to(root)
 
-        if evidence:
-            technologies.append({
-                "name": technology,
-                "evidence": sorted(evidence),
-            })
+            except (OSError, ValueError):
+                continue
+
+            relative_name = relative.as_posix()
+
+            for technology, patterns in TECH_MARKERS.items():
+                if any(fnmatchcase(name, pattern) for pattern in patterns):
+                    evidence[technology].add(relative_name)
+
+            if relative.parent == Path(".github/workflows") and path.suffix in {
+                ".yml",
+                ".yaml",
+            }:
+                evidence["GitHub Actions"].add(relative_name)
+
+        if truncated:
+            break
+
+    technologies = [
+        {
+            "name": technology,
+            "evidence": sorted(paths),
+        }
+        for technology, paths in sorted(evidence.items())
+    ]
 
     return json.dumps(
         {
             "workspace": str(root),
             "technologies": technologies,
             "total_technologies": len(technologies),
+            "scanned_files": scanned,
+            "truncated": truncated,
         },
         indent=2,
     )
