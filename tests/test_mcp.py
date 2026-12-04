@@ -1,0 +1,133 @@
+"""End-to-end MCP protocol tests."""
+
+import json
+import os
+import sys
+import uuid
+from pathlib import Path
+
+import pytest
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+
+@pytest.fixture
+def server_parameters(tmp_path):
+    source = Path(__file__).resolve().parents[1] / "src"
+
+    (tmp_path / "main.py").write_text("print('hello')\n")
+    (tmp_path / "pyproject.toml").write_text("[project]\n")
+
+    return StdioServerParameters(
+        command=sys.executable,
+        args=["-m", "developer_toolkit.server"],
+        env={
+            **os.environ,
+            "PYTHONPATH": str(source),
+            "DEVTOOLKIT_WORKSPACE": str(tmp_path),
+        },
+    )
+
+
+@pytest.mark.asyncio
+async def test_mcp_tool_discovery(server_parameters):
+    async with (
+        stdio_client(server_parameters) as streams,
+        ClientSession(*streams) as session,
+    ):
+        await session.initialize()
+        result = await session.list_tools()
+
+        names = {tool.name for tool in result.tools}
+
+        assert names == {
+            "generate_uuid",
+            "calculate_hash",
+            "get_current_datetime",
+            "get_system_info",
+            "analyze_project",
+            "detect_tech_stack",
+        }
+
+
+@pytest.mark.asyncio
+async def test_mcp_uuid_execution(server_parameters):
+    async with (
+        stdio_client(server_parameters) as streams,
+        ClientSession(*streams) as session,
+    ):
+        await session.initialize()
+
+        result = await session.call_tool("generate_uuid", {})
+
+        assert not result.isError
+        assert uuid.UUID(result.content[0].text).version == 4
+
+
+@pytest.mark.asyncio
+async def test_mcp_hash_execution(server_parameters):
+    async with (
+        stdio_client(server_parameters) as streams,
+        ClientSession(*streams) as session,
+    ):
+        await session.initialize()
+
+        result = await session.call_tool(
+            "calculate_hash",
+            {"text": "OpenJarvis"},
+        )
+
+        assert not result.isError
+        assert result.content[0].text == (
+            "9a6858ce5d308f6fc85d43a71297fc26e46e92d094ee1abe63687e11dc8b664a"
+        )
+
+
+@pytest.mark.asyncio
+async def test_mcp_project_analysis(server_parameters):
+    async with (
+        stdio_client(server_parameters) as streams,
+        ClientSession(*streams) as session,
+    ):
+        await session.initialize()
+
+        result = await session.call_tool("analyze_project", {})
+
+        assert not result.isError
+
+        data = json.loads(result.content[0].text)
+
+        assert data["total_files"] == 1
+        assert data["total_lines"] == 1
+
+
+@pytest.mark.asyncio
+async def test_mcp_technology_detection(server_parameters):
+    async with (
+        stdio_client(server_parameters) as streams,
+        ClientSession(*streams) as session,
+    ):
+        await session.initialize()
+
+        result = await session.call_tool("detect_tech_stack", {})
+
+        assert not result.isError
+
+        data = json.loads(result.content[0].text)
+
+        assert data["total_technologies"] == 1
+        assert data["technologies"][0]["name"] == "Python"
+
+
+@pytest.mark.asyncio
+async def test_mcp_workspace_not_exposed(server_parameters):
+    async with (
+        stdio_client(server_parameters) as streams,
+        ClientSession(*streams) as session,
+    ):
+        await session.initialize()
+
+        result = await session.list_tools()
+
+        for tool in result.tools:
+            assert "workspace" not in tool.inputSchema.get("properties", {})
