@@ -1,0 +1,34 @@
+[
+  {
+    "id": "orchestrator_execution",
+    "task": "Improve Orchestrator.execute_tool performance",
+    "target_file": "src/openjarvis/agents/orchestrator.py",
+    "target_symbol": "OrchestratorAgent._run_function_calling._exec_tool",
+    "start_line": 508,
+    "end_line": 520
+  },
+  {
+    "id": "serve_refactoring",
+    "task": "Refactor src/openjarvis/cli/serve.py",
+    "target_file": "src/openjarvis/cli/serve.py",
+    "target_symbol": "serve",
+    "start_line": 208,
+    "end_line": 830
+  },
+  {
+    "id": "memory_retrieval",
+    "task": "Fix memory retrieval",
+    "target_file": "src/openjarvis/tools/storage_tools.py",
+    "target_symbol": "MemoryRetrieveTool",
+    "start_line": 82,
+    "end_line": 146
+  },
+  {
+    "id": "registry_registration",
+    "task": "Improve RegistryBase.register",
+    "target_file": "src/openjarvis/core/registry.py",
+    "target_symbol": "RegistryBase.register",
+    "start_line": 33,
+    "end_line": 43
+  }
+]
