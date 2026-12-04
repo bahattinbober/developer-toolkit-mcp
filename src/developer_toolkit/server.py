@@ -4,6 +4,7 @@ from mcp.server.fastmcp import FastMCP
 
 from developer_toolkit.config import ToolkitConfig
 from developer_toolkit.tools.project import analyze_project
+from developer_toolkit.tools.source_extraction import extract_source
 from developer_toolkit.tools.system import get_system_info
 from developer_toolkit.tools.tech_stack import detect_tech_stack
 from developer_toolkit.tools.utilities import (
@@ -31,6 +32,24 @@ def create_server(config: ToolkitConfig) -> FastMCP:
     def technology_analysis() -> str:
         """Detect technologies and their configuration evidence."""
         return detect_tech_stack(config)
+
+    @mcp.tool(name="extract_source")
+    def source_extraction(
+        file: str,
+        start_line: int = 1,
+        end_line: int | None = None,
+        max_lines: int = 200,
+        max_chars: int = 16000,
+    ) -> str:
+        """Read bounded Python source from the authorized workspace."""
+        return extract_source(
+            config,
+            file=file,
+            start_line=start_line,
+            end_line=end_line,
+            max_lines=max_lines,
+            max_chars=max_chars,
+        )
 
     return mcp
 

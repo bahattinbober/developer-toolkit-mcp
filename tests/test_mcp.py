@@ -47,6 +47,7 @@ async def test_mcp_tool_discovery(server_parameters):
             "get_system_info",
             "analyze_project",
             "detect_tech_stack",
+            "extract_source",
         }
 
 
@@ -131,3 +132,63 @@ async def test_mcp_workspace_not_exposed(server_parameters):
 
         for tool in result.tools:
             assert "workspace" not in tool.inputSchema.get("properties", {})
+
+
+@pytest.mark.asyncio
+async def test_mcp_extract_source(server_parameters):
+    async with (
+        stdio_client(server_parameters) as streams,
+        ClientSession(*streams) as session,
+    ):
+        await session.initialize()
+
+        result = await session.call_tool(
+            "extract_source",
+            arguments={
+                "file": "main.py",
+                "start_line": 1,
+                "end_line": 1,
+            },
+        )
+
+        assert not result.isError
+
+        data = json.loads(result.content[0].text)
+
+        assert data["file"] == "main.py"
+        assert data["returned_lines"] == 1
+        assert data["start_line"] == 1
+        assert data["end_line"] == 1
+        assert data["content"]
+
+
+@pytest.mark.asyncio
+async def test_mcp_extract_source_rejects_traversal(server_parameters):
+    async with (
+        stdio_client(server_parameters) as streams,
+        ClientSession(*streams) as session,
+    ):
+        await session.initialize()
+
+        result = await session.call_tool(
+            "extract_source",
+            arguments={"file": "../outside.py"},
+        )
+
+        assert result.isError
+
+
+@pytest.mark.asyncio
+async def test_mcp_extract_source_rejects_absolute_path(server_parameters):
+    async with (
+        stdio_client(server_parameters) as streams,
+        ClientSession(*streams) as session,
+    ):
+        await session.initialize()
+
+        result = await session.call_tool(
+            "extract_source",
+            arguments={"file": "/tmp/external.py"},
+        )
+
+        assert result.isError
