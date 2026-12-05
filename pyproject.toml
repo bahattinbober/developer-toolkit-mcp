@@ -5,6 +5,7 @@ description = "Local developer intelligence tools for MCP-compatible AI agents."
 requires-python = ">=3.11"
 dependencies = [
     "mcp>=1.30,<2",
+    "numpy>=1.26,<3",
 ]
 
 [dependency-groups]
