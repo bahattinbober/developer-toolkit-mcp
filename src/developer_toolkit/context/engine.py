@@ -1,6 +1,7 @@
 """Unified context generation for AI coding agents."""
 
 from dataclasses import asdict
+from typing import TYPE_CHECKING
 
 from developer_toolkit.config import ToolkitConfig
 from developer_toolkit.context.budget import pack_context
@@ -14,6 +15,11 @@ from developer_toolkit.security.paths import (
 )
 from developer_toolkit.tools.dependency_graph import build_dependency_graph
 
+if TYPE_CHECKING:
+    from developer_toolkit.retrieval.semantic_engine import (
+        SemanticRetrievalEngine,
+    )
+
 
 def build_context(
     config: ToolkitConfig,
@@ -23,6 +29,8 @@ def build_context(
     max_chunks: int = 20,
     source_root: str = "src",
     include_dependencies: bool = True,
+    *,
+    semantic_engine: "SemanticRetrievalEngine | None" = None,
 ) -> dict:
     """Build a bounded context package for a coding task."""
 
@@ -39,11 +47,39 @@ def build_context(
 
     analysis = analyze_task(task)
 
-    selection = select_candidates(
-        config,
-        analysis,
-        limit=candidate_limit,
-    )
+    if semantic_engine is None:
+        selection = select_candidates(
+            config,
+            analysis,
+            limit=candidate_limit,
+        )
+        selection["method"] = "lexical"
+    else:
+        if semantic_engine.workspace != root:
+            raise ValueError("Semantic engine workspace mismatch.")
+
+        if not semantic_engine.ready:
+            raise RuntimeError("Semantic engine must be refreshed first.")
+
+        selection = semantic_engine.select_candidates(
+            task,
+            limit=candidate_limit,
+        )
+
+        status = semantic_engine.status()
+        statistics = status["statistics"]
+
+        selection.update(
+            {
+                "scanned_files": statistics["scanned_files"],
+                "analyzed_files": statistics["analyzed_files"],
+                "skipped_files": statistics["skipped_files"],
+                "parse_errors": statistics["parse_errors"],
+                "read_errors": statistics["read_errors"],
+                "truncated": statistics["truncated"],
+                "index_generation": status["generation"],
+            }
+        )
 
     primary = selection["candidates"]
 
