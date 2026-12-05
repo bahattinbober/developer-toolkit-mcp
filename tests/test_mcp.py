@@ -48,6 +48,10 @@ async def test_mcp_tool_discovery(server_parameters):
             "analyze_project",
             "detect_tech_stack",
             "extract_source",
+            "semantic_search",
+            "get_task_context",
+            "get_index_status",
+            "refresh_semantic_index",
         }
 
 
@@ -189,6 +193,102 @@ async def test_mcp_extract_source_rejects_absolute_path(server_parameters):
         result = await session.call_tool(
             "extract_source",
             arguments={"file": "/tmp/external.py"},
+        )
+
+        assert result.isError
+
+
+@pytest.mark.asyncio
+async def test_mcp_index_initial_status(server_parameters):
+    async with (
+        stdio_client(server_parameters) as streams,
+        ClientSession(*streams) as session,
+    ):
+        await session.initialize()
+
+        result = await session.call_tool("get_index_status", {})
+
+        assert not result.isError
+
+        data = json.loads(result.content[0].text)
+
+        assert data["ready"] is False
+        assert data["generation"] == 0
+        assert data["statistics"] is None
+
+
+@pytest.mark.asyncio
+async def test_mcp_invalid_semantic_query(server_parameters):
+    async with (
+        stdio_client(server_parameters) as streams,
+        ClientSession(*streams) as session,
+    ):
+        await session.initialize()
+
+        result = await session.call_tool(
+            "semantic_search",
+            {"query": ""},
+        )
+
+        assert result.isError
+
+        status = await session.call_tool("get_index_status", {})
+
+        assert not json.loads(status.content[0].text)["ready"]
+
+
+@pytest.mark.asyncio
+async def test_mcp_lexical_context(server_parameters):
+    workspace = Path(server_parameters.env["DEVTOOLKIT_WORKSPACE"])
+
+    (workspace / "hardware.py").write_text(
+        "def detect_gpu():\n    return 'AMD Radeon'\n"
+    )
+
+    async with (
+        stdio_client(server_parameters) as streams,
+        ClientSession(*streams) as session,
+    ):
+        await session.initialize()
+
+        result = await session.call_tool(
+            "get_task_context",
+            {
+                "task": "detect_gpu",
+                "method": "lexical",
+                "include_dependencies": False,
+                "max_chars": 2000,
+            },
+        )
+
+        assert not result.isError
+
+        data = json.loads(result.content[0].text)
+
+        assert data["method"] == "lexical"
+        assert data["source_chars"] <= 2000
+
+        assert any("AMD Radeon" in chunk["code"] for chunk in data["chunks"])
+
+        status = await session.call_tool("get_index_status", {})
+
+        assert not json.loads(status.content[0].text)["ready"]
+
+
+@pytest.mark.asyncio
+async def test_mcp_invalid_context_budget(server_parameters):
+    async with (
+        stdio_client(server_parameters) as streams,
+        ClientSession(*streams) as session,
+    ):
+        await session.initialize()
+
+        result = await session.call_tool(
+            "get_task_context",
+            {
+                "task": "gpu",
+                "max_chars": 32001,
+            },
         )
 
         assert result.isError
