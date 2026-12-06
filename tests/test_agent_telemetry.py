@@ -121,10 +121,12 @@ def test_cleanup(original_home):
 
 
 def test_cleanup_on_exception(original_home):
-    with pytest.raises(RuntimeError, match="test failure"):
-        with isolated_environment(original_home) as env:
-            directory = env.home
-            raise RuntimeError("test failure")
+    with (
+        pytest.raises(RuntimeError, match="test failure"),
+        isolated_environment(original_home) as env,
+    ):
+        directory = env.home
+        raise RuntimeError("test failure")
 
     assert not directory.exists()
 
