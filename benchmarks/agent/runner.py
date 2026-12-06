@@ -116,10 +116,23 @@ class AgentRunner:
         self,
         task: str,
         tools: tuple[str, ...],
+        *,
+        environment: dict[str, str] | None = None,
     ) -> AgentRunResult:
         command = self.build_command(task, tools)
 
         env = os.environ.copy()
+        if environment is not None:
+            allowed_keys = {
+                "OPENJARVIS_HOME",
+                "OPENJARVIS_CONFIG",
+            }
+
+            if set(environment) - allowed_keys:
+                raise ValueError("Unsupported environment override")
+
+            env.update(environment)
+
         env.pop("VIRTUAL_ENV", None)
         env["JARVIS_NUM_CTX"] = str(self.config.context_window)
 

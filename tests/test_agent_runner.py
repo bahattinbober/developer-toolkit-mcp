@@ -288,3 +288,46 @@ def test_large_tool_output_preserved(runner):
 
     assert result.tool_output_chars == 25000
     assert len(result.tool_results[0]["content"]) == 25000
+
+
+def test_isolated_environment_override(runner):
+    environment = {
+        "OPENJARVIS_HOME": "/tmp/isolated-home",
+        "OPENJARVIS_CONFIG": "/tmp/isolated-home/config.toml",
+    }
+
+    with patch(
+        "benchmarks.agent.runner.subprocess.run",
+        return_value=completed(),
+    ) as run_mock:
+        runner.run(
+            "test",
+            ("generate_uuid",),
+            environment=environment,
+        )
+
+    env = run_mock.call_args.kwargs["env"]
+
+    for key, value in environment.items():
+        assert env[key] == value
+
+    assert env["JARVIS_NUM_CTX"] == "16384"
+
+
+def test_unsupported_environment_override(runner):
+    with (
+        patch(
+            "benchmarks.agent.runner.subprocess.run",
+        ) as run_mock,
+        pytest.raises(
+            ValueError,
+            match="Unsupported environment override",
+        ),
+    ):
+        runner.run(
+            "test",
+            ("generate_uuid",),
+            environment={"PATH": "/invalid"},
+        )
+
+    run_mock.assert_not_called()
