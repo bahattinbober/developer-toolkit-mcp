@@ -46,6 +46,15 @@ uncommitted) and fixes defects found while validating it end to end.
   output, automatic evidence scoring).
 - README, this file.
 
+### Measured with Claude Code (honest summary)
+
+15 grounded development tasks, Sonnet 5.5, one run per cell. Adding the
+toolkit next to Claude Code's built-in tools: toolkit used in 1/15 runs,
+median input tokens 1.27×, no quality gain. Toolkit as the only code tools:
+same quality as built-ins, median tokens 0.99×, median cost 1.18×. The
+release therefore makes **no context- or token-saving claim for Claude Code**.
+New `DEVTOOLKIT_TOOLS` allowlist reduces the schema overhead.
+
 ### Experimental (off by default, not exposed via MCP)
 
 Window index + matched-window packing (A2), diversity-aware packing (B) and the

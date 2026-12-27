@@ -9,7 +9,8 @@ bounded source excerpts for a natural-language question.
 Everything runs on your machine. Source code is never sent anywhere except to a
 local [Ollama](https://ollama.com) instance for embeddings (semantic tools only).
 
-> Status: **v1.0.0rc1**. Measured benefits are modest and task-dependent; read
+> Status: **v1.0.0rc1**. With Claude Code no token or tool-call savings were
+> measured (see below); benefits elsewhere are modest and task-dependent; read
 > [Verified results](#verified-results) and [Limitations](#limitations) before
 > relying on it.
 
@@ -131,8 +132,20 @@ written by the toolkit's author, so treat them as indicative, not statistical.
 - **Small local agent** (`qwen3.5:4b` in OpenJarvis, 9 runs,
   `agent-pilot-20261206T120521Z-report.md`): pipeline validated; with toolkit
   tools the agent answered more often, but n=9 supports no general claim.
-- **Claude Code** with vs without the toolkit: see
-  `benchmarks/results/claude-code-ab-*` and the release notes.
+- **Claude Code** (Sonnet 5.5, Claude Code 2.1.358, 15 development tasks,
+  one run per cell, `claude-code-{ab,c}-sonnet-20261227*`), token counts as
+  reported by Claude Code:
+  - *Built-ins (Read/Grep/Glob) + toolkit* vs *built-ins only*: the agent
+    called a toolkit tool in 1 of 15 runs; median input tokens were **1.27×**
+    (the tool schemas are resent every turn), evidence recall 0.92 vs 0.95.
+    **Adding the toolkit to Claude Code gave no measured benefit and cost
+    tokens.** Use `DEVTOOLKIT_TOOLS` to limit the overhead if you add it.
+  - *Toolkit only* vs *built-ins only*: same answer quality (evidence recall
+    0.94 vs 0.95, required symbols 0.88 vs 0.82), median input tokens 0.99×,
+    mean 1.13×, median cost 1.18×. The toolkit is a working substitute for
+    grep/read-style tools (useful for clients that lack them), not a token
+    saver for Claude Code.
+  - No claim is made about Claude plan usage limits.
 
 ## Reproducing
 
