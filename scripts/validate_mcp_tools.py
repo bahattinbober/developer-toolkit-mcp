@@ -470,7 +470,7 @@ async def fixture_checks(r: Recorder, skip_semantic: bool) -> None:
 
 async def large_checks(r: Recorder, skip_semantic: bool) -> None:
     await r.check(
-        "large_stats", "analyze_project", None, False, lambda p, t: p["files"] > 0
+        "large_stats", "analyze_project", None, False, lambda p, t: p["total_files"] > 0
     )
     await r.check("large_stack", "detect_tech_stack", None, False)
     await r.check(
