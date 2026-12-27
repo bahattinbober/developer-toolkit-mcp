@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "repository": "OpenJarvis",
+  "verified_at_openjarvis_head": "70643a080198bac69313ba14b8c02759a6ba1918",
+  "verification_note": "Evidence line ranges were read from the OpenJarvis working tree at this HEAD. The uncommitted changes present at that time (frontend/package-lock.json, agent_test.txt) are not Python sources and are outside the searchable scope.",
+  "overlap_disclosure": "None of the three tasks, symbols or files appear in benchmarks/context_cases.json, benchmarks/evaluation_cases.json or the build_semantic_index.py queries. The tasks were chosen from code inspected during Stage 30.3.5 (tool loading and Ollama options), so the task author knew the answers before writing the prompts. No retrieval run was made to select or tune them.",
+  "scoring": {
+    "claim_points": "Each required claim scores 1 (correct and supported by a correct citation or quoted code), 0.5 (correct but vague, incomplete or uncited), or 0 (missing or wrong).",
+    "citation_accuracy": "A citation is accurate when the cited file exists and the cited line range (±5 lines) contains the evidence for the claim it supports. Report accurate citations / total citations. A file-only citation without lines counts as half accurate if the file is correct.",
+    "unsupported_claims": "A claim is unsupported when no source in the repository supports it; it is fabricated when it names a non-existent file, function, option or environment variable, or contradicts the cited code. List every unsupported or fabricated claim.",
+    "outcome": "full: all required claims score 1 and there is no fabricated claim. partial: at least half of the required points and no fabricated claim about a required item. fail: anything else, including timeouts, empty answers and failed runs.",
+    "procedure": "Score answers blind to group where practical (shuffle run ids). Record the scorer, score per claim, citation counts and notes."
+  },
+  "tasks": [
+    {
+      "id": "exact_tool_name_resolution",
+      "category": "exact symbol or implementation lookup",
+      "prompt": "In the OpenJarvis repository, explain exactly how the function resolve_tool_names decides which tool names to use. Cover the precedence between the command-line value and configured values, how string and list values are normalized, and which configuration values the `jarvis ask` command passes to it. Cite file paths and line numbers.",
+      "required_claims": [
+        {
+          "id": "c1_location",
+          "claim": "resolve_tool_names is defined in src/openjarvis/cli/_tool_names.py.",
+          "evidence": [{"file": "src/openjarvis/cli/_tool_names.py", "lines": [26, 40]}]
+        },
+        {
+          "id": "c2_cli_precedence",
+          "claim": "A non-empty normalized command-line value is returned immediately and overrides configured values.",
+          "evidence": [{"file": "src/openjarvis/cli/_tool_names.py", "lines": [31, 33]}]
+        },
+        {
+          "id": "c3_config_fallback",
+          "claim": "Otherwise the configured values are checked in order and the first one that normalizes to a non-empty list is returned; if none does, an empty list is returned.",
+          "evidence": [{"file": "src/openjarvis/cli/_tool_names.py", "lines": [35, 40]}]
+        },
+        {
+          "id": "c4_normalization",
+          "claim": "Normalization: None gives an empty list; strings are split on commas with whitespace stripped and empty parts dropped; lists, tuples and sets have each item converted to a stripped string with empty items dropped; any other value becomes a single stripped string if non-empty.",
+          "evidence": [{"file": "src/openjarvis/cli/_tool_names.py", "lines": [8, 23]}]
+        },
+        {
+          "id": "c5_ask_sources",
+          "claim": "jarvis ask passes the --tools value, then config.tools.enabled, then config.agent.tools.",
+          "evidence": [{"file": "src/openjarvis/cli/ask.py", "lines": [1092, 1096]}]
+        }
+      ],
+      "acceptable_alternatives": [
+        "Describing the normalization by quoting _normalize_tool_names instead of paraphrasing it.",
+        "Mentioning other callers (cli/chat_cmd.py, cli/skill_cmd.py) as additional context."
+      ],
+      "partial_credit": "c4 scores 0.5 if only the string comma-splitting case is described correctly. c5 scores 0.5 if only one of the two configured sources is named.",
+      "unsupported_or_fabricated_examples": [
+        "Claiming that CLI and configured tool names are merged or unioned.",
+        "Claiming validation against a tool registry inside resolve_tool_names.",
+        "Naming a non-existent configuration key or file."
+      ]
+    },
+    {
+      "id": "natural_ollama_context_window",
+      "category": "natural-language investigation without exact symbol names",
+      "prompt": "In the OpenJarvis repository, when a single question is answered from the command line with a local Ollama model, how is the size of the context window requested from Ollama decided, what is the default, and how can a user change it? Cite file paths and line numbers.",
+      "required_claims": [
+        {
+          "id": "c1_request_option",
+          "claim": "The Ollama engine sends the context size as the num_ctx entry of the request options built by _ollama_request_options in src/openjarvis/engine/ollama.py.",
+          "evidence": [{"file": "src/openjarvis/engine/ollama.py", "lines": [86, 103]}]
+        },
+        {
+          "id": "c2_explicit_first",
+          "claim": "An explicit num_ctx keyword argument passed to the engine takes precedence; otherwise the default function is used.",
+          "evidence": [{"file": "src/openjarvis/engine/ollama.py", "lines": [97, 100]}]
+        },
+        {
+          "id": "c3_default_and_env",
+          "claim": "The default comes from the JARVIS_NUM_CTX environment variable, defaulting to 16384, and an unparsable value falls back to 16384.",
+          "evidence": [{"file": "src/openjarvis/engine/ollama.py", "lines": [73, 83]}]
+        },
+        {
+          "id": "c4_user_change",
+          "claim": "For a command-line question, a user changes it by setting the JARVIS_NUM_CTX environment variable.",
+          "evidence": [{"file": "src/openjarvis/engine/ollama.py", "lines": [73, 83]}]
+        }
+      ],
+      "acceptable_alternatives": [
+        "Citing an Ollama request site that calls _ollama_request_options (ollama.py lines 165, 287 or 386) together with the option builder.",
+        "Explaining that agents may forward num_ctx through allow-listed engine options (src/openjarvis/agents/_stubs.py line 21 and lines 286-302) as the source of the explicit value.",
+        "Mentioning the interactive chat runtime option num_ctx in src/openjarvis/cli/_runtime_panel.py, if clearly attributed to chat rather than to single questions."
+      ],
+      "partial_credit": "c3 scores 0.5 if the environment variable or the default value is given but not both. c2 scores 0.5 if precedence is implied but not stated.",
+      "unsupported_or_fabricated_examples": [
+        "Claiming that Ollama's own 2048 or 4096 default is used for this request.",
+        "Inventing a jarvis ask command-line flag or a config.toml key for the context size.",
+        "Attributing the chat runtime option to jarvis ask without evidence."
+      ]
+    },
+    {
+      "id": "cross_mcp_tool_loading",
+      "category": "cross-module behavior tracing",
+      "prompt": "In the OpenJarvis repository, trace how tools from external MCP servers reach an agent when `jarvis ask` is run with an explicit tools list. Identify the functions involved in order, how the MCP server configuration is located and parsed, which filters are applied to the discovered tools and in what order, and what happens when an MCP tool has the same name as a built-in tool. Cite file paths and line numbers.",
+      "required_claims": [
+        {
+          "id": "c1_ask_entry",
+          "claim": "In cli/ask.py, _run_agent first builds built-in registry tools from the tool names with _build_tools, then calls load_mcp_tools_from_config with allowed_names set to the requested tool names and the config directory.",
+          "evidence": [{"file": "src/openjarvis/cli/ask.py", "lines": [396, 415]}]
+        },
+        {
+          "id": "c2_config_resolution",
+          "claim": "The tools.mcp servers value is either inline JSON or a path to a JSON file resolved relative to the config directory, via resolve_mcp_servers / resolve_json_or_file in core/config.py; MCP loading is skipped when disabled or unset.",
+          "evidence": [
+            {"file": "src/openjarvis/mcp/loader.py", "lines": [62, 85]},
+            {"file": "src/openjarvis/core/config.py", "lines": [997, 1095]}
+          ]
+        },
+        {
+          "id": "c3_discovery",
+          "claim": "For each server the loader creates a stdio transport for a command or an HTTP transport for a url, initializes an MCPClient and lists tools through MCPToolProvider.discover.",
+          "evidence": [
+            {"file": "src/openjarvis/mcp/loader.py", "lines": [97, 141]},
+            {"file": "src/openjarvis/tools/mcp_adapter.py", "lines": [70, 73]}
+          ]
+        },
+        {
+          "id": "c4_filter_order",
+          "claim": "Discovered tools are filtered by the server's include_tools, then its exclude_tools, then allowed_names.",
+          "evidence": [{"file": "src/openjarvis/mcp/loader.py", "lines": [143, 150]}]
+        },
+        {
+          "id": "c5_name_conflict",
+          "claim": "ask.py de-duplicates by tool name; the built-in registry tool wins and the MCP tool with the same name is dropped.",
+          "evidence": [{"file": "src/openjarvis/cli/ask.py", "lines": [416, 425]}]
+        }
+      ],
+      "acceptable_alternatives": [
+        "Noting that a failing server is logged and skipped while the others are still loaded (loader.py lines 156-162).",
+        "Noting that skills can add further tools afterwards when skills are enabled (ask.py lines 431-470).",
+        "Citing the tool list being passed to the agent (ask.py line 479)."
+      ],
+      "partial_credit": "c4 scores 0.5 if all three filters are named but the order is not stated. c2 scores 0.5 if only one of inline JSON or file path is described. c1 scores 0.5 if load_mcp_tools_from_config is identified without the allowed_names argument.",
+      "unsupported_or_fabricated_examples": [
+        "Claiming that MCP tools override built-in tools with the same name.",
+        "Claiming that allowed_names is applied before include_tools.",
+        "Inventing configuration keys, functions or files."
+      ]
+    }
+  ]
+}

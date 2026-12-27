@@ -1,0 +1,734 @@
+{
+  "schema": "grounded-retrieval-tasks/1",
+  "split": "validation",
+  "created": "2026-12-06",
+  "provenance": "Written by the same assistant that develops the toolkit, after reading the source at the pinned revision. Held out from tuning: frozen before any retrieval method was run on it. It is not independent or blind.",
+  "repositories": {
+    "celery": {
+      "local_path_hint": "~/AI/celery",
+      "revision": "3f4d8d795ad128bd7430cc5dc174a802cded425c"
+    }
+  },
+  "tasks": [
+    {
+      "id": "cel_val_large_trace_encode_error",
+      "repository": "celery",
+      "category": "large_function",
+      "secondary_categories": [
+        "error_handling_security"
+      ],
+      "query": "In the worker's task tracer, what happens when storing a successful task's return value fails because the result cannot be encoded?",
+      "required_symbols": [
+        {
+          "file": "celery/app/trace.py",
+          "qualified_name": "build_tracer.trace_task"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "celery/app/trace.py",
+          "lines": [
+            619,
+            631
+          ],
+          "anchors": [
+            "task.backend.mark_as_done(",
+            "except EncodeError as exc:",
+            "I, R, state, retval = on_error(task_request, exc)"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "After a successful run, callbacks/chain are dispatched and the result stored with mark_as_done in the same try block.",
+          "evidence": [
+            "e1"
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "An EncodeError there is handled by on_error, turning the task into a failure instead of success.",
+          "evidence": [
+            "e1"
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "celery/app/trace.py",
+          "qualified_name": "trace_task",
+          "reason": "Module-level wrapper with the same name; does not contain the result storing logic."
+        }
+      ],
+      "verification_notes": "Read build_tracer.trace_task at v5.6.3: 210 lines, ~10.4k chars; the EncodeError handler is past the 6000-char cut and the first 120 lines."
+    },
+    {
+      "id": "cel_val_large_send_task_parent_trail",
+      "repository": "celery",
+      "category": "large_function",
+      "secondary_categories": [],
+      "query": "When a task is sent from inside another running task, how does Celery.send_task set the root and parent ids and record the new result on the parent task?",
+      "required_symbols": [
+        {
+          "file": "celery/app/base.py",
+          "qualified_name": "Celery.send_task"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "celery/app/base.py",
+          "lines": [
+            934,
+            940
+          ],
+          "anchors": [
+            "parent = self.current_worker_task",
+            "root_id = parent.request.root_id or parent.request.id"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "celery/app/base.py",
+          "lines": [
+            976,
+            980
+          ],
+          "anchors": [
+            "parent.add_trail(result)"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "Missing root_id/parent_id are taken from the currently executing worker task (root falls back to the parent's id).",
+          "evidence": [
+            "e1"
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "With add_to_parent, the returned result is added to the parent's trail.",
+          "evidence": [
+            "e2"
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "celery/app/amqp.py",
+          "qualified_name": "AMQP.as_task_v2",
+          "reason": "Builds the message headers including parent_id but does not decide them."
+        }
+      ],
+      "verification_notes": "Read Celery.send_task at v5.6.3: 140 lines; add_to_parent handling is at the end (lines 976-980), beyond the 120-line window."
+    },
+    {
+      "id": "cel_val_retry_max_retries",
+      "repository": "celery",
+      "category": "error_handling_security",
+      "secondary_categories": [],
+      "query": "What happens when a task calls self.retry() after it has already exceeded its maximum number of retries, and what if re-sending the retry fails?",
+      "required_symbols": [
+        {
+          "file": "celery/app/task.py",
+          "qualified_name": "Task.retry"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "celery/app/task.py",
+          "lines": [
+            743,
+            746
+          ],
+          "anchors": [
+            "retries = request.retries + 1"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "celery/app/task.py",
+          "lines": [
+            765,
+            773
+          ],
+          "anchors": [
+            "raise_with_context(exc)",
+            "raise self.MaxRetriesExceededError("
+          ]
+        },
+        {
+          "id": "e3",
+          "file": "celery/app/task.py",
+          "lines": [
+            786,
+            788
+          ],
+          "anchors": [
+            "raise Reject(exc, requeue=False)"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "When retries exceed max_retries, the original exception is re-raised if exc was given; otherwise MaxRetriesExceededError.",
+          "evidence": [
+            "e1",
+            "e2"
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "If sending the retry message fails, the error is wrapped in Reject(requeue=False).",
+          "evidence": [
+            "e3"
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "celery/worker/request.py",
+          "qualified_name": "Request.on_retry",
+          "reason": "Worker-side handler after a Retry was raised; does not check max_retries."
+        }
+      ],
+      "verification_notes": "Read Task.retry at v5.6.3."
+    },
+    {
+      "id": "cel_val_acks_late_failure",
+      "repository": "celery",
+      "category": "error_handling_security",
+      "secondary_categories": [
+        "configuration_runtime"
+      ],
+      "query": "When acks_late is enabled and a task fails, how does the worker decide whether to requeue, reject or acknowledge the message, and when is the failure stored?",
+      "required_symbols": [
+        {
+          "file": "celery/worker/request.py",
+          "qualified_name": "Request.on_failure"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "celery/worker/request.py",
+          "lines": [
+            611,
+            628
+          ],
+          "anchors": [
+            "is_worker_lost = isinstance(exc, WorkerLostError)",
+            "self.task.reject_on_worker_lost and is_worker_lost",
+            "ack = self.task.acks_on_failure_or_timeout"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "celery/worker/request.py",
+          "lines": [
+            638,
+            642
+          ],
+          "anchors": [
+            "self.task.backend.mark_as_failure("
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "With acks_late, the message is requeued when the worker was lost and reject_on_worker_lost is set, or on a time limit without acks_on_failure_or_timeout.",
+          "evidence": [
+            "e1"
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "Otherwise it is acknowledged when acks_on_failure_or_timeout is true, else rejected without requeue.",
+          "evidence": [
+            "e1"
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "The failure is stored only if the message was not requeued.",
+          "evidence": [
+            "e2"
+          ]
+        }
+      ],
+      "acceptable_alternatives": [
+        {
+          "file": "celery/worker/request.py",
+          "lines": [
+            529,
+            548
+          ],
+          "note": "Hard time limit path."
+        }
+      ],
+      "hard_negatives": [
+        {
+          "file": "celery/worker/request.py",
+          "qualified_name": "Request.on_success",
+          "reason": "Success handler."
+        }
+      ],
+      "verification_notes": "Read Request.on_failure at v5.6.3."
+    },
+    {
+      "id": "cel_val_cross_worker_execution",
+      "repository": "celery",
+      "category": "cross_module_trace",
+      "secondary_categories": [],
+      "query": "Trace how a task message received by a worker is turned into a request object and executed in the process pool.",
+      "required_symbols": [
+        {
+          "file": "celery/worker/strategy.py",
+          "qualified_name": "default.task_message_handler"
+        },
+        {
+          "file": "celery/worker/worker.py",
+          "qualified_name": "WorkController._process_task"
+        },
+        {
+          "file": "celery/worker/request.py",
+          "qualified_name": "Request.execute_using_pool"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "celery/worker/strategy.py",
+          "lines": [
+            123,
+            123
+          ],
+          "anchors": [
+            "handle = consumer.on_task_request"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "celery/worker/strategy.py",
+          "lines": [
+            145,
+            149
+          ],
+          "anchors": [
+            "req = Req("
+          ]
+        },
+        {
+          "id": "e3",
+          "file": "celery/worker/strategy.py",
+          "lines": [
+            205,
+            208
+          ],
+          "anchors": [
+            "handle(req)"
+          ]
+        },
+        {
+          "id": "e4",
+          "file": "celery/worker/worker.py",
+          "lines": [
+            223,
+            226
+          ],
+          "anchors": [
+            "req.execute_using_pool(self.pool)"
+          ]
+        },
+        {
+          "id": "e5",
+          "file": "celery/worker/request.py",
+          "lines": [
+            353,
+            368
+          ],
+          "anchors": [
+            "raise TaskRevokedError(task_id)",
+            "trace = fast_trace_task if self._app.use_fast_trace_task else trace_task_ret",
+            "result = pool.apply_async("
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "The strategy's task_message_handler builds a Request from the message and, without ETA or rate limit, calls the consumer's on_task_request handler.",
+          "evidence": [
+            "e1",
+            "e2",
+            "e3"
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "WorkController._process_task calls req.execute_using_pool(self.pool).",
+          "evidence": [
+            "e4"
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "execute_using_pool rejects revoked tasks and submits a trace function to the pool with timeout, success and failure callbacks.",
+          "evidence": [
+            "e5"
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "celery/worker/request.py",
+          "qualified_name": "Request.execute",
+          "reason": "Executes in the current process; not the pool path."
+        }
+      ],
+      "verification_notes": "Read strategy.py, worker.py and request.py at v5.6.3. The link from on_task_request to WorkController._process_task is set at consumer construction and is not verified line-by-line here."
+    },
+    {
+      "id": "cel_val_security_setup",
+      "repository": "celery",
+      "category": "error_handling_security",
+      "secondary_categories": [
+        "configuration_runtime"
+      ],
+      "query": "What configuration does Celery require before enabling message signing, and which errors are raised when it is missing?",
+      "required_symbols": [
+        {
+          "file": "celery/security/__init__.py",
+          "qualified_name": "setup_security"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "celery/security/__init__.py",
+          "lines": [
+            51,
+            56
+          ],
+          "anchors": [
+            "if conf.task_serializer != 'auth' or conf.accept_content != ['auth']:"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "celery/security/__init__.py",
+          "lines": [
+            58,
+            65
+          ],
+          "anchors": [
+            "if not (key and cert and store):"
+          ]
+        },
+        {
+          "id": "e3",
+          "file": "celery/security/__init__.py",
+          "lines": [
+            67,
+            70
+          ],
+          "anchors": [
+            "register_auth(kf.read(), key_password, cf.read(), store, digest, serializer)"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "Insecure serializers are disabled first; task_serializer must be 'auth' and accept_content exactly ['auth'], else ImproperlyConfigured.",
+          "evidence": [
+            "e1"
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "Key, certificate and certificate store are required (arguments or security_* settings), else ImproperlyConfigured.",
+          "evidence": [
+            "e2"
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "The key and certificate files are read and the auth serializer registered and made default.",
+          "evidence": [
+            "e3"
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "celery/security/__init__.py",
+          "qualified_name": "disable_untrusted_serializers",
+          "reason": "Only disables serializers; no signing configuration."
+        }
+      ],
+      "verification_notes": "Read celery/security/__init__.py at v5.6.3. The module also raises ImproperlyConfigured at import when cryptography is missing (not part of the claims)."
+    },
+    {
+      "id": "cel_val_similar_schedule_is_due",
+      "repository": "celery",
+      "category": "similar_implementations",
+      "secondary_categories": [],
+      "query": "How do interval schedules and crontab schedules decide whether a periodic task is due and when to check again?",
+      "required_symbols": [
+        {
+          "file": "celery/schedules.py",
+          "qualified_name": "schedule.is_due"
+        },
+        {
+          "file": "celery/schedules.py",
+          "qualified_name": "crontab.is_due"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "celery/schedules.py",
+          "lines": [
+            168,
+            173
+          ],
+          "anchors": [
+            "remaining_s = max(rem_delta.total_seconds(), 0)",
+            "return schedstate(is_due=True, next=self.seconds)"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "celery/schedules.py",
+          "lines": [
+            656,
+            688
+          ],
+          "anchors": [
+            "deadline_secs = self.app.conf.beat_cron_starting_deadline",
+            "has_passed_deadline = -last_feasible_rem_secs > deadline_secs"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "An interval schedule is due when the remaining estimate is zero and then reports its full interval as the next check.",
+          "evidence": [
+            "e1"
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "crontab.is_due additionally honours beat_cron_starting_deadline: a missed run older than the deadline is not due.",
+          "evidence": [
+            "e2"
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "When due or past the deadline, crontab recomputes the next check from now.",
+          "evidence": [
+            "e2"
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "celery/schedules.py",
+          "qualified_name": "crontab_parser.parse",
+          "reason": "Parses crontab fields; does not decide due status."
+        }
+      ],
+      "verification_notes": "Read celery/schedules.py at v5.6.3; solar.is_due is a third implementation not required."
+    },
+    {
+      "id": "cel_val_nl_result_get_in_task",
+      "repository": "celery",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "query": "Why does waiting on a task result from inside another task raise an error, and where is that enforced?",
+      "required_symbols": [
+        {
+          "file": "celery/result.py",
+          "qualified_name": "AsyncResult.get"
+        },
+        {
+          "file": "celery/result.py",
+          "qualified_name": "assert_will_not_block"
+        },
+        {
+          "file": "celery/result.py",
+          "qualified_name": "denied_join_result"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "celery/result.py",
+          "lines": [
+            238,
+            239
+          ],
+          "anchors": [
+            "assert_will_not_block()"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "celery/result.py",
+          "lines": [
+            36,
+            38
+          ],
+          "anchors": [
+            "if task_join_will_block():"
+          ]
+        },
+        {
+          "id": "e3",
+          "file": "celery/result.py",
+          "lines": [
+            52,
+            58
+          ],
+          "anchors": [
+            "_set_task_join_will_block(True)"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "AsyncResult.get calls assert_will_not_block unless disable_sync_subtasks is False.",
+          "evidence": [
+            "e1"
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "assert_will_not_block raises RuntimeError (E_WOULDBLOCK) when the task_join_will_block flag is set.",
+          "evidence": [
+            "e2"
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "denied_join_result temporarily sets that flag and restores the previous value.",
+          "evidence": [
+            "e3"
+          ]
+        }
+      ],
+      "acceptable_alternatives": [
+        {
+          "file": "celery/_state.py",
+          "lines": [
+            55,
+            57
+          ],
+          "note": "Global flag setter."
+        },
+        {
+          "file": "celery/result.py",
+          "lines": [
+            762,
+            762
+          ],
+          "note": "ResultSet.join also checks."
+        }
+      ],
+      "hard_negatives": [
+        {
+          "file": "celery/result.py",
+          "qualified_name": "AsyncResult.ready",
+          "reason": "Non-blocking state check."
+        }
+      ],
+      "verification_notes": "Read celery/result.py and celery/_state.py at v5.6.3. Where the worker sets the flag is not part of the claims."
+    },
+    {
+      "id": "cel_val_exact_fast_trace_task",
+      "repository": "celery",
+      "category": "exact_symbol_lookup",
+      "secondary_categories": [],
+      "query": "What does fast_trace_task do with the message body before running the task, and what does it return?",
+      "required_symbols": [
+        {
+          "file": "celery/app/trace.py",
+          "qualified_name": "fast_trace_task"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "celery/app/trace.py",
+          "lines": [
+            757,
+            776
+          ],
+          "anchors": [
+            "args, kwargs, embed = loads(",
+            "tasks[task].__trace__(",
+            "return (1, R, T) if I else (0, Rstr, T)"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "If a content type is given the body is deserialized into args, kwargs and embed; otherwise the body is already that tuple.",
+          "evidence": [
+            "e1"
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "The request is updated with args, kwargs, hostname and is_eager=False, then the task's __trace__ runs.",
+          "evidence": [
+            "e1"
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "It returns (1, R, T) when an Info object is present (failure/retry) and (0, Rstr, T) on success.",
+          "evidence": [
+            "e1"
+          ]
+        }
+      ],
+      "acceptable_alternatives": [
+        {
+          "file": "celery/app/trace.py",
+          "lines": [
+            735,
+            754
+          ],
+          "note": "Non-optimised variant with the same contract."
+        }
+      ],
+      "hard_negatives": [
+        {
+          "file": "celery/app/trace.py",
+          "qualified_name": "report_internal_error",
+          "reason": "Error reporting helper."
+        }
+      ],
+      "verification_notes": "Read celery/app/trace.py at v5.6.3."
+    }
+  ]
+}

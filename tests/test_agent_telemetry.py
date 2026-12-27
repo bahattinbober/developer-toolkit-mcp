@@ -1,5 +1,6 @@
 """Tests for isolated agent telemetry collection."""
 
+import json
 import sqlite3
 import tomllib
 from contextlib import closing
@@ -10,10 +11,34 @@ import pytest
 from benchmarks.agent.telemetry import (
     InferenceRecord,
     TelemetryError,
+    build_benchmark_config,
+    build_benchmark_mcp_config,
     isolated_environment,
     read_telemetry,
+    read_tool_events,
+    read_tool_trace,
     summarize_telemetry,
 )
+
+CONFIG = """[intelligence]
+default_model = "qwen3.5:4b"
+
+[agent]
+default_agent = "orchestrator"
+
+[tools.mcp]
+enabled = true
+servers = "developer-toolkit-mcp.json"
+"""
+
+SERVER = {
+    "name": "developer-toolkit",
+    "command": "/usr/bin/env",
+    "args": ["DEVTOOLKIT_WORKSPACE=/workspace", "/bin/bash", "run_mcp.sh"],
+    "include_tools": ["generate_uuid", "extract_source"],
+}
+
+TOOLS = ("search_code", "extract_source")
 
 
 @pytest.fixture
@@ -21,9 +46,8 @@ def original_home(tmp_path):
     home = tmp_path / "original"
     home.mkdir()
 
-    (home / "config.toml").write_text('[intelligence]\ndefault_model = "qwen3.5:4b"\n')
-
-    (home / "developer-toolkit-mcp.json").write_text("[]")
+    (home / "config.toml").write_text(CONFIG)
+    (home / "developer-toolkit-mcp.json").write_text(json.dumps([SERVER]))
 
     return home
 
@@ -81,30 +105,43 @@ def create_database(path, records):
 
 
 def test_isolated_environment(original_home):
-    with isolated_environment(original_home) as env:
+    with isolated_environment(original_home, TOOLS) as env:
         assert env.home != original_home
         assert env.config_path.is_file()
         assert not env.telemetry_path.exists()
+        assert env.tools == TOOLS
+        assert env.max_turns == 10
 
         config = tomllib.loads(env.config_path.read_text())
 
         assert config["telemetry"]["enabled"] is True
         assert config["telemetry"]["db_path"] == str(env.telemetry_path)
-
+        assert config["traces"]["db_path"] == str(env.traces_path)
+        assert config["skills"]["enabled"] is False
+        assert config["agent"]["max_turns"] == 10
+        assert config["agent"]["default_agent"] == "orchestrator"
         assert config["intelligence"]["default_model"] == "qwen3.5:4b"
 
-        assert (env.home / "developer-toolkit-mcp.json").read_text() == "[]"
+        [server] = json.loads(env.mcp_config_path.read_text())
 
+        assert server["include_tools"] == list(TOOLS)
+        assert server["args"] == SERVER["args"]
+
+        assert env.probe_environment() == {
+            "OPENJARVIS_HOME": str(env.home),
+            "OPENJARVIS_CONFIG": str(env.config_path),
+        }
         assert env.environment() == {
             "OPENJARVIS_HOME": str(env.home),
             "OPENJARVIS_CONFIG": str(env.config_path),
+            "DEVTOOLKIT_TOOL_EVENT_LOG": str(env.event_log_path),
         }
 
 
 def test_original_files_unchanged(original_home):
     before = {p.name: p.read_bytes() for p in original_home.iterdir()}
 
-    with isolated_environment(original_home):
+    with isolated_environment(original_home, TOOLS):
         pass
 
     after = {p.name: p.read_bytes() for p in original_home.iterdir()}
@@ -113,7 +150,7 @@ def test_original_files_unchanged(original_home):
 
 
 def test_cleanup(original_home):
-    with isolated_environment(original_home) as env:
+    with isolated_environment(original_home, TOOLS) as env:
         directory = env.home
         assert directory.exists()
 
@@ -123,7 +160,7 @@ def test_cleanup(original_home):
 def test_cleanup_on_exception(original_home):
     with (
         pytest.raises(RuntimeError, match="test failure"),
-        isolated_environment(original_home) as env,
+        isolated_environment(original_home, TOOLS) as env,
     ):
         directory = env.home
         raise RuntimeError("test failure")
@@ -133,15 +170,15 @@ def test_cleanup_on_exception(original_home):
 
 def test_unique_environments(original_home):
     with (
-        isolated_environment(original_home) as first,
-        isolated_environment(original_home) as second,
+        isolated_environment(original_home, TOOLS) as first,
+        isolated_environment(original_home, TOOLS) as second,
     ):
         assert first.home != second.home
         assert first.telemetry_path != second.telemetry_path
 
 
 def test_private_file_permissions(original_home):
-    with isolated_environment(original_home) as env:
+    with isolated_environment(original_home, TOOLS) as env:
         assert env.config_path.stat().st_mode & 0o777 == 0o600
 
         mcp = env.home / "developer-toolkit-mcp.json"
@@ -153,7 +190,7 @@ def test_missing_config(original_home):
 
     with (
         pytest.raises(TelemetryError, match="config not found"),
-        isolated_environment(original_home),
+        isolated_environment(original_home, TOOLS),
     ):
         pass
 
@@ -163,7 +200,7 @@ def test_missing_mcp(original_home):
 
     with (
         pytest.raises(TelemetryError, match="MCP configuration"),
-        isolated_environment(original_home),
+        isolated_environment(original_home, TOOLS),
     ):
         pass
 
@@ -175,7 +212,7 @@ def test_existing_telemetry_section(original_home):
 
     with (
         pytest.raises(TelemetryError, match="Existing telemetry"),
-        isolated_environment(original_home),
+        isolated_environment(original_home, TOOLS),
     ):
         pass
 
@@ -357,3 +394,166 @@ def test_mixed_token_versions(record):
 
     with pytest.raises(TelemetryError, match="Mixed"):
         summarize_telemetry([record, second])
+
+
+def build_config(source, tmp_path, **kwargs):
+    return build_benchmark_config(
+        source,
+        telemetry_path=tmp_path / "telemetry.db",
+        traces_path=tmp_path / "traces.db",
+        **kwargs,
+    )
+
+
+def test_config_without_agent_section(tmp_path):
+    source = CONFIG.replace('[agent]\ndefault_agent = "orchestrator"\n', "")
+
+    config = tomllib.loads(build_config(source, tmp_path))
+
+    assert config["agent"]["max_turns"] == 10
+
+
+def test_config_with_matching_max_turns(tmp_path):
+    source = CONFIG.replace("[agent]\n", "[agent]\nmax_turns = 10\n")
+
+    config = tomllib.loads(build_config(source, tmp_path))
+
+    assert config["agent"]["max_turns"] == 10
+
+
+def test_config_with_disabled_skills(tmp_path):
+    config = tomllib.loads(
+        build_config(CONFIG + "\n[skills]\nenabled = false\n", tmp_path)
+    )
+
+    assert config["skills"]["enabled"] is False
+
+
+@pytest.mark.parametrize(
+    ("source", "message"),
+    [
+        (CONFIG.replace("[agent]\n", "[agent]\nmax_turns = 5\n"), "max_turns"),
+        (CONFIG + "\n[skills]\nenabled = true\n", "skills"),
+        (CONFIG + '\n[skills]\nskills_dir = "/x"\n', "skills"),
+        (CONFIG + "\n[traces]\nenabled = true\n", "traces"),
+        (CONFIG.replace("enabled = true", "enabled = false"), "tools.mcp"),
+        (
+            CONFIG.replace('"developer-toolkit-mcp.json"', '"/abs/other.json"'),
+            "tools.mcp",
+        ),
+        ("not = [valid", "TOML"),
+    ],
+)
+def test_conflicting_config_rejected(tmp_path, source, message):
+    with pytest.raises(TelemetryError, match=message):
+        build_config(source, tmp_path)
+
+
+def test_mcp_include_tools_rewritten():
+    server = {**SERVER, "exclude_tools": ["calculate_hash"]}
+
+    [result] = json.loads(build_benchmark_mcp_config(json.dumps(server), TOOLS))
+
+    assert result["include_tools"] == ["search_code", "extract_source"]
+    assert result["exclude_tools"] == ["calculate_hash"]
+
+
+@pytest.mark.parametrize(
+    ("servers", "tools", "message"),
+    [
+        ([], TOOLS, "Exactly one"),
+        ([SERVER, SERVER], TOOLS, "Exactly one"),
+        ([{**SERVER, "name": "other"}], TOOLS, "Unexpected MCP server"),
+        ([{**SERVER, "url": "http://remote"}], TOOLS, "Remote"),
+        ([{**SERVER, "command": ""}], TOOLS, "command"),
+        ([{**SERVER, "exclude_tools": ["search_code"]}], TOOLS, "conflicts"),
+        ([SERVER], ("search_code", "search_code"), "Duplicate"),
+        ([SERVER], (), "Explicit tools"),
+        ([SERVER], ("bad,name",), "Invalid tool"),
+    ],
+)
+def test_invalid_mcp_config_rejected(servers, tools, message):
+    with pytest.raises(TelemetryError, match=message):
+        build_benchmark_mcp_config(json.dumps(servers), tools)
+
+
+def test_invalid_mcp_json_rejected():
+    with pytest.raises(TelemetryError, match="valid JSON"):
+        build_benchmark_mcp_config("{", TOOLS)
+
+
+def create_trace_database(path, steps):
+    with closing(sqlite3.connect(path)) as conn:
+        conn.execute(
+            """
+            CREATE TABLE trace_steps (
+                id INTEGER PRIMARY KEY,
+                trace_id TEXT,
+                step_index INTEGER,
+                step_type TEXT,
+                timestamp REAL,
+                duration_seconds REAL,
+                input TEXT,
+                output TEXT,
+                metadata TEXT
+            )
+            """
+        )
+
+        for index, (step_type, data_in, data_out) in enumerate(steps):
+            conn.execute(
+                "INSERT INTO trace_steps VALUES (NULL, 't', ?, ?, 0, 0.5, ?, ?, '{}')",
+                (index, step_type, json.dumps(data_in), json.dumps(data_out)),
+            )
+
+        conn.commit()
+
+
+def test_read_tool_trace_summarizes_arguments(tmp_path):
+    path = tmp_path / "traces.db"
+    create_trace_database(
+        path,
+        [
+            ("generate", {"model": "m"}, {"content": "x"}),
+            (
+                "tool_call",
+                {
+                    "tool": "search_code",
+                    "arguments": {
+                        "query": "secret text",
+                        "path": "src/pkg",
+                        "max_results": 5,
+                        "case_sensitive": False,
+                        "extra": ["a"],
+                    },
+                },
+                {"success": True, "result": "source code here"},
+            ),
+        ],
+    )
+
+    [step] = read_tool_trace(path)
+
+    assert step["tool"] == "search_code"
+    assert step["arguments"] == {
+        "case_sensitive": False,
+        "extra_type": "list",
+        "max_results": 5,
+        "path": "src/pkg",
+        "query_chars": 11,
+    }
+    assert step["success"] is True
+    assert step["result_chars"] == 16
+    assert step["duration_seconds"] == 0.5
+
+
+def test_read_tool_trace_missing(tmp_path):
+    assert read_tool_trace(tmp_path / "missing.db") == []
+
+
+def test_read_tool_events(tmp_path):
+    path = tmp_path / "events.jsonl"
+    path.write_text('{"tool": "a"}\nnot json\n')
+
+    assert read_tool_events(path) == [{"tool": "a"}, {"invalid_line_chars": 8}]
+    assert read_tool_events(tmp_path / "missing.jsonl") == []

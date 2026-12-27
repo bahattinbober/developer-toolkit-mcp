@@ -1,0 +1,27 @@
+{
+  "schema": "grounded-tasks-manifest/1",
+  "frozen_at": "2026-12-06T13:25:36Z",
+  "supersedes": null,
+  "note": "Stage 30.3.10 additions. The Stage 30.3.8 manifest (grounded_tasks_manifest.json) and its frozen OpenJarvis validation file are unchanged.",
+  "repositories": {
+    "celery": {"url": "https://github.com/celery/celery", "tag": "v5.6.3", "revision": "3f4d8d795ad128bd7430cc5dc174a802cded425c", "license": "BSD-3-Clause", "role": "read-only source corpus; not installed or executed"},
+    "openjarvis": {"revision": "70643a080198bac69313ba14b8c02759a6ba1918"}
+  },
+  "files": {
+    "benchmarks/grounded_tasks_celery_development.json": {"split": "development", "tasks": 6, "sha256": "d32e3f61b5e9144779f492cda384de21ba283246cd83b06d782dab7d3c8b5384"},
+    "benchmarks/grounded_tasks_celery_validation.json": {"split": "validation", "tasks": 9, "sha256": "e055dfa239a5dff324c1965e2ded79e54bc74f49e89b8963d4df24b4073814f5", "frozen": true},
+    "benchmarks/grounded_tasks_development_supplement.json": {"split": "development", "tasks": 2, "sha256": "7c89c19bd613a758898ad103b0788b8df17ab7f3980e4d34b209d7fb4950210c"}
+  },
+  "validation_status": "Celery validation was frozen before any retrieval method or experimental configuration was run on Celery. Held out from tuning; NOT independent or blind (same author as the toolkit, labels written after reading Celery source).",
+  "freeze_rules": [
+    "Do not edit validation queries, labels or evidence; record any correction as a dated amendment with old and new sha256.",
+    "Run validation only with --allow-validation and only for configurations frozen on development data.",
+    "Labels are pinned to the revisions above; the verifier fails on drift."
+  ],
+  "known_overlaps": [
+    "cel_dev_large_apply_async_eager evidence includes the denied_join_result() call; cel_val_nl_result_get_in_task requires denied_join_result (different file and symbol).",
+    "cel_dev_nl_beat_tick (Scheduler.tick) and cel_val_similar_schedule_is_due (schedule.is_due / crontab.is_due) are adjacent in the beat call path.",
+    "oj_dev2_nl_session_history_cleanup is near the frozen validation task oj_val_similar_context_compression (sessions/compression.py hard negatives)."
+  ],
+  "amendments": []
+}

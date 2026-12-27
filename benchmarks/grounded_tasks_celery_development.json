@@ -1,0 +1,521 @@
+{
+  "schema": "grounded-retrieval-tasks/1",
+  "split": "development",
+  "created": "2026-12-06",
+  "provenance": "Written by the same assistant that develops the toolkit, after reading the source at the pinned revision. Development cases may be inspected and used to debug and tune experimental configurations. It is not independent or blind.",
+  "repositories": {
+    "celery": {
+      "local_path_hint": "~/AI/celery",
+      "revision": "3f4d8d795ad128bd7430cc5dc174a802cded425c"
+    }
+  },
+  "tasks": [
+    {
+      "id": "cel_dev_large_apply_async_eager",
+      "repository": "celery",
+      "category": "large_function",
+      "secondary_categories": [
+        "configuration_runtime"
+      ],
+      "query": "When task_always_eager is enabled, what does Task.apply_async do instead of publishing a message, and what happens to the arguments on that path?",
+      "required_symbols": [
+        {
+          "file": "celery/app/task.py",
+          "qualified_name": "Task.apply_async"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "celery/app/task.py",
+          "lines": [
+            607,
+            625
+          ],
+          "anchors": [
+            "if app.conf.task_always_eager:",
+            "serialization.dumps(",
+            "serialization.loads(",
+            "with denied_join_result():",
+            "return self.apply(args, kwargs, task_id=task_id or uuid(),"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "celery/app/task.py",
+          "lines": [
+            627,
+            632
+          ],
+          "anchors": [
+            "return app.send_task(",
+            "result_cls=self.AsyncResult"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "With task_always_eager, args and kwargs are serialized with the chosen serializer (explicit option, producer serializer or task_serializer) and immediately deserialized again, a round trip that surfaces serialization errors.",
+          "evidence": [
+            "e1"
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "The task then runs locally through self.apply inside denied_join_result(), with a generated task id when none was given.",
+          "evidence": [
+            "e1"
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "Otherwise apply_async delegates to app.send_task with the task's AsyncResult class.",
+          "evidence": [
+            "e2"
+          ]
+        }
+      ],
+      "acceptable_alternatives": [
+        {
+          "file": "celery/app/task.py",
+          "lines": [
+            793,
+            871
+          ],
+          "note": "Task.apply executes the task locally."
+        }
+      ],
+      "hard_negatives": [
+        {
+          "file": "celery/canvas.py",
+          "qualified_name": "Signature.apply_async",
+          "reason": "Same method name on signatures; it forwards to the task and has no eager branch."
+        }
+      ],
+      "verification_notes": "Read Task.apply_async at v5.6.3: 168 lines, ~7.9k chars; the eager branch starts at line 607, beyond the 6000-char document cut and the 120-line packing window."
+    },
+    {
+      "id": "cel_dev_retry_autoretry_backoff",
+      "repository": "celery",
+      "category": "error_handling_security",
+      "secondary_categories": [
+        "cross_module_trace"
+      ],
+      "query": "For a task declared with autoretry_for and retry_backoff, which exceptions trigger an automatic retry, how is the countdown computed, and how is the retry started?",
+      "required_symbols": [
+        {
+          "file": "celery/app/autoretry.py",
+          "qualified_name": "add_autoretry_behaviour"
+        },
+        {
+          "file": "celery/utils/time.py",
+          "qualified_name": "get_exponential_backoff_interval"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "celery/app/autoretry.py",
+          "lines": [
+            39,
+            64
+          ],
+          "anchors": [
+            "except Ignore:",
+            "except dont_autoretry_for:",
+            "except autoretry_for as exc:",
+            "get_exponential_backoff_interval(",
+            "ret = task.retry(exc=exc, **retry_kwargs)"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "celery/utils/time.py",
+          "lines": [
+            448,
+            462
+          ],
+          "anchors": [
+            "countdown = min(maximum, factor * (2 ** retries))",
+            "random.randrange(countdown + 1)"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "Ignore, Retry and dont_autoretry_for exceptions are re-raised; only autoretry_for exceptions are retried.",
+          "evidence": [
+            "e1"
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "With retry_backoff the countdown is min(retry_backoff_max, factor * 2**retries), with full jitter (random in [0, countdown]) when retry_jitter is true.",
+          "evidence": [
+            "e1",
+            "e2"
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "The wrapper calls task.retry(exc=exc, **retry_kwargs) and raises the returned Retry.",
+          "evidence": [
+            "e1"
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "celery/utils/time.py",
+          "qualified_name": "humanize_seconds",
+          "reason": "Same module, formats durations; unrelated to retry delays."
+        }
+      ],
+      "verification_notes": "Read autoretry.py and utils/time.py at v5.6.3. The wrapper replaces task.run only when autoretry_for is non-empty."
+    },
+    {
+      "id": "cel_dev_config_envvar",
+      "repository": "celery",
+      "category": "configuration_runtime",
+      "secondary_categories": [],
+      "query": "How does a Celery app load configuration from a module named in an environment variable, and when is that configuration actually read?",
+      "required_symbols": [
+        {
+          "file": "celery/app/base.py",
+          "qualified_name": "Celery.config_from_envvar"
+        },
+        {
+          "file": "celery/app/base.py",
+          "qualified_name": "Celery.config_from_object"
+        },
+        {
+          "file": "celery/app/base.py",
+          "qualified_name": "Celery._load_config"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "celery/app/base.py",
+          "lines": [
+            733,
+            739
+          ],
+          "anchors": [
+            "module_name = os.environ.get(variable_name)",
+            "raise ImproperlyConfigured("
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "celery/app/base.py",
+          "lines": [
+            716,
+            721
+          ],
+          "anchors": [
+            "self._config_source = obj",
+            "if force or self.configured:"
+          ]
+        },
+        {
+          "id": "e3",
+          "file": "celery/app/base.py",
+          "lines": [
+            1167,
+            1169
+          ],
+          "anchors": [
+            "self.loader.config_from_object(self._config_source)"
+          ]
+        },
+        {
+          "id": "e4",
+          "file": "celery/app/base.py",
+          "lines": [
+            1480,
+            1482
+          ],
+          "anchors": [
+            "self._conf = self._load_config()"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "config_from_envvar reads the module name from the environment; an unset variable returns False when silent, otherwise raises ImproperlyConfigured.",
+          "evidence": [
+            "e1"
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "config_from_object only records the source unless force is set or the app is already configured; the configuration is loaded lazily.",
+          "evidence": [
+            "e2"
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "The recorded source is loaded by _load_config when app.conf is first accessed.",
+          "evidence": [
+            "e3",
+            "e4"
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "celery/app/base.py",
+          "qualified_name": "Celery.config_from_cmdline",
+          "reason": "Reads configuration from argv, not the environment."
+        }
+      ],
+      "verification_notes": "Read celery/app/base.py at v5.6.3. Celery.conf has a getter and a setter (two documents), so it is evidence, not a required symbol."
+    },
+    {
+      "id": "cel_dev_exact_signature_from_request",
+      "repository": "celery",
+      "category": "exact_symbol_lookup",
+      "secondary_categories": [],
+      "query": "What does Task.signature_from_request build, and how does it choose the queue for the new signature?",
+      "required_symbols": [
+        {
+          "file": "celery/app/task.py",
+          "qualified_name": "Task.signature_from_request"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "celery/app/task.py",
+          "lines": [
+            655,
+            676
+          ],
+          "anchors": [
+            "options = {**request.as_execution_options(), **extra_options}",
+            "if exchange == '' and routing_key:",
+            "options['queue'] = routing_key",
+            "options.update(delivery_info)"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "It builds a task signature from the request's args/kwargs (unless overridden) and execution options merged with extra options.",
+          "evidence": [
+            "e1"
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "Priority comes from delivery_info; an explicit queue wins, an anonymous-exchange delivery uses the routing key as the queue, otherwise delivery_info is copied into the options.",
+          "evidence": [
+            "e1"
+          ]
+        }
+      ],
+      "acceptable_alternatives": [
+        {
+          "file": "celery/app/task.py",
+          "lines": [
+            759,
+            762
+          ],
+          "note": "Task.retry builds its retry signature with it."
+        }
+      ],
+      "hard_negatives": [
+        {
+          "file": "celery/app/task.py",
+          "qualified_name": "Task.signature",
+          "reason": "Generic signature constructor; does not read the request."
+        }
+      ],
+      "verification_notes": "Read Task.signature_from_request at v5.6.3."
+    },
+    {
+      "id": "cel_dev_security_auth_serializer",
+      "repository": "celery",
+      "category": "error_handling_security",
+      "secondary_categories": [],
+      "query": "How does the 'auth' message serializer sign outgoing messages and verify signatures on incoming ones?",
+      "required_symbols": [
+        {
+          "file": "celery/security/serialization.py",
+          "qualified_name": "SecureSerializer.serialize"
+        },
+        {
+          "file": "celery/security/serialization.py",
+          "qualified_name": "SecureSerializer.deserialize"
+        },
+        {
+          "file": "celery/security/serialization.py",
+          "qualified_name": "register_auth"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "celery/security/serialization.py",
+          "lines": [
+            31,
+            46
+          ],
+          "anchors": [
+            "signature=self._key.sign(body, self._digest)",
+            "body = ensure_bytes(body)"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "celery/security/serialization.py",
+          "lines": [
+            48,
+            58
+          ],
+          "anchors": [
+            "self._cert_store[signer].verify(body, signature, self._digest)",
+            "force=True"
+          ]
+        },
+        {
+          "id": "e3",
+          "file": "celery/security/serialization.py",
+          "lines": [
+            80,
+            90
+          ],
+          "anchors": [
+            "registry.register('auth', s.serialize, s.deserialize,"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "The serialized body (not the Python object) is signed with the private key and packed with the signer certificate id.",
+          "evidence": [
+            "e1"
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "On receipt the signer's certificate is looked up in the certificate store and verifies the signature before the body is decoded.",
+          "evidence": [
+            "e2"
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "register_auth registers the serializer under the name 'auth'.",
+          "evidence": [
+            "e3"
+          ]
+        }
+      ],
+      "acceptable_alternatives": [
+        {
+          "file": "celery/security/certificate.py",
+          "lines": [
+            65,
+            73
+          ],
+          "note": "Certificate.verify"
+        }
+      ],
+      "hard_negatives": [
+        {
+          "file": "celery/security/certificate.py",
+          "qualified_name": "Certificate.has_expired",
+          "reason": "Certificate expiry helper, not part of signing/verification flow."
+        }
+      ],
+      "verification_notes": "Read celery/security/serialization.py at v5.6.3."
+    },
+    {
+      "id": "cel_dev_nl_beat_tick",
+      "repository": "celery",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "query": "How does the periodic task scheduler pick the next due task, send it, and decide how long to sleep before checking again?",
+      "required_symbols": [
+        {
+          "file": "celery/beat.py",
+          "qualified_name": "Scheduler.tick"
+        },
+        {
+          "file": "celery/beat.py",
+          "qualified_name": "Scheduler.populate_heap"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "celery/beat.py",
+          "lines": [
+            338,
+            364
+          ],
+          "anchors": [
+            "self.populate_heap()",
+            "is_due, next_time_to_run = self.is_due(entry)",
+            "self.apply_entry(entry, producer=self.producer)",
+            "return min(verify[0], max_interval)"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "celery/beat.py",
+          "lines": [
+            310,
+            323
+          ],
+          "anchors": [
+            "is_due, next_call_delay = entry.is_due()"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "Entries are kept in a heap ordered by next run time; the heap is rebuilt when the schedule changed.",
+          "evidence": [
+            "e1",
+            "e2"
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "tick checks only the heap head; if due it pops it, applies the entry, pushes the next occurrence and returns 0.",
+          "evidence": [
+            "e1"
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "Otherwise the sleep is the adjusted time to the next run, capped by max_interval.",
+          "evidence": [
+            "e1"
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "celery/beat.py",
+          "qualified_name": "Scheduler.sync",
+          "reason": "Persists schedule state; does not decide due tasks."
+        }
+      ],
+      "verification_notes": "Read celery/beat.py at v5.6.3."
+    }
+  ]
+}

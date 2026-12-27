@@ -1,15 +1,18 @@
 """Tests for the controlled agent benchmark runner."""
 
 import json
+import os
 import subprocess
 from unittest.mock import patch
 
 import pytest
 
 from benchmarks.agent.runner import (
+    EVENT_LOG_ENV,
     AgentRunner,
     AgentRunnerError,
     RunnerConfig,
+    run_process,
 )
 
 
@@ -53,6 +56,7 @@ def test_missing_directory(tmp_path):
         {"max_tokens": -1},
         {"context_window": 512},
         {"timeout_seconds": 0},
+        {"max_turns": 0},
     ],
 )
 def test_invalid_config(tmp_path, options):
@@ -105,7 +109,7 @@ def test_invalid_tools(runner, tools):
 
 def test_successful_run(runner):
     with patch(
-        "benchmarks.agent.runner.subprocess.run",
+        "benchmarks.agent.runner.run_process",
         return_value=completed(),
     ) as mock_run:
         result = runner.run("test", ("generate_uuid",))
@@ -122,7 +126,6 @@ def test_successful_run(runner):
     kwargs = mock_run.call_args.kwargs
     assert kwargs["cwd"] == runner.root
     assert kwargs["timeout"] == 300
-    assert kwargs["capture_output"] is True
     assert kwargs["env"]["JARVIS_NUM_CTX"] == "16384"
 
 
@@ -130,7 +133,7 @@ def test_virtual_env_removed(runner, monkeypatch):
     monkeypatch.setenv("VIRTUAL_ENV", "/foreign/venv")
 
     with patch(
-        "benchmarks.agent.runner.subprocess.run",
+        "benchmarks.agent.runner.run_process",
         return_value=completed(),
     ) as mock_run:
         runner.run("test", ("generate_uuid",))
@@ -143,7 +146,7 @@ def test_unexpected_tool(runner):
     payload["tool_results"][0]["tool_name"] = "shell_exec"
 
     with patch(
-        "benchmarks.agent.runner.subprocess.run",
+        "benchmarks.agent.runner.run_process",
         return_value=completed(payload),
     ):
         result = runner.run("test", ("generate_uuid",))
@@ -156,7 +159,7 @@ def test_failed_tool(runner):
     payload["tool_results"][0]["success"] = False
 
     with patch(
-        "benchmarks.agent.runner.subprocess.run",
+        "benchmarks.agent.runner.run_process",
         return_value=completed(payload),
     ):
         result = runner.run("test", ("generate_uuid",))
@@ -170,7 +173,7 @@ def test_no_tool_calls(runner):
     payload["tool_results"] = []
 
     with patch(
-        "benchmarks.agent.runner.subprocess.run",
+        "benchmarks.agent.runner.run_process",
         return_value=completed(payload),
     ):
         result = runner.run("test", ("generate_uuid",))
@@ -183,18 +186,25 @@ def test_no_tool_calls(runner):
 def test_timeout(runner):
     with (
         patch(
-            "benchmarks.agent.runner.subprocess.run",
-            side_effect=subprocess.TimeoutExpired(cmd="jarvis", timeout=300),
+            "benchmarks.agent.runner.run_process",
+            side_effect=subprocess.TimeoutExpired(
+                cmd="jarvis", timeout=300, output="partial", stderr="warn"
+            ),
         ),
-        pytest.raises(AgentRunnerError, match="timed out"),
+        pytest.raises(AgentRunnerError, match="timed out") as caught,
     ):
         runner.run("test", ("generate_uuid",))
+
+    assert caught.value.kind == "timeout"
+    assert caught.value.stdout == "partial"
+    assert caught.value.stderr == "warn"
+    assert caught.value.wall_seconds >= 0
 
 
 def test_launch_failure(runner):
     with (
         patch(
-            "benchmarks.agent.runner.subprocess.run",
+            "benchmarks.agent.runner.run_process",
             side_effect=OSError("executable not found"),
         ),
         pytest.raises(AgentRunnerError, match="Could not launch"),
@@ -205,7 +215,7 @@ def test_launch_failure(runner):
 def test_nonzero_exit(runner):
     with (
         patch(
-            "benchmarks.agent.runner.subprocess.run",
+            "benchmarks.agent.runner.run_process",
             return_value=completed(
                 returncode=1,
                 stderr="engine failure",
@@ -222,7 +232,7 @@ def test_invalid_json(runner):
 
     with (
         patch(
-            "benchmarks.agent.runner.subprocess.run",
+            "benchmarks.agent.runner.run_process",
             return_value=process,
         ),
         pytest.raises(AgentRunnerError, match="invalid JSON"),
@@ -268,7 +278,7 @@ def test_invalid_json(runner):
 def test_invalid_payload(runner, payload):
     with (
         patch(
-            "benchmarks.agent.runner.subprocess.run",
+            "benchmarks.agent.runner.run_process",
             return_value=completed(payload),
         ),
         pytest.raises(AgentRunnerError),
@@ -281,7 +291,7 @@ def test_large_tool_output_preserved(runner):
     payload["tool_results"][0]["content"] = "x" * 25000
 
     with patch(
-        "benchmarks.agent.runner.subprocess.run",
+        "benchmarks.agent.runner.run_process",
         return_value=completed(payload),
     ):
         result = runner.run("test", ("generate_uuid",))
@@ -297,7 +307,7 @@ def test_isolated_environment_override(runner):
     }
 
     with patch(
-        "benchmarks.agent.runner.subprocess.run",
+        "benchmarks.agent.runner.run_process",
         return_value=completed(),
     ) as run_mock:
         runner.run(
@@ -317,7 +327,7 @@ def test_isolated_environment_override(runner):
 def test_unsupported_environment_override(runner):
     with (
         patch(
-            "benchmarks.agent.runner.subprocess.run",
+            "benchmarks.agent.runner.run_process",
         ) as run_mock,
         pytest.raises(
             ValueError,
@@ -331,3 +341,89 @@ def test_unsupported_environment_override(runner):
         )
 
     run_mock.assert_not_called()
+
+
+def test_failure_diagnostics_preserved(runner):
+    with (
+        patch(
+            "benchmarks.agent.runner.run_process",
+            return_value=completed(returncode=2, stderr="boom"),
+        ),
+        pytest.raises(AgentRunnerError) as caught,
+    ):
+        runner.run("test", ("generate_uuid",))
+
+    assert caught.value.kind == "nonzero_exit"
+    assert caught.value.returncode == 2
+    assert caught.value.stderr == "boom"
+
+
+def test_invalid_response_diagnostics(runner):
+    process = completed()
+    process.stdout = "not json"
+
+    with (
+        patch("benchmarks.agent.runner.run_process", return_value=process),
+        pytest.raises(AgentRunnerError) as caught,
+    ):
+        runner.run("test", ("generate_uuid",))
+
+    assert caught.value.kind == "invalid_response"
+    assert caught.value.stdout == "not json"
+
+
+def test_event_log_environment(runner, monkeypatch):
+    monkeypatch.setenv(EVENT_LOG_ENV, "/inherited/log.jsonl")
+
+    with patch(
+        "benchmarks.agent.runner.run_process",
+        return_value=completed(),
+    ) as mock_run:
+        runner.run("test", ("generate_uuid",))
+
+    assert EVENT_LOG_ENV not in mock_run.call_args.kwargs["env"]
+
+    with patch(
+        "benchmarks.agent.runner.run_process",
+        return_value=completed(),
+    ) as mock_run:
+        runner.run(
+            "test",
+            ("generate_uuid",),
+            environment={EVENT_LOG_ENV: "/isolated/log.jsonl"},
+        )
+
+    assert mock_run.call_args.kwargs["env"][EVENT_LOG_ENV] == "/isolated/log.jsonl"
+
+
+def test_run_process_success(tmp_path):
+    result = run_process(
+        ["sh", "-c", "echo out; echo err >&2"],
+        cwd=tmp_path,
+        env={"PATH": "/usr/bin:/bin"},
+        timeout=10,
+    )
+
+    assert result.returncode == 0
+    assert result.stdout == "out\n"
+    assert result.stderr == "err\n"
+
+
+def test_run_process_kills_process_group(tmp_path):
+    marker = tmp_path / "child.pid"
+    script = f"sleep 30 & echo $! > {marker}; echo started; wait"
+
+    with pytest.raises(subprocess.TimeoutExpired) as caught:
+        run_process(
+            ["sh", "-c", script],
+            cwd=tmp_path,
+            env={"PATH": "/usr/bin:/bin"},
+            timeout=1,
+        )
+
+    assert "started" in caught.value.output
+
+    child = int(marker.read_text())
+
+    with pytest.raises(ProcessLookupError):
+        os.kill(child, 0)

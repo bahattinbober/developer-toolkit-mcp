@@ -1,0 +1,172 @@
+{
+  "schema": "grounded-retrieval-tasks/1",
+  "split": "development",
+  "created": "2026-12-06",
+  "provenance": "Written by the same assistant that develops the toolkit, after reading the source at the pinned revision. Supplemental OpenJarvis development cases for the natural-language discovery gap; may be used for tuning. It is not independent or blind.",
+  "repositories": {
+    "openjarvis": {
+      "local_path_hint": "~/AI/OpenJarvis",
+      "revision": "70643a080198bac69313ba14b8c02759a6ba1918"
+    }
+  },
+  "tasks": [
+    {
+      "id": "oj_dev2_nl_scheduled_prompt_runs",
+      "repository": "openjarvis",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "query": "How do scheduled prompts get run on a timer, what is recorded after each run, and how is the next run time chosen?",
+      "required_symbols": [
+        {
+          "file": "src/openjarvis/scheduler/scheduler.py",
+          "qualified_name": "TaskScheduler._poll_loop"
+        },
+        {
+          "file": "src/openjarvis/scheduler/scheduler.py",
+          "qualified_name": "TaskScheduler._execute_task"
+        },
+        {
+          "file": "src/openjarvis/scheduler/scheduler.py",
+          "qualified_name": "TaskScheduler._compute_next_run"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "src/openjarvis/scheduler/scheduler.py",
+          "lines": [
+            193,
+            203
+          ],
+          "anchors": [
+            "due = self._store.get_due_tasks(now)",
+            "self._execute_task(task)"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "src/openjarvis/scheduler/scheduler.py",
+          "lines": [
+            253,
+            270
+          ],
+          "anchors": [
+            "next_run = self._compute_next_run(ScheduledTask.from_dict(d))",
+            "d[\"status\"] = \"completed\""
+          ]
+        },
+        {
+          "id": "e3",
+          "file": "src/openjarvis/scheduler/scheduler.py",
+          "lines": [
+            291,
+            307
+          ],
+          "anchors": [
+            "if task.schedule_type == \"interval\":",
+            "return self._compute_next_cron(task.schedule_value, now, timezone_name)"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "A polling loop fetches due tasks from the store and executes them, then waits poll_interval.",
+          "evidence": [
+            "e1"
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "Each run is logged with success, result and error; the task's last_run and next_run are updated and it becomes completed when no next run exists.",
+          "evidence": [
+            "e2"
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "'once' tasks do not repeat after running, 'interval' adds seconds to now, 'cron' uses croniter in the configured timezone.",
+          "evidence": [
+            "e3"
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "src/openjarvis/scheduler/scheduler.py",
+          "qualified_name": "ScheduledTask.to_dict",
+          "reason": "Serialization only."
+        }
+      ],
+      "verification_notes": "Read scheduler.py at OpenJarvis 70643a08."
+    },
+    {
+      "id": "oj_dev2_nl_session_history_cleanup",
+      "repository": "openjarvis",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "query": "How does the assistant shorten long chat histories and remove old conversations?",
+      "required_symbols": [
+        {
+          "file": "src/openjarvis/sessions/session.py",
+          "qualified_name": "SessionStore._consolidate"
+        },
+        {
+          "file": "src/openjarvis/sessions/session.py",
+          "qualified_name": "SessionStore.decay"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "src/openjarvis/sessions/session.py",
+          "lines": [
+            270,
+            291
+          ],
+          "anchors": [
+            "split = len(rows) // 2",
+            "\"DELETE FROM session_messages WHERE id = ?\""
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "src/openjarvis/sessions/session.py",
+          "lines": [
+            297,
+            314
+          ],
+          "anchors": [
+            "\"SELECT session_id FROM sessions WHERE last_activity < ?\""
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "Consolidation replaces the oldest half of a session's messages with one system summary built from up to 10 truncated messages.",
+          "evidence": [
+            "e1"
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "decay deletes sessions (and their messages) whose last activity is older than max_age_hours.",
+          "evidence": [
+            "e2"
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "src/openjarvis/sessions/session.py",
+          "qualified_name": "SessionStore.link_channel",
+          "reason": "Channel linking; unrelated to cleanup."
+        }
+      ],
+      "verification_notes": "Read sessions/session.py at OpenJarvis 70643a08. Overlap: the frozen validation task oj_val_similar_context_compression lists sessions/compression.py compressors as hard negatives (different file and symbols)."
+    }
+  ]
+}

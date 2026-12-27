@@ -1,0 +1,252 @@
+{
+  "schema": "grounded-retrieval-tasks/1",
+  "split": "validation",
+  "created": "2026-12-06",
+  "provenance": "Written by the same assistant that develops the toolkit, after it had seen OpenJarvis source and pilot results. It is held out from tuning (no retrieval method has been run on these tasks when frozen), but it is NOT independent or blind: the author knows the retrieval architecture and its failure modes. Freeze: see grounded_tasks_manifest.json.",
+  "repositories": {
+    "openjarvis": {
+      "local_path_hint": "~/AI/OpenJarvis",
+      "revision": "70643a080198bac69313ba14b8c02759a6ba1918"
+    }
+  },
+  "tasks": [
+    {
+      "id": "oj_val_exact_token_bucket",
+      "repository": "openjarvis",
+      "category": "exact_symbol_lookup",
+      "secondary_categories": [],
+      "query": "How does TokenBucket.consume decide whether a request is allowed, and how long does the caller have to wait when it is not?",
+      "required_symbols": [
+        {"file": "src/openjarvis/security/rate_limiter.py", "qualified_name": "TokenBucket.consume"},
+        {"file": "src/openjarvis/security/rate_limiter.py", "qualified_name": "RateLimiter._get_bucket"}
+      ],
+      "evidence": [
+        {"id": "e1", "file": "src/openjarvis/security/rate_limiter.py", "lines": [32, 52], "anchors": ["self._tokens + elapsed * self._rate", "if self._tokens >= tokens:", "else float(\"inf\")"]},
+        {"id": "e2", "file": "src/openjarvis/security/rate_limiter.py", "lines": [94, 103], "anchors": ["rate = self._config.requests_per_minute / 60.0", "capacity=self._config.burst_size"]},
+        {"id": "e3", "file": "src/openjarvis/security/rate_limiter.py", "lines": [14, 19], "anchors": ["requests_per_minute: int = 60", "burst_size: int = 10"]}
+      ],
+      "required_claims": [
+        {"id": "c1", "claim": "consume refills tokens by elapsed time times rate, capped at capacity, under a lock.", "evidence": ["e1"]},
+        {"id": "c2", "claim": "A request is allowed and tokens are deducted when enough tokens are available; otherwise the wait is (requested - available) / rate, or infinity when the rate is 0.", "evidence": ["e1"]},
+        {"id": "c3", "claim": "Buckets are created per key with rate requests_per_minute/60 and capacity burst_size (defaults 60 and 10).", "evidence": ["e2", "e3"]}
+      ],
+      "acceptable_alternatives": [
+        {"file": "src/openjarvis/security/rate_limiter.py", "lines": [86, 92], "note": "RateLimiter.check: disabled -> allowed; Rust implementation when available."},
+        {"file": "src/openjarvis/tools/_stubs.py", "lines": [280, 302], "note": "ToolExecutor keys the limiter by agent_id:tool_name."}
+      ],
+      "hard_negatives": [],
+      "verification_notes": "Read security/rate_limiter.py at the pinned revision."
+    },
+    {
+      "id": "oj_val_nl_default_engine_choice",
+      "repository": "openjarvis",
+      "category": "natural_language_discovery",
+      "secondary_categories": ["configuration_runtime"],
+      "query": "How does OpenJarvis pick a default inference backend for a machine when the user has not configured one?",
+      "required_symbols": [
+        {"file": "src/openjarvis/core/config.py", "qualified_name": "recommend_engine"},
+        {"file": "src/openjarvis/core/config.py", "qualified_name": "detect_hardware"}
+      ],
+      "evidence": [
+        {"id": "e1", "file": "src/openjarvis/core/config.py", "lines": [266, 285], "anchors": ["return \"llamacpp\"", "return \"mlx\"", "datacenter_keywords = (\"A100\", \"H100\", \"H200\", \"L40\", \"A10\", \"A30\")", "return \"lemonade\""]},
+        {"id": "e2", "file": "src/openjarvis/core/config.py", "lines": [249, 258], "anchors": ["gpu = _detect_nvidia_gpu() or _detect_amd_gpu() or _detect_apple_gpu()"]},
+        {"id": "e3", "file": "src/openjarvis/core/config.py", "lines": [2090, 2092], "anchors": ["cfg.engine.default = recommend_engine(hw)"]}
+      ],
+      "required_claims": [
+        {"id": "c1", "claim": "Hardware detection tries NVIDIA, then AMD, then Apple GPUs.", "evidence": ["e2"]},
+        {"id": "c2", "claim": "No GPU gives llamacpp; Apple gives mlx; NVIDIA datacenter cards (A100, H100, H200, L40, A10, A30) give vllm, other NVIDIA cards ollama; AMD MI300/MI325/MI350/MI355 give vllm, other AMD cards lemonade.", "evidence": ["e1"]},
+        {"id": "c3", "claim": "load_config sets engine.default from recommend_engine before applying TOML overrides.", "evidence": ["e3"]}
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {"file": "src/openjarvis/core/config.py", "qualified_name": "recommend_model", "reason": "Recommends a model, not an engine."},
+        {"file": "src/openjarvis/engine/_discovery.py", "qualified_name": "discover_engines", "reason": "Probes running engines at runtime."}
+      ],
+      "verification_notes": "Related existing evaluation case natural_gpu_detection targets _detect_amd_gpu; this task does not require it."
+    },
+    {
+      "id": "oj_val_security_sensitive_file_symlink",
+      "repository": "openjarvis",
+      "category": "error_handling_security",
+      "secondary_categories": [],
+      "query": "Could an agent read a credentials file such as .env through a symlink with an innocent-looking name? How does the sensitive file check deal with that?",
+      "required_symbols": [
+        {"file": "src/openjarvis/security/file_policy.py", "qualified_name": "is_sensitive_file"},
+        {"file": "src/openjarvis/security/file_policy.py", "qualified_name": "_paths_for_policy"}
+      ],
+      "evidence": [
+        {"id": "e1", "file": "src/openjarvis/security/file_policy.py", "lines": [44, 60], "anchors": ["return any(check(str(candidate)) for candidate in _paths_for_policy(Path(path)))"]},
+        {"id": "e2", "file": "src/openjarvis/security/file_policy.py", "lines": [63, 81], "anchors": ["for _ in range(40):", "target = candidate.readlink()", "yield path.resolve(strict=False)"]},
+        {"id": "e3", "file": "src/openjarvis/security/file_policy.py", "lines": [84, 99], "anchors": ["name = p.name.lower()", "alias = name.partition(\":\")[0].rstrip(\" .\")"]},
+        {"id": "e4", "file": "src/openjarvis/security/file_policy.py", "lines": [8, 41], "anchors": ["\".env\"", "\"id_rsa\""]}
+      ],
+      "required_claims": [
+        {"id": "c1", "claim": "The check is applied to the original path, to every symlink hop read with readlink (up to 40), and to the fully resolved path; any match makes the file sensitive.", "evidence": ["e1", "e2"]},
+        {"id": "c2", "claim": "Matching is case-insensitive fnmatch against the name, a Windows alias with NTFS stream suffixes and trailing dots/spaces removed, and the full path.", "evidence": ["e3"]},
+        {"id": "c3", "claim": "Patterns include .env variants, key and certificate files, SSH private keys and credential files.", "evidence": ["e4"]}
+      ],
+      "acceptable_alternatives": [
+        {"file": "src/openjarvis/tools/file_read.py", "lines": [75, 77], "note": "FileReadTool calls is_sensitive_file."}
+      ],
+      "hard_negatives": [],
+      "verification_notes": "Rust implementation (preferred when available) not inspected; claims about matching cover the Python fallback."
+    },
+    {
+      "id": "oj_val_large_tool_output_injection",
+      "repository": "openjarvis",
+      "category": "large_function",
+      "secondary_categories": ["error_handling_security"],
+      "query": "How does OpenJarvis keep prompt-injection text returned by web or API tools from being treated as instructions by the model?",
+      "required_symbols": [
+        {"file": "src/openjarvis/tools/_stubs.py", "qualified_name": "ToolExecutor.execute"}
+      ],
+      "evidence": [
+        {"id": "e1", "file": "src/openjarvis/tools/_stubs.py", "lines": [492, 534], "anchors": ["not getattr(tool, \"is_local\", True)", "scan = self._injection_scanner.scan(str(result.content))", "if level in (\"high\", \"critical\"):", "[END UNTRUSTED CONTENT]", "Tool-output injection scan failed"]}
+      ],
+      "required_claims": [
+        {"id": "c1", "claim": "Only successful, non-empty results of non-local tools are scanned, and only when an injection scanner is configured.", "evidence": ["e1"]},
+        {"id": "c2", "claim": "A non-clean scan publishes a SECURITY_ALERT event; at high or critical threat level the content is wrapped in an UNTRUSTED EXTERNAL CONTENT notice and end marker, and injection_flagged is set in metadata.", "evidence": ["e1"]},
+        {"id": "c3", "claim": "Scanner exceptions are logged at debug level and the result is returned unchanged.", "evidence": ["e1"]}
+      ],
+      "acceptable_alternatives": [
+        {"file": "src/openjarvis/security/injection_scanner.py", "lines": [151, 164], "note": "InjectionScanner.scan itself."}
+      ],
+      "hard_negatives": [
+        {"file": "src/openjarvis/security/credential_stripper.py", "qualified_name": "wrap_tool_output", "reason": "Wraps output in a tool_result tag; no injection handling."}
+      ],
+      "verification_notes": "Evidence starts about 10,300 characters into a 13,705-character method (beyond the 6,000-character indexed source window)."
+    },
+    {
+      "id": "oj_val_large_serve_bind_api_key",
+      "repository": "openjarvis",
+      "category": "large_function",
+      "secondary_categories": ["error_handling_security", "configuration_runtime"],
+      "query": "When the OpenJarvis API server is started on a non-local address, where does its API key come from and what happens if there is none?",
+      "required_symbols": [
+        {"file": "src/openjarvis/cli/serve.py", "qualified_name": "serve"},
+        {"file": "src/openjarvis/server/auth_middleware.py", "qualified_name": "check_bind_safety"}
+      ],
+      "evidence": [
+        {"id": "e1", "file": "src/openjarvis/cli/serve.py", "lines": [718, 735], "anchors": ["api_key = _os.environ.get(\"OPENJARVIS_API_KEY\", \"\")", "_cfg_path = str(get_config_dir() / \"config.toml\")", "check_bind_safety(bind_host, api_key=api_key)"]},
+        {"id": "e2", "file": "src/openjarvis/server/auth_middleware.py", "lines": [104, 124], "anchors": ["is_loop = host in (\"localhost\", \"\")", "sys.exit(1)"]},
+        {"id": "e3", "file": "src/openjarvis/cli/serve.py", "lines": [813, 826], "anchors": ["Wildcard CORS with credentials"]}
+      ],
+      "required_claims": [
+        {"id": "c1", "claim": "The key comes from OPENJARVIS_API_KEY, else from [server.auth].api_key in config.toml under the config directory (get_config_dir, not OPENJARVIS_CONFIG); a missing file is ignored.", "evidence": ["e1"]},
+        {"id": "c2", "claim": "check_bind_safety logs an error and exits with status 1 when the host is not loopback and the key is empty; non-IP hosts count as loopback only for 'localhost' or ''.", "evidence": ["e2"]},
+        {"id": "c3", "claim": "Wildcard CORS on a non-loopback host only prints a warning.", "evidence": ["e3"]}
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {"file": "src/openjarvis/server/auth_middleware.py", "qualified_name": "AuthMiddleware.dispatch", "reason": "Per-request authentication, not startup key resolution."}
+      ],
+      "verification_notes": "Evidence is about 20,000 characters into a 24,196-character function."
+    },
+    {
+      "id": "oj_val_config_loop_guard_limits",
+      "repository": "openjarvis",
+      "category": "configuration_runtime",
+      "secondary_categories": [],
+      "query": "Can the limits that stop an agent from looping on tool calls be changed in config.toml when running jarvis ask, and which limits apply by default?",
+      "required_symbols": [
+        {"file": "src/openjarvis/agents/_stubs.py", "qualified_name": "ToolUsingAgent.__init__"},
+        {"file": "src/openjarvis/agents/loop_guard.py", "qualified_name": "LoopGuardConfig"}
+      ],
+      "evidence": [
+        {"id": "e1", "file": "src/openjarvis/agents/_stubs.py", "lines": [469, 481], "anchors": ["loop_guard_config = LoopGuardConfig()", "loop_guard_config = LoopGuardConfig(**loop_guard_config)", "if loop_guard_config.enabled:"]},
+        {"id": "e2", "file": "src/openjarvis/agents/loop_guard.py", "lines": [14, 22], "anchors": ["max_identical_calls: int = 3", "ping_pong_window: int = 6", "poll_tool_budget: int = 5", "max_context_messages: int = 100"]},
+        {"id": "e3", "file": "src/openjarvis/cli/ask.py", "lines": [473, 497], "anchors": ["agent_kwargs = {", "agent_security_kwargs("]}
+      ],
+      "required_claims": [
+        {"id": "c1", "claim": "The loop guard is configured only through the agent constructor argument loop_guard_config; None gives LoopGuardConfig() defaults, a dict is expanded, enabled=False disables the guard.", "evidence": ["e1"]},
+        {"id": "c2", "claim": "Defaults: enabled, 3 identical calls, ping-pong window 6, per-tool budget 5, 100 context messages, warn before block.", "evidence": ["e2"]},
+        {"id": "c3", "claim": "jarvis ask does not pass loop_guard_config, and no other source file names it, so config.toml cannot change these limits at this revision.", "evidence": ["e1", "e3"]}
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [],
+      "verification_notes": "Absence verified by `grep -rn loop_guard_config` over the whole repository at the pinned revision: only agents/_stubs.py. Retrieval cannot show absence directly; required symbols are the defaults and constructor."
+    },
+    {
+      "id": "oj_val_similar_context_compression",
+      "repository": "openjarvis",
+      "category": "similar_implementations",
+      "secondary_categories": [],
+      "query": "When an orchestrator agent's conversation grows very long during a tool-calling loop, how is the message history shortened?",
+      "required_symbols": [
+        {"file": "src/openjarvis/agents/loop_guard.py", "qualified_name": "LoopGuard.compress_context"}
+      ],
+      "evidence": [
+        {"id": "e1", "file": "src/openjarvis/agents/loop_guard.py", "lines": [156, 218], "anchors": ["if len(messages) <= self._config.max_context_messages:", "[Tool result truncated]", "keep_end = len(compressed) // 2", "return sys_final + tail[-4:]"]},
+        {"id": "e2", "file": "src/openjarvis/agents/orchestrator.py", "lines": [439, 442], "anchors": ["messages = self._loop_guard.compress_context(messages)"]}
+      ],
+      "required_claims": [
+        {"id": "c1", "claim": "Compression runs at the start of every turn and does nothing until the history exceeds max_context_messages (default 100).", "evidence": ["e1", "e2"]},
+        {"id": "c2", "claim": "Stages, each applied only if still over the limit: replace tool results in the first half with '[Tool result truncated]'; keep system messages plus the most recent messages; keep a head and the last half; finally keep system messages plus the last 4 non-system messages.", "evidence": ["e1"]}
+      ],
+      "acceptable_alternatives": [
+        {"file": "src/openjarvis/agents/orchestrator.py", "lines": [213, 216], "note": "Same call in _run_structured."},
+        {"file": "src/openjarvis/agents/native_react.py", "lines": [279, 280], "note": "Same call in NativeReActAgent.run."}
+      ],
+      "hard_negatives": [
+        {"file": "src/openjarvis/sessions/compression.py", "qualified_name": "SessionConsolidation.compress", "reason": "Session compressors are not used by the orchestrator loop."},
+        {"file": "src/openjarvis/sessions/compression.py", "qualified_name": "TieredSummaries.compress", "reason": "Session compressor."},
+        {"file": "src/openjarvis/sessions/compression.py", "qualified_name": "RuleBasedPrecompression.compress", "reason": "Session compressor."}
+      ],
+      "verification_notes": "Read loop_guard.py 156-218 and orchestrator.py 189-285, 415-611."
+    },
+    {
+      "id": "oj_val_nl_tool_timeout",
+      "repository": "openjarvis",
+      "category": "natural_language_discovery",
+      "secondary_categories": ["error_handling_security", "large_function"],
+      "query": "What happens when a tool call hangs longer than its time limit? Is the tool actually stopped, and what does the agent see?",
+      "required_symbols": [
+        {"file": "src/openjarvis/tools/_stubs.py", "qualified_name": "ToolExecutor.execute"},
+        {"file": "src/openjarvis/tools/_stubs.py", "qualified_name": "_BoundedToolRunner"}
+      ],
+      "evidence": [
+        {"id": "e1", "file": "src/openjarvis/tools/_stubs.py", "lines": [434, 470], "anchors": ["timeout = tool.spec.timeout_seconds or self._default_timeout", "future.cancel()", "EventType.TOOL_TIMEOUT", "Tool execution capacity is exhausted"]},
+        {"id": "e2", "file": "src/openjarvis/tools/_stubs.py", "lines": [31, 59], "anchors": ["Python cannot cancel a function that is already executing", "except queue.Full:"]},
+        {"id": "e3", "file": "src/openjarvis/tools/_stubs.py", "lines": [26, 27], "anchors": ["_MAX_TOOL_WORKERS = 8", "_MAX_PENDING_TOOL_CALLS = 8"]},
+        {"id": "e4", "file": "src/openjarvis/tools/_stubs.py", "lines": [200, 210], "anchors": ["default_timeout: float = 30.0"]}
+      ],
+      "required_claims": [
+        {"id": "c1", "claim": "The timeout is the tool spec's timeout_seconds or the executor default of 30 seconds.", "evidence": ["e1", "e4"]},
+        {"id": "c2", "claim": "On timeout the future is cancelled, which only stops queued work; an already-running tool function keeps running on a daemon worker.", "evidence": ["e1", "e2"]},
+        {"id": "c3", "claim": "A TOOL_TIMEOUT event is published and the agent receives a failed result 'Tool ... timed out after Ns.'", "evidence": ["e1"]},
+        {"id": "c4", "claim": "Tools run on a shared bounded runner (8 daemon workers, 8 pending); when it is full the agent gets a 'capacity is exhausted' failure.", "evidence": ["e1", "e2", "e3"]}
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [],
+      "verification_notes": "Shares ToolExecutor.execute with oj_val_large_tool_output_injection (same split)."
+    },
+    {
+      "id": "oj_val_security_taint_exfiltration",
+      "repository": "openjarvis",
+      "category": "error_handling_security",
+      "secondary_categories": ["cross_module_trace"],
+      "query": "If one tool returns a secret such as an API key, what stops the agent from sending it out later with a web request?",
+      "required_symbols": [
+        {"file": "src/openjarvis/tools/_stubs.py", "qualified_name": "ToolExecutor.execute"},
+        {"file": "src/openjarvis/security/taint.py", "qualified_name": "check_taint"},
+        {"file": "src/openjarvis/security/taint.py", "qualified_name": "auto_detect_taint"}
+      ],
+      "evidence": [
+        {"id": "e1", "file": "src/openjarvis/tools/_stubs.py", "lines": [476, 490], "anchors": ["detected = auto_detect_taint(result.content)", "self._session_taint = self._session_taint.union(detected)"]},
+        {"id": "e2", "file": "src/openjarvis/tools/_stubs.py", "lines": [365, 398], "anchors": ["effective = effective.union(session_taint)", "violation = check_taint(tool_call.name, effective)", "Taint violation:"]},
+        {"id": "e3", "file": "src/openjarvis/security/taint.py", "lines": [49, 61], "anchors": ["\"http_request\": {TaintLabel.PII, TaintLabel.SECRET},"]},
+        {"id": "e4", "file": "src/openjarvis/security/taint.py", "lines": [80, 123], "anchors": ["forbidden = SINK_POLICY.get(tool_name)", "for pattern in _SECRET_PATTERNS:"]}
+      ],
+      "required_claims": [
+        {"id": "c1", "claim": "After a successful tool call the executor auto-detects PII/secret patterns in the output and adds them to a running session taint.", "evidence": ["e1", "e4"]},
+        {"id": "c2", "claim": "Before a call, the union of per-call and session taint is checked against the sink policy; a violation publishes TAINT_VIOLATION and returns a failed 'Taint violation' result without executing the tool.", "evidence": ["e2", "e4"]},
+        {"id": "c3", "claim": "http_request and web_search forbid PII and SECRET; channel tools, code_interpreter and file_write forbid SECRET.", "evidence": ["e3"]}
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {"file": "src/openjarvis/security/credential_stripper.py", "qualified_name": "CredentialStripper.strip", "reason": "Redacts credentials in text; not the sink check."}
+      ],
+      "verification_notes": "Taint auto-detection is regex-based (taint.py 63-77). Shares ToolExecutor.execute with other validation tasks."
+    }
+  ]
+}

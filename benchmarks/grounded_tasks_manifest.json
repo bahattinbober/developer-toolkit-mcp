@@ -1,0 +1,25 @@
+{
+  "schema": "grounded-tasks-manifest/1",
+  "frozen_at": "2026-12-06T13:00:10Z",
+  "openjarvis_revision": "70643a080198bac69313ba14b8c02759a6ba1918",
+  "files": {
+    "benchmarks/grounded_tasks_development.json": {"split": "development", "tasks": 7, "sha256": "5c69098dc12d82b758347934d840ef858c79de3560e29cc87a79ea9012a7338d"},
+    "benchmarks/grounded_tasks_validation.json": {"split": "validation", "tasks": 9, "sha256": "d42d1d21485601d913376f1f5492497a9dc3555565dd4f7c4f93b954b6040aca", "frozen": true}
+  },
+  "validation_status": "Frozen before any retrieval method was run on it. Held out from tuning; NOT independent or blind (same author as the toolkit, author knows the architecture and its failure modes).",
+  "freeze_rules": [
+    "Do not edit validation queries, labels or evidence after this timestamp; record any correction as a dated amendment here with the old and new sha256 and the reason.",
+    "Run validation only with --allow-validation and only to evaluate a change that was designed and frozen on development data.",
+    "Line labels are pinned to the OpenJarvis revision above; the verifier fails on drift."
+  ],
+  "second_repository": {
+    "status": "not available locally; 15 tasks pending owner approval to clone a public repository",
+    "target_tasks": 15
+  },
+  "known_overlaps": [
+    "oj_dev_exact_loop_guard_check (development) and oj_val_config_loop_guard_limits / oj_val_similar_context_compression (validation) use agents/loop_guard.py, with different required symbols.",
+    "oj_dev_cross_prompt_tokens_telemetry overlaps the existing evaluation case natural_token_estimation (estimate_prompt_tokens).",
+    "Three validation tasks share ToolExecutor.execute (tools/_stubs.py)."
+  ],
+  "amendments": []
+}

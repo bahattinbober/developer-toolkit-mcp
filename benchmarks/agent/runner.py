@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import signal
 import subprocess
 import time
 from dataclasses import dataclass
@@ -12,7 +13,87 @@ from typing import Any
 
 
 class AgentRunnerError(RuntimeError):
-    """Agent execution or response validation failed."""
+    """Agent execution or response validation failed.
+
+    ``kind`` classifies the failure; available diagnostics are preserved.
+    """
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        kind: str = "error",
+        stdout: str = "",
+        stderr: str = "",
+        returncode: int | None = None,
+        wall_seconds: float | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.kind = kind
+        self.stdout = stdout
+        self.stderr = stderr
+        self.returncode = returncode
+        self.wall_seconds = wall_seconds
+
+
+EVENT_LOG_ENV = "DEVTOOLKIT_TOOL_EVENT_LOG"
+ALLOWED_ENVIRONMENT = frozenset({"OPENJARVIS_HOME", "OPENJARVIS_CONFIG", EVENT_LOG_ENV})
+TERMINATE_GRACE_SECONDS = 5
+
+
+def _text(value: str | bytes | None) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, bytes):
+        return value.decode("utf-8", errors="replace")
+    return value
+
+
+def run_process(
+    command: list[str],
+    *,
+    cwd: Path,
+    env: dict[str, str],
+    timeout: float,
+) -> subprocess.CompletedProcess[str]:
+    """Run a command in its own process group and kill the group on timeout.
+
+    ``uv run`` starts the agent as a child process; killing only ``uv``
+    would leave the agent and its MCP servers running.
+    """
+    process = subprocess.Popen(
+        command,
+        cwd=cwd,
+        env=env,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        start_new_session=True,
+    )
+
+    try:
+        stdout, stderr = process.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired as exc:
+        for sig in (signal.SIGTERM, signal.SIGKILL):
+            try:
+                os.killpg(process.pid, sig)
+            except ProcessLookupError:
+                break
+
+            try:
+                stdout, stderr = process.communicate(timeout=TERMINATE_GRACE_SECONDS)
+                break
+            except subprocess.TimeoutExpired:
+                continue
+        else:
+            stdout, stderr = exc.stdout, exc.stderr
+
+        raise subprocess.TimeoutExpired(
+            command, timeout, output=_text(stdout), stderr=_text(stderr)
+        ) from exc
+
+    return subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
 
 
 @dataclass(frozen=True)
@@ -25,6 +106,7 @@ class RunnerConfig:
     max_tokens: int = 2048
     context_window: int = 16384
     timeout_seconds: int = 300
+    max_turns: int = 10
 
 
 @dataclass(frozen=True)
@@ -67,6 +149,9 @@ class AgentRunner:
 
         if config.timeout_seconds < 1:
             raise ValueError("timeout_seconds must be positive")
+
+        if config.max_turns < 1:
+            raise ValueError("max_turns must be positive")
 
     def build_command(
         self,
@@ -122,13 +207,10 @@ class AgentRunner:
         command = self.build_command(task, tools)
 
         env = os.environ.copy()
-        if environment is not None:
-            allowed_keys = {
-                "OPENJARVIS_HOME",
-                "OPENJARVIS_CONFIG",
-            }
+        env.pop(EVENT_LOG_ENV, None)
 
-            if set(environment) - allowed_keys:
+        if environment is not None:
+            if set(environment) - ALLOWED_ENVIRONMENT:
                 raise ValueError("Unsupported environment override")
 
             env.update(environment)
@@ -139,48 +221,64 @@ class AgentRunner:
         started = time.perf_counter()
 
         try:
-            completed = subprocess.run(
+            completed = run_process(
                 command,
                 cwd=self.root,
                 env=env,
-                capture_output=True,
-                text=True,
                 timeout=self.config.timeout_seconds,
-                check=False,
             )
         except subprocess.TimeoutExpired as exc:
-            raise AgentRunnerError("Agent execution timed out") from exc
+            raise AgentRunnerError(
+                "Agent execution timed out",
+                kind="timeout",
+                stdout=_text(exc.output),
+                stderr=_text(exc.stderr),
+                wall_seconds=time.perf_counter() - started,
+            ) from exc
         except OSError as exc:
-            raise AgentRunnerError(f"Could not launch agent: {exc}") from exc
+            raise AgentRunnerError(
+                f"Could not launch agent: {exc}", kind="launch_error"
+            ) from exc
 
         elapsed = time.perf_counter() - started
 
+        def invalid(message: str, kind: str = "invalid_response") -> AgentRunnerError:
+            return AgentRunnerError(
+                message,
+                kind=kind,
+                stdout=completed.stdout,
+                stderr=completed.stderr,
+                returncode=completed.returncode,
+                wall_seconds=elapsed,
+            )
+
         if completed.returncode != 0:
-            raise AgentRunnerError(
+            raise invalid(
                 f"Agent exited with code {completed.returncode}: "
-                f"{completed.stderr[-2000:]}"
+                f"{completed.stderr[-2000:]}",
+                kind="nonzero_exit",
             )
 
         try:
             payload = json.loads(completed.stdout)
         except json.JSONDecodeError as exc:
-            raise AgentRunnerError("Agent returned invalid JSON") from exc
+            raise invalid("Agent returned invalid JSON") from exc
 
         if not isinstance(payload, dict):
-            raise AgentRunnerError("Expected a JSON object")
+            raise invalid("Expected a JSON object")
 
         content = payload.get("content")
         turns = payload.get("turns")
         tool_results = payload.get("tool_results")
 
         if not isinstance(content, str):
-            raise AgentRunnerError("Invalid content")
+            raise invalid("Invalid content")
 
         if type(turns) is not int or turns < 1:
-            raise AgentRunnerError("Invalid turn count")
+            raise invalid("Invalid turn count")
 
         if not isinstance(tool_results, list):
-            raise AgentRunnerError("Invalid tool results")
+            raise invalid("Invalid tool results")
 
         for item in tool_results:
             if (
@@ -189,7 +287,7 @@ class AgentRunner:
                 or not isinstance(item.get("content"), str)
                 or type(item.get("success")) is not bool
             ):
-                raise AgentRunnerError("Invalid tool result entry")
+                raise invalid("Invalid tool result entry")
 
         unexpected = tuple(
             sorted(

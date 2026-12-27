@@ -1,0 +1,225 @@
+{
+  "schema": "grounded-retrieval-tasks/1",
+  "split": "development",
+  "created": "2026-12-06",
+  "provenance": "Written by the same assistant that develops the toolkit and diagnosed pilot run 7. Development cases may be inspected and used to debug the evaluation driver and correctness fixes. They are not independent or blind.",
+  "repositories": {
+    "openjarvis": {
+      "local_path_hint": "~/AI/OpenJarvis",
+      "revision": "70643a080198bac69313ba14b8c02759a6ba1918"
+    }
+  },
+  "tasks": [
+    {
+      "id": "oj_dev_exact_loop_guard_check",
+      "repository": "openjarvis",
+      "category": "exact_symbol_lookup",
+      "secondary_categories": [],
+      "query": "Explain what LoopGuard._python_check checks before a tool call is allowed, in which order, and how LoopGuard.check_call turns the first block into a warning.",
+      "required_symbols": [
+        {"file": "src/openjarvis/agents/loop_guard.py", "qualified_name": "LoopGuard._python_check"},
+        {"file": "src/openjarvis/agents/loop_guard.py", "qualified_name": "LoopGuard.check_call"}
+      ],
+      "evidence": [
+        {"id": "e1", "file": "src/openjarvis/agents/loop_guard.py", "lines": [96, 140], "anchors": ["call_hash = hashlib.sha256", "self._config.poll_tool_budget", "self._detect_ping_pong()"]},
+        {"id": "e2", "file": "src/openjarvis/agents/loop_guard.py", "lines": [72, 94], "anchors": ["self._rust_impl.check(tool_name, arguments)", "self._config.warn_before_block", "self._warned_cycles.add(cycle_key)"]},
+        {"id": "e3", "file": "src/openjarvis/agents/loop_guard.py", "lines": [229, 240], "anchors": ["for period in (2, 3):"]}
+      ],
+      "required_claims": [
+        {"id": "c1", "claim": "Identical calls are tracked by a SHA-256 of 'tool_name:arguments' (first 16 hex chars) and blocked when the count exceeds max_identical_calls.", "evidence": ["e1"]},
+        {"id": "c2", "claim": "A per-tool call counter is checked next against poll_tool_budget for every tool name, not only polling tools.", "evidence": ["e1"]},
+        {"id": "c3", "claim": "Ping-pong detection runs once the tool sequence reaches ping_pong_window and looks for repeating periods of 2 or 3.", "evidence": ["e1", "e3"]},
+        {"id": "c4", "claim": "check_call uses the Rust implementation when available and the Python check otherwise; with warn_before_block, the first block for a cycle key is returned as a non-blocking warning.", "evidence": ["e2"]}
+      ],
+      "acceptable_alternatives": [
+        {"file": "src/openjarvis/agents/loop_guard.py", "lines": [14, 22], "note": "LoopGuardConfig defaults (3, 6, 5)."},
+        {"file": "src/openjarvis/agents/orchestrator.py", "lines": [508, 520], "note": "Caller _exec_tool returns 'Loop guard: ...' on block."}
+      ],
+      "hard_negatives": [
+        {"file": "src/openjarvis/agents/loop_guard.py", "qualified_name": "LoopGuard.compress_context", "reason": "Same class, unrelated context compression."}
+      ],
+      "verification_notes": "Read loop_guard.py at the pinned revision; the order is identical, poll budget, ping-pong (lines 98, 115, 128)."
+    },
+    {
+      "id": "oj_dev_cross_http_redirect_ssrf",
+      "repository": "openjarvis",
+      "category": "cross_module_trace",
+      "secondary_categories": ["error_handling_security"],
+      "query": "Trace how the HTTP request tool protects against server-side request forgery, including what happens when the remote server answers with a redirect.",
+      "required_symbols": [
+        {"file": "src/openjarvis/tools/http_request.py", "qualified_name": "HttpRequestTool.execute"},
+        {"file": "src/openjarvis/tools/http_request.py", "qualified_name": "HttpRequestTool._request_following_redirects"},
+        {"file": "src/openjarvis/security/ssrf.py", "qualified_name": "check_ssrf"},
+        {"file": "src/openjarvis/security/ssrf.py", "qualified_name": "_check_ssrf_python"}
+      ],
+      "evidence": [
+        {"id": "e1", "file": "src/openjarvis/tools/http_request.py", "lines": [103, 110], "anchors": ["ssrf_error = check_ssrf(url)", "SSRF protection blocked request"]},
+        {"id": "e2", "file": "src/openjarvis/tools/http_request.py", "lines": [126, 143], "anchors": ["if _rust is not None and not headers:", "Rust HTTP request fallback to httpx"]},
+        {"id": "e3", "file": "src/openjarvis/tools/http_request.py", "lines": [207, 251], "anchors": ["follow_redirects=False", "ssrf_error = check_ssrf(current_url)", "current_method = \"GET\"", "Exceeded maximum of"]},
+        {"id": "e4", "file": "src/openjarvis/tools/http_request.py", "lines": [26, 26], "anchors": ["_MAX_REDIRECTS = 5"]},
+        {"id": "e5", "file": "src/openjarvis/tools/http_request.py", "lines": [187, 192], "anchors": ["SSRF protection blocked redirect"]},
+        {"id": "e6", "file": "src/openjarvis/security/ssrf.py", "lines": [94, 106], "anchors": ["if RUST_AVAILABLE:", "return _check_ssrf_python(url)"]},
+        {"id": "e7", "file": "src/openjarvis/security/ssrf.py", "lines": [109, 185], "anchors": ["if hostname in _BLOCKED_HOSTS:", "disguised = _disguised_ipv4(hostname)", "except socket.gaierror:", "for family, stype, proto, canonname, sockaddr in resolved:"]},
+        {"id": "e8", "file": "src/openjarvis/security/ssrf.py", "lines": [76, 91], "anchors": ["embedded = _embedded_ipv4(addr)"]}
+      ],
+      "required_claims": [
+        {"id": "c1", "claim": "execute checks the initial URL with check_ssrf before any request and returns a failed ToolResult when it is blocked.", "evidence": ["e1"]},
+        {"id": "c2", "claim": "Redirects are followed manually with follow_redirects=False; each Location is resolved with urljoin and re-checked with check_ssrf; more than 5 redirects raise an error reported as 'SSRF protection blocked redirect'.", "evidence": ["e3", "e4", "e5"]},
+        {"id": "c3", "claim": "check_ssrf uses the Rust backend when available and otherwise the Python check, which blocks metadata hosts, private IP literals (including IPv4-mapped IPv6), disguised IPv4 forms, unresolvable hosts (fail-closed) and names resolving to any private address.", "evidence": ["e6", "e7", "e8"]},
+        {"id": "c4", "claim": "When the Rust module is available and no headers are given, the request is executed by the Rust HttpRequestTool; on a Rust error it falls back to the Python redirect-checking path.", "evidence": ["e2"]}
+      ],
+      "acceptable_alternatives": [
+        {"file": "src/openjarvis/tools/http_request.py", "lines": [244, 248], "note": "301/302/303 change the method to GET and drop the body (except HEAD)."}
+      ],
+      "hard_negatives": [
+        {"file": "src/openjarvis/tools/web_search.py", "qualified_name": "WebSearchTool._fetch_url", "reason": "Different tool with its own SSRF re-check loop."},
+        {"file": "src/openjarvis/tools/browser.py", "qualified_name": "BrowserNavigateTool.execute", "reason": "Different tool calling check_ssrf."},
+        {"file": "src/openjarvis/connectors/news_rss.py", "qualified_name": "_validate_feed_url", "reason": "Different entry point calling check_ssrf."}
+      ],
+      "verification_notes": "Rust backend behaviour is not verified (Rust source not inspected); claims cover the Python path and the dispatch only."
+    },
+    {
+      "id": "oj_dev_large_executor_empty_retry",
+      "repository": "openjarvis",
+      "category": "large_function",
+      "secondary_categories": ["error_handling_security"],
+      "query": "When a managed agent run returns an empty answer, does the agent executor try again? Under what conditions, and how many times?",
+      "required_symbols": [
+        {"file": "src/openjarvis/agents/executor.py", "qualified_name": "AgentExecutor._invoke_agent_impl"},
+        {"file": "src/openjarvis/agents/executor.py", "qualified_name": "_should_retry_empty_result"}
+      ],
+      "evidence": [
+        {"id": "e1", "file": "src/openjarvis/agents/executor.py", "lines": [749, 765], "anchors": ["if _should_retry_empty_result(result):", "Retrying (empty response)...", "retrying once", "resolved_toolkit.close()"]},
+        {"id": "e2", "file": "src/openjarvis/agents/executor.py", "lines": [39, 42], "anchors": ["not (result.content or \"\").strip() and not result.tool_results"]}
+      ],
+      "required_claims": [
+        {"id": "c1", "claim": "After agent.run, the executor retries exactly once with the same input and context.", "evidence": ["e1"]},
+        {"id": "c2", "claim": "The retry happens only when the content is empty or whitespace and there are no tool results.", "evidence": ["e2"]},
+        {"id": "c3", "claim": "Before retrying it sets the activity to 'Retrying (empty response)...' and logs a warning; the resolved toolkit is closed in a finally block.", "evidence": ["e1"]}
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {"file": "src/openjarvis/engine/ollama.py", "qualified_name": "OllamaEngine.generate", "reason": "Engine-level retry (HTTP 400 without tools), not an empty-answer retry."}
+      ],
+      "verification_notes": "The retry block starts about 16,300 characters into a 17,204-character function (beyond the 6,000-character indexed source window)."
+    },
+    {
+      "id": "oj_dev_config_file_precedence",
+      "repository": "openjarvis",
+      "category": "configuration_runtime",
+      "secondary_categories": [],
+      "query": "Which configuration file does OpenJarvis load at startup, and how do environment variables change where it looks?",
+      "required_symbols": [
+        {"file": "src/openjarvis/core/config.py", "qualified_name": "load_config"},
+        {"file": "src/openjarvis/core/paths.py", "qualified_name": "get_config_dir"}
+      ],
+      "evidence": [
+        {"id": "e1", "file": "src/openjarvis/core/config.py", "lines": [2094, 2101], "anchors": ["elif os.environ.get(\"OPENJARVIS_CONFIG\"):", "config_path = get_config_path()"]},
+        {"id": "e2", "file": "src/openjarvis/core/paths.py", "lines": [82, 104], "anchors": ["env_home = os.environ.get(\"OPENJARVIS_HOME\")", "xdg_data = os.environ.get(\"XDG_DATA_HOME\")", "return get_config_dir() / \"config.toml\""]},
+        {"id": "e3", "file": "src/openjarvis/core/paths.py", "lines": [64, 79], "anchors": ["refuses to write runtime state"]},
+        {"id": "e4", "file": "src/openjarvis/core/config.py", "lines": [2089, 2092], "anchors": ["cfg.engine.default = recommend_engine(hw)"]},
+        {"id": "e5", "file": "src/openjarvis/core/config.py", "lines": [2170, 2171], "anchors": ["if not config_path.exists() and cfg.security.profile:"]}
+      ],
+      "required_claims": [
+        {"id": "c1", "claim": "load_config uses an explicit path first, then OPENJARVIS_CONFIG, then config.toml in the config directory.", "evidence": ["e1", "e2"]},
+        {"id": "c2", "claim": "The config directory is OPENJARVIS_HOME, else XDG_DATA_HOME/openjarvis, else ~/.openjarvis.", "evidence": ["e2"]},
+        {"id": "c3", "claim": "A home directory inside the OpenJarvis source tree is rejected with a ConfigurationError.", "evidence": ["e3"]},
+        {"id": "c4", "claim": "When the file does not exist, hardware-derived defaults are used (engine from recommend_engine) and a configured security profile is still applied.", "evidence": ["e4", "e5"]}
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {"file": "src/openjarvis/core/config.py", "qualified_name": "resolve_mcp_servers", "reason": "Uses the config directory for MCP files, not for locating config.toml."}
+      ],
+      "verification_notes": "_DEFAULT_DIR_NAME='.openjarvis', _XDG_SUBDIR_NAME='openjarvis' (paths.py 36-37)."
+    },
+    {
+      "id": "oj_dev_similar_ollama_retry_without_tools",
+      "repository": "openjarvis",
+      "category": "similar_implementations",
+      "secondary_categories": ["error_handling_security"],
+      "query": "If the Ollama server rejects a chat request that includes tool definitions, what does OpenJarvis do, and does the streaming path behave the same way as the non-streaming one?",
+      "required_symbols": [
+        {"file": "src/openjarvis/engine/ollama.py", "qualified_name": "OllamaEngine.generate"},
+        {"file": "src/openjarvis/engine/ollama.py", "qualified_name": "OllamaEngine._run_stream"}
+      ],
+      "evidence": [
+        {"id": "e1", "file": "src/openjarvis/engine/ollama.py", "lines": [192, 209], "anchors": ["if resp.status_code == 400 and tools:", "payload.pop(\"tools\", None)", "raise RuntimeError("]},
+        {"id": "e2", "file": "src/openjarvis/engine/ollama.py", "lines": [397, 404], "anchors": ["retry_without_tools=bool(tools)"]},
+        {"id": "e3", "file": "src/openjarvis/engine/ollama.py", "lines": [419, 439], "anchors": ["if resp.status_code == 400 and retry_without_tools:", "retry_without_tools=False", "self._raise_stream_http_error"]}
+      ],
+      "required_claims": [
+        {"id": "c1", "claim": "generate retries once without the tools field when Ollama returns HTTP 400 and tools were sent; no warning is logged.", "evidence": ["e1"]},
+        {"id": "c2", "claim": "Other HTTP errors in generate raise RuntimeError with the status code and up to 500 characters of the body.", "evidence": ["e1"]},
+        {"id": "c3", "claim": "The streaming path (stream_full -> _run_stream) also retries once without tools on HTTP 400 by recursing with retry_without_tools=False; other non-success responses raise a stream HTTP error.", "evidence": ["e2", "e3"]}
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {"file": "src/openjarvis/engine/_openai_compat.py", "qualified_name": "_OpenAICompatibleEngine.generate", "reason": "Same retry pattern for OpenAI-compatible engines, not Ollama."},
+        {"file": "src/openjarvis/engine/ollama.py", "qualified_name": "OllamaEngine.stream", "reason": "Plain text stream sends no tools and has no retry."}
+      ],
+      "verification_notes": "Read engine/ollama.py lines 141-272 and 354-521 at the pinned revision."
+    },
+    {
+      "id": "oj_dev_cross_prompt_tokens_telemetry",
+      "repository": "openjarvis",
+      "category": "cross_module_trace",
+      "secondary_categories": ["configuration_runtime"],
+      "query": "Trace how the prompt token count of an Ollama chat call is computed and how it ends up stored in the telemetry database.",
+      "required_symbols": [
+        {"file": "src/openjarvis/engine/ollama.py", "qualified_name": "OllamaEngine.generate"},
+        {"file": "src/openjarvis/engine/_base.py", "qualified_name": "estimate_prompt_tokens"},
+        {"file": "src/openjarvis/telemetry/instrumented_engine.py", "qualified_name": "InstrumentedEngine.generate"},
+        {"file": "src/openjarvis/telemetry/store.py", "qualified_name": "TelemetryStore._on_event"}
+      ],
+      "evidence": [
+        {"id": "e1", "file": "src/openjarvis/engine/ollama.py", "lines": [214, 220], "anchors": ["reported_prompt = data.get(\"prompt_eval_count\", 0)", "prompt_tokens = max(reported_prompt, estimated_prompt)"]},
+        {"id": "e2", "file": "src/openjarvis/engine/_base.py", "lines": [101, 119], "anchors": ["return max(1, total_chars // 4 + overhead)"]},
+        {"id": "e3", "file": "src/openjarvis/telemetry/instrumented_engine.py", "lines": [219, 225], "anchors": ["prompt_tok = usage.get(\"prompt_tokens\", 0)", "prompt_tokens_evaluated=prompt_tokens_evaluated or prompt_tok"]},
+        {"id": "e4", "file": "src/openjarvis/telemetry/instrumented_engine.py", "lines": [288, 289], "anchors": ["self._bus.publish(EventType.TELEMETRY_RECORD, {\"record\": record})"]},
+        {"id": "e5", "file": "src/openjarvis/telemetry/store.py", "lines": [375, 393], "anchors": ["bus.subscribe(EventType.TELEMETRY_RECORD, self._on_event)", "self.record(rec)"]},
+        {"id": "e6", "file": "src/openjarvis/telemetry/store.py", "lines": [248, 300], "anchors": ["rec.prompt_tokens_evaluated", "self._telemetry_batch.append(row)"]}
+      ],
+      "required_claims": [
+        {"id": "c1", "claim": "OllamaEngine.generate reports prompt_tokens as max(Ollama prompt_eval_count, estimate_prompt_tokens(messages)) and prompt_tokens_evaluated as prompt_eval_count when positive.", "evidence": ["e1"]},
+        {"id": "c2", "claim": "estimate_prompt_tokens uses about 4 characters per token plus a per-message overhead.", "evidence": ["e2"]},
+        {"id": "c3", "claim": "InstrumentedEngine.generate builds a TelemetryRecord from the usage values and publishes it as a TELEMETRY_RECORD event.", "evidence": ["e3", "e4"]},
+        {"id": "c4", "claim": "TelemetryStore subscribes to TELEMETRY_RECORD, and _on_event calls record, which appends a row to a batch that is flushed to SQLite.", "evidence": ["e5", "e6"]}
+      ],
+      "acceptable_alternatives": [
+        {"file": "src/openjarvis/telemetry/instrumented_engine.py", "lines": [320, 491], "note": "Streaming telemetry path publishes the same event."}
+      ],
+      "hard_negatives": [],
+      "verification_notes": "Overlaps the existing evaluation case natural_token_estimation (estimate_prompt_tokens). The publish call is about 8,000 characters into InstrumentedEngine.generate."
+    },
+    {
+      "id": "oj_dev_pilot_cross_mcp_tool_loading",
+      "repository": "openjarvis",
+      "category": "cross_module_trace",
+      "secondary_categories": ["similar_implementations", "large_function"],
+      "query": "trace how external MCP server tools reach an agent when jarvis ask is run with explicit tools list, including MCP configuration location/parsing, filters applied to discovered tools in order, and handling of name conflicts between MCP and built-in tools",
+      "source": "benchmarks/agent_pilot_tasks.json#cross_mcp_tool_loading (query = exact pilot run 7 get_task_context task argument; rubric copied, not modified)",
+      "required_symbols": [
+        {"file": "src/openjarvis/cli/ask.py", "qualified_name": "_run_agent"},
+        {"file": "src/openjarvis/mcp/loader.py", "qualified_name": "load_mcp_tools_from_config"}
+      ],
+      "evidence": [
+        {"id": "e1", "file": "src/openjarvis/cli/ask.py", "lines": [396, 425], "anchors": ["load_mcp_tools_from_config(", "allowed_names=set(tool_names)"]},
+        {"id": "e2", "file": "src/openjarvis/mcp/loader.py", "lines": [62, 85], "anchors": []},
+        {"id": "e3", "file": "src/openjarvis/core/config.py", "lines": [997, 1095], "anchors": ["def resolve_json_or_file", "def resolve_mcp_servers"]},
+        {"id": "e4", "file": "src/openjarvis/mcp/loader.py", "lines": [97, 150], "anchors": []},
+        {"id": "e5", "file": "src/openjarvis/tools/mcp_adapter.py", "lines": [70, 73], "anchors": []}
+      ],
+      "required_claims": [
+        {"id": "c1", "claim": "See agent_pilot_tasks.json cross_mcp_tool_loading c1-c5.", "evidence": ["e1", "e2", "e3", "e4", "e5"]}
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {"file": "src/openjarvis/cli/chat_cmd.py", "qualified_name": "_load_mcp_tools", "reason": "jarvis chat entry point."},
+        {"file": "src/openjarvis/server/agent_manager_routes.py", "qualified_name": "_get_mcp_tools_locked", "reason": "Server entry point."},
+        {"file": "src/openjarvis/system/builder.py", "qualified_name": "SystemBuilder._discover_external_mcp", "reason": "SDK/system entry point."},
+        {"file": "src/openjarvis/sdk.py", "qualified_name": "Jarvis.ask_full", "reason": "SDK entry point."}
+      ],
+      "verification_notes": "Evidence copied from the pilot rubric; inspected in Stage 30.3.7 and used for the diagnosis. Development only."
+    }
+  ]
+}
