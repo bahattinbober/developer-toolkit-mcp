@@ -2,7 +2,7 @@
  "schema": "stage35-checkpoint/1",
  "branch": "release/stage35-productization",
  "base": "de1f172",
- "phase": "36.0 finalization; regex-grep sensitivity run in progress",
+ "phase": "complete (36.0 finalized)",
  "completed": [
   "35 initial audit (STAGE35_INITIAL_AUDIT_TR.md)",
   "35.0 production RRF default (d7d4046), equivalence 20/20 dev",
@@ -14,14 +14,11 @@
   "35.5 docs/*.md, demo, CONTRIBUTING, SECURITY, CI, owner guide (draft)",
   "35.6 intermittent test: plausible zombie race fixed in test (bounded wait)"
  ],
- "running": {
-  "sensitivity": "agent-sensitivity-regexgrep-20261228.jsonl (4B N30/P30, --regex-grep, resumable)"
- },
+ "running": {},
  "pending": [
-  "sensitivity analysis into reports",
-  "handover finalize",
-  "Desktop copy",
-  "final shutdown"
+  "owner: license choice",
+  "owner: human review packet",
+  "owner: publication (push/PR/tag)"
  ],
  "environment": {
   "embedding_cache": "~/.cache/developer-toolkit/stage33-experiments.sqlite3",
@@ -33,8 +30,16 @@
   }
  },
  "resume_doc": "STAGE35_RESUME_TR.md",
- "updated": "2026-12-28T02:15+03:00",
+ "updated": "2026-12-28T03:00+03:00",
  "head": "74e240d",
  "tests": "1667 passed, ruff clean, MCP 72/72",
- "decision": "B (RC with documented limitations); license missing (owner decision)"
+ "decision": "B (RC with documented limitations); license missing (owner decision)",
+ "completed_overnight": [
+  "regex-grep sensitivity 60/60 + summary",
+  "reports updated",
+  "pytest 1667 passed",
+  "MCP 72/72 (mcp-validation-final-20261228.json)",
+  "MORNING_SUMMARY_TR.md",
+  "Desktop delivery"
+ ]
 }

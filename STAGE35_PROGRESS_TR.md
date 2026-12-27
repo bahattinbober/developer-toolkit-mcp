@@ -47,3 +47,13 @@ Makine durumu: `benchmarks/results/stage35/checkpoint.json`. Devam: `STAGE35_RES
 - **Taban çizgisi kusuru.** Literal `grep` bulundu. Regex varsayılanlı duyarlılık çalıştırması sürüyor: `agent-sensitivity-regexgrep-20261228.jsonl`.
 - **Belgeler.** Raporlar, README, `docs/`, sürüm 1.1.0rc1 ve devir raporu taslağı yazıldı.
 - **Karar.** B. Lisans sahibin kararı.
+
+## 2026-12-28 gece kapanışı
+
+- **Regex-grep duyarlılık çalıştırması tamamlandı.**
+  - 60/60 çalıştırma.
+  - P − N iddia kapsamı farkı −0,017 (ön kayıtlı sonuçla aynı).
+  - Token: medyan −%89, toplam −%51.
+- **Raporlar** güncellendi ve `MORNING_SUMMARY_TR.md` yazıldı.
+- **Doğrulama.** pytest 1 667 geçti; MCP 72/72.
+- **Kalan iş yok.** Lisans seçimi, insan incelemesi ve yayın sahibin kararını bekliyor.

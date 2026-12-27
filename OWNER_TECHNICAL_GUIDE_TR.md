@@ -201,6 +201,8 @@ Yeni bir set kullanıldı: httpx, Starlette ve Click üzerinde 30 görev, dondur
 - Doğruluk eşdeğersizliği ölçütü sağlanmadı, çünkü güven aralığı çok geniş.
 - Çevrimdışı retrieval'da RRF bu sette semantik aramanın gerisinde kaldı (0,509'a karşı 0,571; fark anlamlı değil).
 
+Sonradan bir taban çizgisi kusuru bulundu: native `grep` desenleri literal arıyordu, bu yüzden `a|b` desenleri boş dönüyordu. Regex varsayılanıyla yapılan duyarlılık çalıştırmasında doğruluk farkı aynı kaldı (−0,017). Token azalması ise büyüdü (medyan −%89, toplam −%51). Mülakat dersi: kendi taban çizginizi de denetleyin ve bulduğunuz kusuru gizlemek yerine raporlayın.
+
 Ders: etki, depo büyüklüğüne, modelin depoyu önceden tanımasına ve taban çizgisinin gücüne bağlı.
 
 ## 14. Orijinal 0,75 retrieval hedefi neden tutmadı?

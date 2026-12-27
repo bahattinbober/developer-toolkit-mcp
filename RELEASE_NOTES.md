@@ -29,6 +29,9 @@ retrieve relevant Python repository context. Full list of changes in
 - Answer quality improved on the older set of larger repositories and was
   unchanged on the newer set of smaller, well-known libraries. A
   non-inferiority margin of 0.05 was not established.
+- A post-hoc baseline fix: the native `grep` had treated patterns literally.
+  With regex enabled by default, the quality difference stayed the same and
+  the token reduction grew (median −89 %, total −51 %).
 - `qwen3:8b` mostly answered without tools, so no benefit could be measured.
 - No token savings were measured with Claude Code.
 - Retrieval evidence recall at 12k characters is 0.51–0.57, below the 0.75

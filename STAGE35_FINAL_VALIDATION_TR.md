@@ -39,6 +39,34 @@ Doğrulanan kısım şudur:
 | Zaman aşımı | Yok |
 | Başarısız çalıştırma | Yok |
 
+## 2a. Duyarlılık: regex varsayılanlı `grep` (sapma 2, sonradan)
+
+Kaynak: `benchmarks/results/stage35/agent-sensitivity-regexgrep-20261228.jsonl` ve `agent-sensitivity-regexgrep-summary.json`. Kurulum: `--regex-grep`, 4B, N30 ve P30, yeni set; 60 çalıştırma, hepsi tamamlandı [ÖLÇÜLDÜ].
+
+| | N30, regex grep | P30, regex grep |
+|---|---|---|
+| İddia kapsamı | 0,867 | 0,850 |
+| Tüm iddialar | 0,633 | 0,533 |
+| Esnek kanıt | 0,548 | 0,480 |
+| Uydurma | 0,37 | 0,27 |
+| Medyan token | 61 857 | 6 758 |
+| Ortalama token | 90 227 | 44 131 |
+| p90 token | 228 723 | 262 142 |
+| Medyan süre | 20,2 s | 11,4 s |
+
+- **Kusur giderildi.** Boş dönen grep çağrısı 115 çağrıda 14'e indi (önce 219 çağrıda 123'tü). Native tabanın iddia kapsamı 0,842'den 0,867'ye çıktı. Token maliyeti de arttı.
+- **P30 − N30 farkları:**
+  - İddia kapsamı −0,017 (GA −0,100 … +0,067). Ön kayıtlı sonuçla aynı.
+  - Uydurma −0,10 (GA −0,30 … +0,10).
+  - Toplam token −46 096 (GA −69 501 … −24 299).
+  - Süre −8,6 s (GA −13,8 … −3,3).
+- **Token oranları:**
+  - medyanlar −%89;
+  - toplamlar −%51;
+  - görev başına oranların medyanı 0,42;
+  - P'nin daha pahalı olduğu görev 6/30.
+- **Sonuç.** Literal `grep` kusuru toolkit lehine bir yanlılık yaratmamış. Native taban güçlendirilince doğruluk farkı aynı kaldı ve token azalması büyüdü. Ürün iddiası daha temkinli olan ön kayıtlı rakamlarla yazıldı: medyan −%84, toplam −%45.
+
 ## 3. Stage 33 ve Stage 35 karşılaştırması
 
 | | Stage 33 held-out | Stage 35 seti |

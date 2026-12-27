@@ -34,7 +34,7 @@ Proje, Python depoları için yerel çalışan bir MCP kod bağlamı sunucusudur
 | Doğruluk artışı yeni sette tekrarlanmadı | Stage 33'te +0,14 iddia kapsamı vardı. Yeni sette fark −0,02 (GA −0,10 … +0,07). Ön kayıtlı eşdeğersizlik ölçütü sağlanmadı. | ÖLÇÜLDÜ |
 | 8B modele genellenemedi | `qwen3:8b` görevlerin yaklaşık üçte ikisinde hiç araç çağırmadı. | ÖLÇÜLDÜ |
 | 0,75 retrieval hedefi tutmadı | Yeni sette RRF 0,509, semantik 0,571 (fark anlamlı değil). | ÖLÇÜLDÜ |
-| Taban çizgisi kusuru bulundu | Native `grep` varsayılan olarak literal arıyordu. 4B'nin grep çağrılarının yarısından fazlası bu yüzden boş döndü. Sonradan duyarlılık çalıştırması yapıldı (§10a). | ÖLÇÜLDÜ |
+| Taban çizgisi kusuru bulundu ve sonucu değiştirmedi | Native `grep` varsayılan olarak literal arıyordu; 4B'nin grep çağrılarının yarısından fazlası boş döndü. Regex varsayılanlı duyarlılık çalıştırmasında doğruluk farkı aynı kaldı (−0,017), token azalması büyüdü (medyan −%89, toplam −%51) (§14a). | ÖLÇÜLDÜ |
 
 **Karar: B.** Belgelenmiş sınırlamalarla bir public sürüm adayı (RC). Bir engel var: **lisans yok**. Sahibin bir lisans seçmesi gerekiyor.
 
@@ -71,7 +71,7 @@ Proje, Python depoları için yerel çalışan bir MCP kod bağlamı sunucusudur
 | `7079e27` | Güvenlik düzeltmeleri (yüksek: başlatıcı çalışma dizininden modül içe aktarıyordu) |
 | `2a08f57`, `1d5b992` | Doğrulayıcı ajan çalıştırmaları, hakem, 8B düşünme çalıştırması, raporlar |
 | `e749090`, `d132980` | Son doğrulama raporu, README ve dokümantasyon güncellemeleri, 1.1.0rc1 |
-| `8fd7abe` ve sonrası | `grep` duyarlılık çalıştırması, bu rapor |
+| `8fd7abe` ve sonrası | `grep` duyarlılık çalıştırması ve analizi, sabah özeti, gece kapanış durumu, bu rapor |
 
 Tam liste: `git log --oneline de1f172..HEAD`.
 
@@ -198,7 +198,31 @@ Sınırlamalar:
 
 ### 14a. Duyarlılık: regex `grep`
 
-<!-- SENSITIVITY_RESULTS -->
+Kaynak: `benchmarks/results/stage35/agent-sensitivity-regexgrep-20261228.jsonl` ve `agent-sensitivity-regexgrep-summary.json`. Kurulum: `--regex-grep`, 4B, N30 ve P30, yeni set; 60 çalıştırma, hepsi tamamlandı [ÖLÇÜLDÜ].
+
+| | N30, regex grep | P30, regex grep |
+|---|---|---|
+| İddia kapsamı | 0,867 | 0,850 |
+| Tüm iddialar | 0,633 | 0,533 |
+| Esnek kanıt | 0,548 | 0,480 |
+| Uydurma | 0,37 | 0,27 |
+| Medyan token | 61 857 | 6 758 |
+| Ortalama token | 90 227 | 44 131 |
+| p90 token | 228 723 | 262 142 |
+| Medyan süre | 20,2 s | 11,4 s |
+
+- **Kusur giderildi.** Boş dönen grep çağrısı 115 çağrıda 14'e indi (önce 219 çağrıda 123'tü). Native tabanın iddia kapsamı 0,842'den 0,867'ye çıktı. Token maliyeti de arttı.
+- **P30 − N30 farkları:**
+  - İddia kapsamı −0,017 (GA −0,100 … +0,067). Ön kayıtlı sonuçla aynı.
+  - Uydurma −0,10 (GA −0,30 … +0,10).
+  - Toplam token −46 096 (GA −69 501 … −24 299).
+  - Süre −8,6 s (GA −13,8 … −3,3).
+- **Token oranları:**
+  - medyanlar −%89;
+  - toplamlar −%51;
+  - görev başına oranların medyanı 0,42;
+  - P'nin daha pahalı olduğu görev 6/30.
+- **Sonuç.** Literal `grep` kusuru toolkit lehine bir yanlılık yaratmamış. Native taban güçlendirilince doğruluk farkı aynı kaldı ve token azalması büyüdü. Ürün iddiası daha temkinli olan ön kayıtlı rakamlarla yazıldı: medyan −%84, toplam −%45.
 
 ## 15. Cevap kalitesi [ÖLÇÜLDÜ]
 
@@ -256,7 +280,8 @@ Ayrıca Stage 35 güvenilirlik senaryoları, sorgu anında Ollama kaybında geri
 
 ## 20. Testler [ÖLÇÜLDÜ]
 
-- `uv run python -m pytest -q`: **1 667 geçti**, 0 başarısız.
+- `uv run python -m pytest -q`: **1 667 geçti**, 0 başarısız (gece son çalıştırma).
+- Son MCP doğrulaması: 72/72 (`benchmarks/results/stage35/mcp-validation-final-20261228.json`).
 - `uv run ruff check src tests benchmarks scripts`: temiz.
 - `scripts/validate_mcp_tools.py`: 72/72 (`benchmarks/results/stage35/mcp-validation-20261228.json`).
 - Güvenilirlik senaryoları: 11/11.
@@ -295,7 +320,7 @@ Ayrıca Stage 35 güvenilirlik senaryoları, sorgu anında Ollama kaybında geri
 3. 8B'ye genellenmedi.
 4. 0,75 retrieval hedefi tutmadı.
 5. 11/30 görevde toolkit daha pahalı; kuyrukta 277 bin token.
-6. Stage 33 ve 35 native taban çizgisinde literal `grep` kusuru vardı.
+6. Stage 33 ve 35 native taban çizgisinde literal `grep` kusuru vardı. Duyarlılık analizi Stage 35 sonucunu değiştirmedi. Stage 33 için yeniden çalıştırma yapılmadı [DOĞRULANMADI].
 7. Sözcüksel geri düşüş zayıf.
 8. Claude Code'da tasarruf yok [RAPORLANDI].
 
@@ -341,10 +366,10 @@ En güçlü kanıt, 4B sınıfı yerel modeller ve büyük Python depoları içi
 |---|---|---|---|---|
 | Teknik doğruluk | 1 667 test, 72/72 MCP, eşdeğerlik 20/20 | Tip denetimi yok | Geçti | Düşük |
 | Retrieval kalitesi | 12k'da 0,51–0,57 | Hedef 0,75 tutmadı; RRF her sette en iyi değil | Koşullu | Orta |
-| Token verimliliği | Medyan −%84 (iki set), toplam −%45 | 11/30 görevde daha pahalı; native `grep` kusuru | Koşullu | Orta |
+| Token verimliliği | Medyan −%84 (iki set), toplam −%45; duyarlılık çalıştırmasında −%89 / −%51 | 6–11/30 görevde daha pahalı; kuyruk büyük | Koşullu | Orta |
 | Cevap kalitesi | Stage 33'te artış; Stage 35'te fark yok | Eşdeğersizlik kanıtlanmadı; insan incelemesi yok | Koşullu | Orta |
 | Model genellemesi | — | 8B araç kullanmadı | Başarısız | Orta (iddia yapılmıyor) |
-| Taban çizgisi adilliği | 30 tur, `find_definition`, budama, duyarlılık çalıştırması | `grep` kusuru sonradan bulundu | Koşullu | Orta |
+| Taban çizgisi adilliği | 30 tur, `find_definition`, budama; `grep` kusuru düzeltilerek yapılan duyarlılık çalıştırması sonucu değiştirmedi | Duyarlılık analizi sonradan yapıldı; Stage 33 tabanı da kusurluydu | Koşullu | Düşük |
 | Kurulum deneyimi | Paket, temiz klon, wheel | Ağdan kurulum ve macOS denenmedi | Geçti | Düşük |
 | Operasyonel güvenilirlik | 11/11 senaryo, geri düşüş | Zayıf sözcüksel geri düşüş | Geçti | Düşük |
 | Güvenlik | Bağımsız inceleme; yüksek bulgu düzeltildi | İnsan denetimi yok; içerik tabanlı sır tespiti yok | Koşullu | Düşük |

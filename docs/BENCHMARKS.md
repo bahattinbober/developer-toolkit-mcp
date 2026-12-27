@@ -152,6 +152,21 @@ Pre-registered criteria:
 (exploratory): 0.43 coverage, still about half the tasks without tools, and
 a fabrication proxy of 0.77–0.87.
 
+Post-hoc sensitivity run: the native `grep` treated patterns literally,
+and 123 of 219 grep calls (`a|b` patterns) returned nothing. With regex as
+the default (`--regex-grep`):
+
+| Cell | Claim coverage | Median tokens |
+|---|---|---|
+| N30 | 0.867 | 61 857 |
+| P30 | 0.850 | 6 758 |
+
+- Claim coverage difference: −0.017 (CI −0.10 … +0.07).
+- Total tokens: −51 %.
+- P30 cost more on 6 of 30 tasks.
+
+Source: `benchmarks/results/stage35/agent-sensitivity-regexgrep-20261228.jsonl`.
+
 Exploratory runs on the Stage 33 development and validation tasks:
 
 | | Claim coverage | Median tokens |

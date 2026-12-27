@@ -196,7 +196,13 @@ Answer quality was unchanged on this set of smaller, well-known libraries.
 The pre-registered non-inferiority criterion was not met because the
 confidence interval is too wide. With `qwen3:8b` the comparison is
 uninformative: that model answered most questions without calling any tool,
-in either condition. See `STAGE35_FINAL_VALIDATION_TR.md`.
+in either condition.
+
+A post-hoc sensitivity run found and fixed a baseline flaw: the native
+`grep` treated patterns literally, so `a|b` alternations returned nothing.
+With regex enabled by default, the baseline improved (claim coverage 0.867).
+The quality difference stayed the same (−0.02), and the token reduction grew
+(median −89 %, total −51 %). See `STAGE35_FINAL_VALIDATION_TR.md`.
 
 **Retrieval only.** Metric: evidence-item recall at 12 000 characters, i.e.
 the share of labelled evidence regions that fit in the package. The target

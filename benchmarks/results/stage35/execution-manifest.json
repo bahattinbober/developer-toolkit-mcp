@@ -64,7 +64,10 @@
  "outputs": {
   "agent": "benchmarks/results/stage35/agent-confirm-20261227.jsonl",
   "offline": "benchmarks/results/stage35/offline-confirm-20261227.json",
-  "judge": "benchmarks/results/stage35/judge-confirm-20261227.jsonl"
+  "judge": "benchmarks/results/stage35/judge-confirm-20261227.jsonl",
+  "agent_sensitivity_regexgrep": "benchmarks/results/stage35/agent-sensitivity-regexgrep-20261228.jsonl",
+  "agent_sensitivity_regexgrep_summary": "benchmarks/results/stage35/agent-sensitivity-regexgrep-summary.json",
+  "mcp_validation_final": "benchmarks/results/stage35/mcp-validation-final-20261228.json"
  },
  "exploratory": {
   "agent": "benchmarks/results/stage35/agent-explore-4b-20261227.jsonl"
