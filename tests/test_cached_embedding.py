@@ -172,3 +172,26 @@ def test_duplicate_vectors_are_independent(service):
     result.vectors[0][0] = 99
 
     assert result.vectors[1][0] == 1
+
+
+def test_corrupt_cached_vector_is_regenerated(service):
+    service.embed_documents(["first", "second"])
+
+    with service.cache._connection:
+        service.cache._connection.execute(
+            "UPDATE embeddings SET vector = ? WHERE rowid = 1",
+            (b"invalid",),
+        )
+
+    service.client.embed_documents.reset_mock()
+
+    result = service.embed_documents(["first", "second"])
+
+    assert result.cache_hits == 1
+    assert result.cache_misses == 1
+    assert service.client.embed_documents.call_count == 1
+    assert all(vector == [1.0, 0.0, 0.0] for vector in result.vectors)
+
+    service.client.embed_documents.reset_mock()
+
+    assert service.embed_documents(["first", "second"]).cache_hits == 2

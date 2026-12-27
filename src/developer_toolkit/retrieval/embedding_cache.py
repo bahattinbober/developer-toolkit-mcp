@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from developer_toolkit.retrieval.embedding import (
+    EmbeddingError,
     normalize_vector,
 )
 
@@ -92,6 +93,16 @@ class EmbeddingCache:
             timeout=30,
         )
 
+        try:
+            self._create_schema()
+        except sqlite3.DatabaseError as exc:
+            self._connection.close()
+            raise EmbeddingError(
+                f"Embedding cache is not a valid SQLite database: {self.path}. "
+                "Delete the file to rebuild the cache."
+            ) from exc
+
+    def _create_schema(self) -> None:
         self._connection.execute(
             """
             CREATE TABLE IF NOT EXISTS embeddings (

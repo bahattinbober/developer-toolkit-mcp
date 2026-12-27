@@ -69,7 +69,11 @@ class CachedEmbeddingService:
         missing = []
 
         for key in unique:
-            vector = self.cache.get(key)
+            try:
+                vector = self.cache.get(key)
+            except ValueError:
+                # A corrupt cached vector is regenerated and overwritten.
+                vector = None
 
             if vector is None:
                 missing.append(key)

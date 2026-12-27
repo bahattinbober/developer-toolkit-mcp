@@ -1,0 +1,54 @@
+{
+  "schema": "index-cost/1",
+  "recorded_at": "2026-12-27T09:58:40Z",
+  "workspace": "~/AI/OpenJarvis",
+  "revision": "70643a080198bac69313ba14b8c02759a6ba1918",
+  "representation": "symbol",
+  "window": null,
+  "model": "nomic-embed-text:latest",
+  "model_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+  "cold_build": {
+    "documents": 6198,
+    "chunks": 6679,
+    "scanned_files": 2212,
+    "analyzed_files": 1448,
+    "skipped_files": 764,
+    "parse_errors": 0,
+    "read_errors": 0,
+    "truncated": false,
+    "cache_hits": 0,
+    "cache_misses": 6679,
+    "api_batches": 418,
+    "matrix_bytes": 20517888,
+    "build_seconds": 384.389355
+  },
+  "warm_build": {
+    "documents": 6198,
+    "chunks": 6679,
+    "scanned_files": 2212,
+    "analyzed_files": 1448,
+    "skipped_files": 764,
+    "parse_errors": 0,
+    "read_errors": 0,
+    "truncated": false,
+    "cache_hits": 6679,
+    "cache_misses": 0,
+    "api_batches": 0,
+    "matrix_bytes": 20517888,
+    "build_seconds": 6.668923
+  },
+  "rss_kib": {
+    "start": 36896,
+    "after_cold": 199036,
+    "after_warm": 218228
+  },
+  "max_rss_kib": 536640,
+  "cache_file_bytes": 27963392,
+  "query_latency": {
+    "queries": 9,
+    "repeats": 5,
+    "embed_median_seconds": 0.06234,
+    "search_median_seconds": 0.01632,
+    "search_max_seconds": 0.03275
+  }
+}

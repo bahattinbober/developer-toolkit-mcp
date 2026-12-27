@@ -190,3 +190,11 @@ def test_empty_input(identity):
 def test_invalid_identity(identity, kwargs):
     with pytest.raises(ValueError):
         replace(identity, **kwargs)
+
+
+def test_corrupt_database_file_reports_clear_error(tmp_path, identity):
+    path = tmp_path / "embeddings.sqlite3"
+    path.write_bytes(b"not a database" * 512)
+
+    with pytest.raises(EmbeddingError, match="Delete the file"):
+        EmbeddingCache(path, identity)
