@@ -55,7 +55,13 @@ OPENJARVIS = Path.home() / "AI" / "OpenJarvis"
 PINNED = "70643a080198bac69313ba14b8c02759a6ba1918"
 NATIVE = ("file_read", "shell_exec")
 TOOLKIT = ("search_code", "extract_source", "semantic_search", "get_task_context")
-GROUPS = {"A": NATIVE, "B": NATIVE + TOOLKIT, "C": TOOLKIT}
+GROUPS = {
+    "A": NATIVE,
+    "B": NATIVE + TOOLKIT,
+    "C": TOOLKIT,
+    # Phase 32.1 exposure variant: native tools plus only the context tool.
+    "D": (*NATIVE, "get_task_context"),
+}
 ORDERS = ("ABC", "BCA", "CAB")
 DEFAULT_TASKS = (
     ROOT / "benchmarks" / "grounded_tasks_development.json",
@@ -193,6 +199,8 @@ def main() -> int:
         for repetition in range(args.repetitions):
             for index, task in enumerate(tasks):
                 order = ORDERS[(index + repetition) % len(ORDERS)]
+                if not set(args.groups) <= set("ABC"):
+                    order = args.groups
                 for group in (g for g in order if g in args.groups):
                     sequence += 1
                     tools = GROUPS[group]
