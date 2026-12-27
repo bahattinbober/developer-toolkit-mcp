@@ -33,7 +33,7 @@ import subprocess
 import sys
 import time
 from collections import defaultdict
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from statistics import mean
 
@@ -668,13 +668,14 @@ def main() -> None:
         # tasks; the recorded sha256 is still that of the whole file.
         if args.repository not in task_file.data["repositories"]:
             raise SystemExit(f"unknown repository {args.repository}")
-        task_file.data = {
+        filtered = {
             **task_file.data,
             "repositories": {
                 args.repository: task_file.data["repositories"][args.repository]
             },
             "tasks": [t for t in task_file.tasks if t["repository"] == args.repository],
         }
+        task_file = replace(task_file, data=filtered)
     (repository,) = task_file.data["repositories"]
     workspace = args.workspace.expanduser().resolve(strict=True)
     problems = verify_task_file(task_file, {repository: workspace})
