@@ -104,3 +104,20 @@ def test_mcp_config_sets_private_home(tmp_path):
         "DEVTOOLKIT_WORKSPACE": "/ws",
         "HOME": str(tmp_path / "home"),
     }
+
+
+def test_toolkit_only_condition(tmp_path):
+    argv = ab.command("C", "q", "sonnet", tmp_path / "mcp.json")
+
+    assert argv[argv.index("--tools") + 1] == ""
+    assert argv[argv.index("--allowedTools") + 1] == "mcp__devtoolkit"
+    assert "--mcp-config" in argv
+
+
+def test_rotate_keeps_two_condition_alternation():
+    assert [ab.rotate("AB", i) for i in range(3)] == [
+        ("A", "B"),
+        ("B", "A"),
+        ("A", "B"),
+    ]
+    assert ab.rotate("ABC", 1) == ("B", "C", "A")

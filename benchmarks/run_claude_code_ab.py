@@ -5,6 +5,7 @@ task's repository, once per condition, with the order alternated per task:
 
 * ``A`` (baseline): built-in read-only tools ``Read, Grep, Glob``.
 * ``B`` (toolkit):  the same built-in tools plus every tool of this MCP server.
+* ``C`` (toolkit only, optional): no built-in tools, only this MCP server.
 
 Both conditions get the identical prompt, which never mentions the toolkit.
 ``--strict-mcp-config`` ignores the user's own MCP servers; no Claude Code
@@ -103,7 +104,8 @@ def mcp_config(workspace: str, server_home: Path, directory: Path) -> Path:
 
 
 def command(condition: str, prompt: str, model: str, config: Path | None) -> list[str]:
-    allowed = BUILTIN_TOOLS
+    builtin = "" if condition == "C" else BUILTIN_TOOLS
+    allowed = builtin
     args = [
         "claude",
         "-p",
@@ -116,12 +118,12 @@ def command(condition: str, prompt: str, model: str, config: Path | None) -> lis
         "--no-session-persistence",
         "--strict-mcp-config",
         "--tools",
-        BUILTIN_TOOLS,
+        builtin,
     ]
-    if condition == "B":
+    if condition in ("B", "C"):
         assert config is not None
         args += ["--mcp-config", str(config)]
-        allowed += f",mcp__{SERVER_NAME}"
+        allowed = ",".join(filter(None, [allowed, f"mcp__{SERVER_NAME}"]))
     args += ["--allowedTools", allowed]
     return args
 
@@ -237,7 +239,7 @@ def run_one(
     with tempfile.TemporaryDirectory(prefix="cc-ab-") as tmp:
         config = (
             mcp_config(task["_workspace"], server_home, Path(tmp))
-            if condition == "B"
+            if condition in ("B", "C")
             else None
         )
         argv = command(condition, prompt, model, config)
@@ -319,6 +321,12 @@ def run_one(
     return record
 
 
+def rotate(conditions: str, index: int) -> tuple[str, ...]:
+    """Latin-square style order: shift the condition order per task."""
+    shift = index % len(conditions)
+    return tuple(conditions[shift:] + conditions[:shift])
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--tasks", type=Path, nargs="+", required=True)
@@ -327,7 +335,14 @@ def main() -> None:
     parser.add_argument("--model", default="sonnet")
     parser.add_argument("--timeout", type=int, default=900)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--conditions",
+        default="AB",
+        help="A=built-ins, B=built-ins+toolkit, C=toolkit only (e.g. AB, C, ABC)",
+    )
     args = parser.parse_args()
+    if not args.conditions or set(args.conditions) - set("ABC"):
+        raise SystemExit("--conditions must use A, B and C")
 
     if args.output.exists():
         raise SystemExit(f"Refusing to overwrite {args.output}")
@@ -357,7 +372,7 @@ def main() -> None:
     with args.output.open("x") as out:
         out.write(json.dumps(header) + "\n")
         for index, task in enumerate(tasks):
-            order = ("A", "B") if index % 2 == 0 else ("B", "A")
+            order = rotate(args.conditions, index)
             for position, condition in enumerate(order):
                 record = run_one(
                     task, condition, args.model, args.server_home, args.timeout
