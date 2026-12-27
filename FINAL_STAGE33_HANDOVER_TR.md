@@ -289,4 +289,4 @@ PYTHONPATH=src:benchmarks:. uv run python benchmarks/stage33_analyze.py \
 
 ## 17. Süre
 
-Etkin çalışma yaklaşık 3,5 saat duvar saati: 16:17–17:30 ve 21:11–23:20. 3 saat 40 dakikalık duraklatma bu süreye dahil değil. Sub-agent veri seti yazımı bu sürenin içinde.
+Etkin çalışma yaklaşık 3 saat duvar saati: 16:17–17:30 ve 21:11–23:00. 3 saat 40 dakikalık duraklatma bu süreye dahil değil. Sub-agent veri seti yazımı bu sürenin içinde.

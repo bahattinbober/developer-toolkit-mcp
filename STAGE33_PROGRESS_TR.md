@@ -5,7 +5,7 @@ Makine tarafından okunabilir durum: `benchmarks/results/stage33/checkpoint.json
 
 ## Mevcut faz
 
-**TAMAMLANDI (2026-12-27 23:20).** Karar: **B — dar, uzmanlaşmış ürün** (`FINAL_PRODUCT_DECISION_STAGE33_TR.md`). Devir: `FINAL_STAGE33_HANDOVER_TR.md`.
+**TAMAMLANDI (2026-12-27 23:00).** Karar: **B — dar, uzmanlaşmış ürün** (`FINAL_PRODUCT_DECISION_STAGE33_TR.md`). Devir: `FINAL_STAGE33_HANDOVER_TR.md`.
 
 - Held-out (ön kayıtlı, bir kez): çevrimdışı 12k en iyi RRF 0,572 (H 0,564); kalite kapısı 0,75 karşılanmadı.
 - Ajan (270 çalıştırma): H − B iddia kapsamı +0,197, GA [+0,078, +0,328]; medyan token −%83; halüsinasyon artışı yok.
