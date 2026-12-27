@@ -1,30 +1,29 @@
 # v1.0 RC completion progress
 
-Branch `release/v1.0-completion` (created from `main` @ `f4998f7`; no push).
+Branch `release/v1.0-completion` (from `main` @ `f4998f7`; nothing pushed).
 Initial state: 111 uncommitted/untracked paths (Stage 30.3.5–30.3.12 work),
 ruff clean, 1532 tests passed, 0 skipped.
 
-## Done (verified)
+## Done (verified) — status: COMPLETE for v1.0.0rc1
 
 1. Preserved pre-existing work in 4 commits (`933c64d`..`9a4595c`).
-2. Fix: bounded retry for transient Ollama failures (embed + identity),
-   +16 tests (`fix: retry transient Ollama failures ...`).
-3. Fix: `structured_output=False` on all tools (Claude Code showed
-   double-encoded `{"result": "..."}`, +5–14 % chars); `search_code` accepts a
-   single `.py` file as `path` (agent failure seen in a real Claude Code run);
+2. Fix: bounded retry for transient Ollama failures (embed + identity).
+3. Fix: `structured_output=False` on all tools; `search_code` file scope;
    `scripts/validate_mcp_tools.py`; stale `verify_semantic_mcp.py` fixed.
-   Tests: 1558 passed.
-4. Claude Code nested `claude -p` works with `--strict-mcp-config
-   --mcp-config <file>`: 12 tools discovered, tool called, error recovered.
+4. Fix: corrupt embedding cache (clear error / regenerated vector).
+5. OJ symbol + W40 cold index cost re-measured: both completed first attempt.
+6. `validate_mcp_tools.py`: 80/80 checks (fixture + OpenJarvis, semantic on).
+7. Clean clone + `uv sync --frozen` + ruff + tests OK.
+8. Claude Code: `claude mcp add/list/remove` verified (reverted);
+   A/B/C runs (45 runs, ~2.01 USD list-price estimate): no measured savings.
+9. `DEVTOOLKIT_TOOLS` allowlist; README, RELEASE_NOTES, CLAUDE.md, version
+   1.0.0rc1; final report `FINAL_COMPLETION_REPORT_TR.md`.
 
-## In progress / next
+Final checks: `ruff check` clean; `pytest` 1571 passed, 0 skipped, 0 failed.
 
-- OJ symbol + W40 cold index cost re-run with retry fix (background,
-  outputs `benchmarks/results/s3010-index-cost-openjarvis-*-retry-20261227.json`).
-- Full `validate_mcp_tools.py` run incl. semantic + large workspace.
-- Claude Code A/B (without vs with toolkit) on development grounded tasks.
-- Security review, clean-install check, README, release notes, final TR report.
+## Open (needs owner decision)
 
-## Blockers
-
-None so far.
+- Push / merge to `main`, tagging `v1.0.0rc1`.
+- Whether to continue investing in Claude Code integration given no measured
+  benefit (see report §7–8).
+- Optional: dependency vulnerability audit (needs installing `pip-audit`).

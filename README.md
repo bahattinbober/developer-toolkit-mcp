@@ -49,7 +49,7 @@ cd /path/to/your/repo
 claude mcp add devtoolkit --scope local \
   --env DEVTOOLKIT_WORKSPACE="$PWD" \
   -- /bin/bash /absolute/path/to/developer-toolkit-mcp/scripts/run_mcp.sh
-claude mcp list           # should show: devtoolkit ... ✓ Connected
+claude mcp list           # should show: devtoolkit: ... - ✔ Connected
 ```
 
 Remove it again with `claude mcp remove devtoolkit --scope local`.
