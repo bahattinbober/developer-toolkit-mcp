@@ -590,6 +590,7 @@ def main() -> None:
     parser.add_argument("--methods", nargs="+", default=list(METHODS), choices=METHODS)
     parser.add_argument("--label", default="")
     parser.add_argument("--allow-validation", action="store_true")
+    parser.add_argument("--allow-final-holdout", action="store_true")
     parser.add_argument(
         "--representation", choices=("symbol", "window"), default="symbol"
     )
@@ -615,6 +616,8 @@ def main() -> None:
     task_file = load_task_file(args.tasks)
     if task_file.data["split"] == "validation" and not args.allow_validation:
         raise SystemExit("validation split requires --allow-validation")
+    if task_file.data["split"] == "final_holdout" and not args.allow_final_holdout:
+        raise SystemExit("final held-out split requires --allow-final-holdout")
 
     (repository,) = task_file.data["repositories"]
     workspace = args.workspace.expanduser().resolve(strict=True)

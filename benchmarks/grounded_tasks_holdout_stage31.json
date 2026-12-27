@@ -1,0 +1,1233 @@
+{
+ "schema": "grounded-retrieval-tasks/1",
+ "split": "final_holdout",
+ "created": "2026-12-27",
+ "provenance": "Stage 31 final held-out set. Written from source reading only, before any Stage 31 retrieval change and without running any retrieval method on these questions. Same author as the toolkit: held out, but not blind or independent.",
+ "repositories": {
+  "openjarvis": {
+   "local_path_hint": "~/AI/OpenJarvis",
+   "revision": "70643a080198bac69313ba14b8c02759a6ba1918"
+  },
+  "celery": {
+   "local_path_hint": "~/AI/celery",
+   "revision": "3f4d8d795ad128bd7430cc5dc174a802cded425c"
+  },
+  "mcp_sdk": {
+   "local_path_hint": "~/AI/corpora/mcp-python-sdk-1.30.0",
+   "revision": "d4b987a43320f593821d8d49471547f49d4fbc91"
+  }
+ },
+ "tasks": [
+  {
+   "id": "ho_mcp_exact_send_request_timeout",
+   "repository": "mcp_sdk",
+   "category": "exact_symbol_lookup",
+   "secondary_categories": [
+    "error_handling_security"
+   ],
+   "difficulty": "easy",
+   "query": "What does BaseSession.send_request do when no response arrives in time, and how is a JSON-RPC error response turned into an exception?",
+   "required_symbols": [
+    {
+     "file": "mcp/shared/session.py",
+     "qualified_name": "BaseSession.send_request"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "mcp/shared/session.py",
+     "lines": [
+      283,
+      294
+     ],
+     "anchors": [
+      "request read timeout takes precedence",
+      "anyio.fail_after(timeout)"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "mcp/shared/session.py",
+     "lines": [
+      305,
+      314
+     ],
+     "anchors": [
+      "raise McpError(response_or_error.error)",
+      "self._response_streams.pop(request_id, None)"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "A per-request read timeout takes precedence over the session read timeout; on expiry anyio.fail_after raises TimeoutError which is converted to McpError with code REQUEST_TIMEOUT.",
+     "evidence": [
+      "e1"
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "A JSONRPCError response is raised as McpError(error); otherwise the result is validated into result_type.",
+     "evidence": [
+      "e2"
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "The response stream and progress callback are always removed and the streams closed in finally.",
+     "evidence": [
+      "e2"
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": []
+  },
+  {
+   "id": "ho_mcp_security_dns_rebinding",
+   "repository": "mcp_sdk",
+   "category": "error_handling_security",
+   "secondary_categories": [
+    "configuration_runtime"
+   ],
+   "difficulty": "medium",
+   "query": "How do the HTTP server transports protect against DNS rebinding and oversized request bodies, and which status codes are returned?",
+   "required_symbols": [
+    {
+     "file": "mcp/server/transport_security.py",
+     "qualified_name": "TransportSecurityMiddleware.validate_request"
+    },
+    {
+     "file": "mcp/server/transport_security.py",
+     "qualified_name": "RequestBodyLimitMiddleware.__call__"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "mcp/server/transport_security.py",
+     "lines": [
+      109,
+      134
+     ],
+     "anchors": [
+      "Invalid Content-Type header",
+      "enable_dns_rebinding_protection",
+      "status_code=421",
+      "status_code=403"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "mcp/server/transport_security.py",
+     "lines": [
+      150,
+      176
+     ],
+     "anchors": [
+      "status_code=413",
+      "self.max_body_size"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "POST requests always need a valid Content-Type (400 otherwise); Host and Origin are only checked when DNS rebinding protection is enabled, returning 421 for a bad Host and 403 for a bad Origin.",
+     "evidence": [
+      "e1"
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "The body limit rejects with 413 both when Content-Length declares too much and when the streamed body exceeds max_body_size.",
+     "evidence": [
+      "e2"
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": []
+  },
+  {
+   "id": "ho_mcp_cross_tool_output_validation",
+   "repository": "mcp_sdk",
+   "category": "cross_module_trace",
+   "secondary_categories": [],
+   "difficulty": "medium",
+   "query": "When the client calls a tool, how does it check the structured result against the tool's output schema, and where does that schema come from?",
+   "required_symbols": [
+    {
+     "file": "mcp/client/session.py",
+     "qualified_name": "ClientSession.call_tool"
+    },
+    {
+     "file": "mcp/client/session.py",
+     "qualified_name": "ClientSession._validate_tool_result"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "mcp/client/session.py",
+     "lines": [
+      401,
+      415
+     ],
+     "anchors": [
+      "types.CallToolRequest(",
+      "await self._validate_tool_result(name, result)"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "mcp/client/session.py",
+     "lines": [
+      417,
+      443
+     ],
+     "anchors": [
+      "await self.list_tools()",
+      "did not return structured content",
+      "validate(result.structuredContent, output_schema"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "mcp/client/session.py",
+     "lines": [
+      559,
+      562
+     ],
+     "anchors": [
+      "self._tool_output_schemas[tool.name] = tool.outputSchema"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "call_tool validates the result only when isError is false.",
+     "evidence": [
+      "e1"
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "On a cache miss the client refreshes schemas by calling list_tools; with a schema it requires structuredContent and validates it with jsonschema, raising RuntimeError on failure.",
+     "evidence": [
+      "e2"
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "list_tools caches each tool's outputSchema without clearing the cache (pagination).",
+     "evidence": [
+      "e3"
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": []
+  },
+  {
+   "id": "ho_mcp_nl_subprocess_shutdown",
+   "repository": "mcp_sdk",
+   "category": "natural_language_discovery",
+   "secondary_categories": [
+    "error_handling_security"
+   ],
+   "difficulty": "medium",
+   "query": "When a client that launched a local server process disconnects, how is that process shut down if it does not exit by itself?",
+   "required_symbols": [
+    {
+     "file": "mcp/client/stdio/__init__.py",
+     "qualified_name": "stdio_client"
+    },
+    {
+     "file": "mcp/os/posix/utilities.py",
+     "qualified_name": "terminate_posix_process_tree"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "mcp/client/stdio/__init__.py",
+     "lines": [
+      191,
+      209
+     ],
+     "anchors": [
+      "await process.stdin.aclose()",
+      "anyio.fail_after(PROCESS_TERMINATION_TIMEOUT)"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "mcp/os/posix/utilities.py",
+     "lines": [
+      32,
+      45
+     ],
+     "anchors": [
+      "os.killpg(pgid, signal.SIGTERM)",
+      "os.killpg(pgid, 0)"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The client first closes the server's stdin and waits up to PROCESS_TERMINATION_TIMEOUT (2 s) for it to exit.",
+     "evidence": [
+      "e1"
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "If it is still running, the whole process group gets SIGTERM, is polled, and gets SIGKILL after the timeout.",
+     "evidence": [
+      "e2"
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": []
+  },
+  {
+   "id": "ho_mcp_config_session_limit",
+   "repository": "mcp_sdk",
+   "category": "configuration_runtime",
+   "secondary_categories": [
+    "error_handling_security"
+   ],
+   "difficulty": "medium",
+   "query": "In stateful streamable HTTP mode, what happens when the maximum number of sessions is reached, and who may reuse an existing session id?",
+   "required_symbols": [
+    {
+     "file": "mcp/server/streamable_http_manager.py",
+     "qualified_name": "StreamableHTTPSessionManager._handle_stateful_request"
+    },
+    {
+     "file": "mcp/server/streamable_http_manager.py",
+     "qualified_name": "StreamableHTTPSessionManager._admit_session"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "mcp/server/streamable_http_manager.py",
+     "lines": [
+      277,
+      287
+     ],
+     "anchors": [
+      "credential does not match the one that created the session"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "mcp/server/streamable_http_manager.py",
+     "lines": [
+      297,
+      310
+     ],
+     "anchors": [
+      "\"Too many open sessions\", 503"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "mcp/server/streamable_http_manager.py",
+     "lines": [
+      313,
+      329
+     ],
+     "anchors": [
+      "len(self._server_instances) >= self.max_sessions",
+      "self._session_owners[session_id] = requestor"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "A request carrying a known session id from a different credential than the creator is answered with 404 as if the session did not exist.",
+     "evidence": [
+      "e1"
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "A new-session request at the max_sessions limit gets 503 'Too many open sessions'; admission happens under a lock.",
+     "evidence": [
+      "e2",
+      "e3"
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "Admitted sessions get a uuid4 id and the requestor is recorded as owner.",
+     "evidence": [
+      "e3"
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": []
+  },
+  {
+   "id": "ho_mcp_similar_tool_definition_cache",
+   "repository": "mcp_sdk",
+   "category": "similar_implementations",
+   "secondary_categories": [],
+   "difficulty": "hard",
+   "query": "Both the client and the low-level server look up tool definitions to validate tool calls. How does each side fill its cache when a tool is missing, and what happens if the tool is still unknown?",
+   "required_symbols": [
+    {
+     "file": "mcp/server/lowlevel/server.py",
+     "qualified_name": "Server._get_cached_tool_definition"
+    },
+    {
+     "file": "mcp/client/session.py",
+     "qualified_name": "ClientSession._validate_tool_result"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "mcp/server/lowlevel/server.py",
+     "lines": [
+      482,
+      496
+     ],
+     "anchors": [
+      "await self.request_handlers[types.ListToolsRequest](None)",
+      "no validation will be performed"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "mcp/client/session.py",
+     "lines": [
+      419,
+      427
+     ],
+     "anchors": [
+      "await self.list_tools()"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The server calls its own registered ListTools handler on a cache miss; if the tool is still missing it logs a warning and skips validation.",
+     "evidence": [
+      "e1"
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "The client calls list_tools on a miss; if the tool is still unlisted it logs a warning and cannot validate structured content.",
+     "evidence": [
+      "e2"
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": []
+  },
+  {
+   "id": "ho_mcp_large_call_tool_handler",
+   "repository": "mcp_sdk",
+   "category": "large_function",
+   "secondary_categories": [
+    "error_handling_security"
+   ],
+   "difficulty": "hard",
+   "query": "In the low-level server, how does the call_tool decorator turn a tool function's return value into a CallToolResult, and when does it return an error result instead?",
+   "required_symbols": [
+    {
+     "file": "mcp/server/lowlevel/server.py",
+     "qualified_name": "Server.call_tool"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "mcp/server/lowlevel/server.py",
+     "lines": [
+      533,
+      538
+     ],
+     "anchors": [
+      "jsonschema.validate(instance=arguments, schema=tool.inputSchema)"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "mcp/server/lowlevel/server.py",
+     "lines": [
+      543,
+      563
+     ],
+     "anchors": [
+      "isinstance(results, tuple) and len(results) == 2",
+      "json.dumps(results, indent=2)"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "mcp/server/lowlevel/server.py",
+     "lines": [
+      565,
+      590
+     ],
+     "anchors": [
+      "outputSchema defined but no structured output returned",
+      "UrlElicitationRequiredError"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Arguments are validated against inputSchema when validate_input is true; failures become an error result.",
+     "evidence": [
+      "e1"
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "A 2-tuple is (unstructured, structured), a dict is structured content also serialized as JSON text, an iterable is unstructured; CallToolResult/CreateTaskResult pass through.",
+     "evidence": [
+      "e2"
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "With an outputSchema, missing or invalid structured content yields an error result; other exceptions become error results except UrlElicitationRequiredError, which is re-raised.",
+     "evidence": [
+      "e3"
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": []
+  },
+  {
+   "id": "ho_mcp_event_client_request_dispatch",
+   "repository": "mcp_sdk",
+   "category": "cross_module_trace",
+   "secondary_categories": [
+    "natural_language_discovery"
+   ],
+   "difficulty": "medium",
+   "query": "How does the client handle requests sent by the server, such as asking the client to sample from an LLM or to list its roots?",
+   "required_symbols": [
+    {
+     "file": "mcp/client/session.py",
+     "qualified_name": "ClientSession._received_request"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "mcp/client/session.py",
+     "lines": [
+      578,
+      594
+     ],
+     "anchors": [
+      "self._task_handlers.handles_request(responder.request)",
+      "self._sampling_callback(ctx, params)"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "mcp/client/session.py",
+     "lines": [
+      606,
+      614
+     ],
+     "anchors": [
+      "self._list_roots_callback(ctx)"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Task-augmented requests are delegated to the experimental task handlers first.",
+     "evidence": [
+      "e1"
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "CreateMessageRequest goes to the sampling callback (or task-augmented sampling), ElicitRequest to the elicitation callback, and the response is validated as ClientResponse and sent via responder.respond.",
+     "evidence": [
+      "e1"
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "ListRootsRequest uses the list-roots callback and PingRequest returns an EmptyResult.",
+     "evidence": [
+      "e2"
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": []
+  },
+  {
+   "id": "ho_oj_large_parallel_tool_calls",
+   "repository": "openjarvis",
+   "category": "large_function",
+   "secondary_categories": [
+    "cross_module_trace"
+   ],
+   "difficulty": "hard",
+   "query": "When the orchestrator agent receives several tool calls in one turn and parallel tools are enabled, how are governance checks, execution and the order of tool results handled?",
+   "required_symbols": [
+    {
+     "file": "src/openjarvis/agents/orchestrator.py",
+     "qualified_name": "OrchestratorAgent._run_function_calling"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "src/openjarvis/agents/orchestrator.py",
+     "lines": [
+      495,
+      531
+     ],
+     "anchors": [
+      "Evaluate them in request",
+      "denial = self._check_tool_allowed(tc)",
+      "ThreadPoolExecutor("
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "src/openjarvis/agents/orchestrator.py",
+     "lines": [
+      533,
+      542
+     ],
+     "anchors": [
+      "for tc in tool_calls:",
+      "_, tool_result = results_map[id(tc)]"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Governance checks run sequentially in request order before any parallel execution; denied calls get their denial result.",
+     "evidence": [
+      "e1"
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Approved calls run in a ThreadPoolExecutor, each still subject to the loop guard.",
+     "evidence": [
+      "e1"
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "Results are appended to the conversation in the original tool-call order.",
+     "evidence": [
+      "e2"
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": []
+  },
+  {
+   "id": "ho_oj_security_governance_fail_closed",
+   "repository": "openjarvis",
+   "category": "error_handling_security",
+   "secondary_categories": [],
+   "difficulty": "easy",
+   "query": "How does the orchestrator apply a before-tool-call policy hook, and what happens if the hook raises or returns something other than True?",
+   "required_symbols": [
+    {
+     "file": "src/openjarvis/agents/orchestrator.py",
+     "qualified_name": "OrchestratorAgent._check_tool_allowed"
+    },
+    {
+     "file": "src/openjarvis/agents/orchestrator.py",
+     "qualified_name": "OrchestratorAgent._governance_denial"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "src/openjarvis/agents/orchestrator.py",
+     "lines": [
+      141,
+      148
+     ],
+     "anchors": [
+      "was not approved"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "src/openjarvis/agents/orchestrator.py",
+     "lines": [
+      151,
+      183
+     ],
+     "anchors": [
+      "if allowed is True:",
+      "\"governance check failed\"",
+      "\"invalid tool arguments\""
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Without a hook every call is allowed; only a literal True allows execution.",
+     "evidence": [
+      "e2"
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Invalid JSON arguments, non-object arguments, hook exceptions and non-True return values all produce a denial ToolResult (fail closed).",
+     "evidence": [
+      "e1",
+      "e2"
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": []
+  },
+  {
+   "id": "ho_oj_security_shell_limits",
+   "repository": "openjarvis",
+   "category": "error_handling_security",
+   "secondary_categories": [
+    "configuration_runtime"
+   ],
+   "difficulty": "medium",
+   "query": "How does the shell command tool limit how long a command may run and which environment variables the command sees?",
+   "required_symbols": [
+    {
+     "file": "src/openjarvis/tools/shell_exec.py",
+     "qualified_name": "ShellExecTool.execute"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "src/openjarvis/tools/shell_exec.py",
+     "lines": [
+      177,
+      186
+     ],
+     "anchors": [
+      "timeout = _DEFAULT_TIMEOUT",
+      "if timeout < 1:"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "src/openjarvis/tools/shell_exec.py",
+     "lines": [
+      205,
+      224
+     ],
+     "anchors": [
+      "for key in _BASE_ENV_KEYS:",
+      "env_passthrough"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The timeout defaults to _DEFAULT_TIMEOUT, invalid values fall back to it, and it is clamped to [1, _MAX_TIMEOUT]; a timeout returns a failed result.",
+     "evidence": [
+      "e1"
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "The command runs with a sanitized environment containing only _BASE_ENV_KEYS plus explicitly passed-through variables.",
+     "evidence": [
+      "e2"
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": []
+  },
+  {
+   "id": "ho_oj_nl_file_read_access",
+   "repository": "openjarvis",
+   "category": "natural_language_discovery",
+   "secondary_categories": [
+    "error_handling_security"
+   ],
+   "difficulty": "easy",
+   "query": "How does the assistant decide whether it is allowed to read a file the model asks for?",
+   "required_symbols": [
+    {
+     "file": "src/openjarvis/tools/file_read.py",
+     "qualified_name": "FileReadTool.execute"
+    },
+    {
+     "file": "src/openjarvis/tools/file_read.py",
+     "qualified_name": "FileReadTool._is_path_allowed"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "src/openjarvis/tools/file_read.py",
+     "lines": [
+      53,
+      59
+     ],
+     "anchors": [
+      "if not self._allowed_dirs:"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "src/openjarvis/tools/file_read.py",
+     "lines": [
+      71,
+      98
+     ],
+     "anchors": [
+      "is_sensitive_file(path)",
+      "A relative name means"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Relative paths are resolved inside the first allowed directory.",
+     "evidence": [
+      "e2"
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Sensitive files are denied, missing paths and non-files are rejected, and resolved paths outside the allowed directories are denied; with no allowed directories every path is allowed.",
+     "evidence": [
+      "e1",
+      "e2"
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": []
+  },
+  {
+   "id": "ho_oj_config_tool_resolution_precedence",
+   "repository": "openjarvis",
+   "category": "configuration_runtime",
+   "secondary_categories": [
+    "cross_module_trace"
+   ],
+   "difficulty": "hard",
+   "query": "For a managed agent, which tool wins when the same tool name comes from the agent type, from the agent's configured tools and from an MCP server, and how is a 'browser' entry handled?",
+   "required_symbols": [
+    {
+     "file": "src/openjarvis/agents/tool_resolver.py",
+     "qualified_name": "resolve_agent_tools"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "src/openjarvis/agents/tool_resolver.py",
+     "lines": [
+      329,
+      358
+     ],
+     "anchors": [
+      "config[\"mcp_tools\"] = false",
+      "if not name or name in seen:"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "src/openjarvis/agents/tool_resolver.py",
+     "lines": [
+      431,
+      461
+     ],
+     "anchors": [
+      "BROWSER_SUB_TOOLS",
+      "if use_mcp:"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Resolution is first-wins: agent-type grants, then configured registry tools, then MCP adapters; a name already seen is skipped.",
+     "evidence": [
+      "e1",
+      "e2"
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "config mcp_tools = false excludes MCP adapters.",
+     "evidence": [
+      "e1",
+      "e2"
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "A 'browser' entry expands to the browser sub-tools.",
+     "evidence": [
+      "e2"
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": []
+  },
+  {
+   "id": "ho_cel_cross_revoke_flow",
+   "repository": "celery",
+   "category": "cross_module_trace",
+   "secondary_categories": [],
+   "difficulty": "hard",
+   "query": "Trace what happens when a task is revoked by id: how does the request reach the workers and how does a worker avoid executing it?",
+   "required_symbols": [
+    {
+     "file": "celery/app/control.py",
+     "qualified_name": "Control.revoke"
+    },
+    {
+     "file": "celery/worker/control.py",
+     "qualified_name": "_revoke"
+    },
+    {
+     "file": "celery/worker/request.py",
+     "qualified_name": "Request.revoked"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/app/control.py",
+     "lines": [
+      504,
+      508
+     ],
+     "anchors": [
+      "'task_id': task_id"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/worker/control.py",
+     "lines": [
+      214,
+      242
+     ],
+     "anchors": [
+      "worker_state.revoked.update(task_ids)",
+      "mark_as_revoked",
+      "request.terminate(state.consumer.pool, signal=signum)"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "celery/worker/request.py",
+     "lines": [
+      470,
+      509
+     ],
+     "anchors": [
+      "revoked_by_id = self.id in revoked_tasks",
+      "Discarding revoked task"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Control.revoke broadcasts a 'revoke' control command with task_id, terminate and signal.",
+     "evidence": [
+      "e1"
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "The worker adds the ids to its revoked set, marks them revoked in the result backend, and with terminate=True terminates matching active requests.",
+     "evidence": [
+      "e2"
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "Before execution Request.revoked checks expiry, the revoked id set and revoked stamped headers, and discards the task.",
+     "evidence": [
+      "e3"
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": []
+  },
+  {
+   "id": "ho_cel_security_exception_to_python",
+   "repository": "celery",
+   "category": "error_handling_security",
+   "secondary_categories": [],
+   "difficulty": "medium",
+   "query": "How does the result backend store a task's exception and rebuild it when reading the result, and how does it stop a stored result from calling arbitrary functions?",
+   "required_symbols": [
+    {
+     "file": "celery/backends/base.py",
+     "qualified_name": "Backend.prepare_exception"
+    },
+    {
+     "file": "celery/backends/base.py",
+     "qualified_name": "Backend.exception_to_python"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/backends/base.py",
+     "lines": [
+      424,
+      432
+     ],
+     "anchors": [
+      "get_pickleable_exception(exc)",
+      "'exc_type'"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/backends/base.py",
+     "lines": [
+      451,
+      490
+     ],
+     "anchors": [
+      "create_exception_cls(",
+      "issubclass(cls, BaseException)",
+      "raise SecurityError("
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "With pickle-capable codecs the exception itself is stored (made pickleable); otherwise a dict with exc_type, exc_message and exc_module.",
+     "evidence": [
+      "e1"
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "On read the class is looked up in the module (qualified names supported) or recreated with create_exception_cls; a class that is not a BaseException subclass raises SecurityError.",
+     "evidence": [
+      "e2"
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": []
+  },
+  {
+   "id": "ho_cel_large_as_task_v2",
+   "repository": "celery",
+   "category": "large_function",
+   "secondary_categories": [
+    "configuration_runtime"
+   ],
+   "difficulty": "medium",
+   "query": "When a task message is built in protocol version 2, how are countdown and expires converted, and what goes into the headers versus the message body?",
+   "required_symbols": [
+    {
+     "file": "celery/app/amqp.py",
+     "qualified_name": "AMQP.as_task_v2"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/app/amqp.py",
+     "lines": [
+      336,
+      354
+     ],
+     "anchors": [
+      "now + timedelta(seconds=countdown)",
+      "isinstance(expires, numbers.Real)"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/app/amqp.py",
+     "lines": [
+      365,
+      398
+     ],
+     "anchors": [
+      "'timelimit': [time_limit, soft_time_limit]",
+      "'callbacks': callbacks"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "countdown becomes an aware ETA (now + countdown in the app timezone); numeric expires is converted the same way; both are sent as ISO 8601 strings.",
+     "evidence": [
+      "e1"
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Headers carry task name, id, eta, expires, retries, timelimit, root/parent ids, arg reprs, stamps; the body is (args, kwargs, embed) with callbacks, errbacks, chain and chord.",
+     "evidence": [
+      "e2"
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": []
+  },
+  {
+   "id": "ho_cel_exact_signature_clone",
+   "repository": "celery",
+   "category": "exact_symbol_lookup",
+   "secondary_categories": [],
+   "difficulty": "easy",
+   "query": "What does Signature.clone do with extra args, kwargs and options, and why does it deep-copy the options?",
+   "required_symbols": [
+    {
+     "file": "celery/canvas.py",
+     "qualified_name": "Signature.clone"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/canvas.py",
+     "lines": [
+      453,
+      468
+     ],
+     "anchors": [
+      "self._merge(args, kwargs, opts)",
+      "'options': deepcopy(opts)"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "With extra args/kwargs/options it merges them via _merge (partial args prepended, kwargs and options merged); otherwise it reuses the existing ones.",
+     "evidence": [
+      "e1"
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Options are deep-copied so links/origins of the original are not modified; the new signature keeps task, immutable flag, subtask_type and _type.",
+     "evidence": [
+      "e1"
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": []
+  },
+  {
+   "id": "ho_cel_nl_task_routing",
+   "repository": "celery",
+   "category": "natural_language_discovery",
+   "secondary_categories": [
+    "configuration_runtime"
+   ],
+   "difficulty": "medium",
+   "query": "How does Celery decide which queue a task message goes to when routing rules with wildcard task names are configured?",
+   "required_symbols": [
+    {
+     "file": "celery/app/routes.py",
+     "qualified_name": "MapRoute.__call__"
+    },
+    {
+     "file": "celery/app/routes.py",
+     "qualified_name": "Router.route"
+    },
+    {
+     "file": "celery/app/routes.py",
+     "qualified_name": "Router.expand_destination"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/app/routes.py",
+     "lines": [
+      36,
+      53
+     ],
+     "anchors": [
+      "fnmatch.translate(k)",
+      "for regex, route in self.patterns.items():"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/app/routes.py",
+     "lines": [
+      66,
+      95
+     ],
+     "anchors": [
+      "self.app.conf.task_default_queue",
+      "raise QueueNotFound("
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Route keys containing '*' are compiled with fnmatch into regex patterns; exact names are checked first, then patterns in order, and a plain string value means a queue name.",
+     "evidence": [
+      "e1"
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Router.route uses the first router that returns a route, merges it with options, and falls back to task_default_queue; queue names must exist in task_queues or QueueNotFound is raised.",
+     "evidence": [
+      "e2"
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": []
+  }
+ ]
+}

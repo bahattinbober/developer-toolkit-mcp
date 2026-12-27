@@ -26,7 +26,7 @@ CATEGORIES = frozenset(
         "error_handling_security",
     }
 )
-SPLITS = frozenset({"development", "validation"})
+SPLITS = frozenset({"development", "validation", "final_holdout"})
 
 
 @dataclass(frozen=True)

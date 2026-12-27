@@ -1,0 +1,25 @@
+{
+ "schema": "grounded-tasks-manifest/1",
+ "frozen_at": "2026-12-27",
+ "note": "Stage 31 final held-out set, frozen before any Stage 31 retrieval change. No retrieval method had been run on these questions when it was frozen.",
+ "repositories": {
+  "openjarvis": {"revision": "70643a080198bac69313ba14b8c02759a6ba1918"},
+  "celery": {"tag": "v5.6.3", "revision": "3f4d8d795ad128bd7430cc5dc174a802cded425c", "license": "BSD-3-Clause"},
+  "mcp_sdk": {"source": "mcp 1.30.0 wheel (PyPI), copied to ~/AI/corpora/mcp-python-sdk-1.30.0 and committed locally", "revision": "d4b987a43320f593821d8d49471547f49d4fbc91", "license": "MIT", "role": "read-only source corpus; not executed"}
+ },
+ "files": {
+  "benchmarks/grounded_tasks_holdout_stage31.json": {"split": "final_holdout", "tasks": 18, "sha256": "0f11abbba70be6d4bd216841ca5d0fae7d06ade15a587bfef3421f1bf797eeb9", "frozen": true}
+ },
+ "splits_for_stage31": {
+  "development": ["grounded_tasks_development.json", "grounded_tasks_development_supplement.json", "grounded_tasks_celery_development.json"],
+  "validation": ["grounded_tasks_validation.json", "grounded_tasks_celery_validation.json"],
+  "final_holdout": ["grounded_tasks_holdout_stage31.json"]
+ },
+ "validation_status": "The Stage 30.3.8/30.3.10 validation files were evaluated once in Stage 30.3.10-12 (aggregate results known, never tuned on). In Stage 31 they are used for model selection only, not as a final held-out set.",
+ "holdout_status": "Held out, but NOT blind or independent: written by the same agent that develops the toolkit, from source reading. Evidence ranges computed from anchors by benchmarks/build_holdout_tasks.py and verified by grounded_tasks.verify_task_file.",
+ "freeze_rules": [
+  "Do not edit the held-out file; corrections only by a dated amendment recorded here.",
+  "Run the final held-out evaluation only once, after the selected configuration is frozen.",
+  "Never tune on held-out results; a further cycle needs a new held-out set."
+ ]
+}

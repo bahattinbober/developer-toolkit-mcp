@@ -260,3 +260,34 @@ def test_context_metrics_counts_evidence_and_chunk_quality(cache):
     assert metrics["hard_negative_char_ratio"] > 0
     assert metrics["duplicate_char_ratio"] == 0.0
     assert metrics["budget_respected"]
+
+
+HOLDOUT_31 = ROOT / "benchmarks" / "grounded_tasks_holdout_stage31.json"
+MANIFEST_31 = ROOT / "benchmarks" / "grounded_tasks_manifest_stage31.json"
+
+
+def test_stage31_holdout_matches_frozen_manifest():
+    manifest = json.loads(MANIFEST_31.read_text())
+    entry = manifest["files"]["benchmarks/grounded_tasks_holdout_stage31.json"]
+    amendments = entry.get("amendments", [])
+    expected = amendments[-1]["new_sha256"] if amendments else entry["sha256"]
+
+    assert hashlib.sha256(HOLDOUT_31.read_bytes()).hexdigest() == expected
+    assert entry["frozen"] is True
+
+
+def test_stage31_holdout_is_disjoint_from_other_splits():
+    holdout = load_task_file(HOLDOUT_31)
+    assert holdout.data["split"] == "final_holdout"
+    others = [
+        load_task_file(p).tasks
+        for p in (DEVELOPMENT, VALIDATION, CELERY_DEVELOPMENT, CELERY_VALIDATION, SUPPLEMENT)
+    ]
+    other_ids = {t["id"] for tasks in others for t in tasks}
+    other_symbols = set().union(*(symbols_of(tasks) for tasks in others))
+
+    assert not {t["id"] for t in holdout.tasks} & other_ids
+    assert not symbols_of(holdout.tasks) & other_symbols
+    for task in holdout.tasks:
+        assert task["category"] in CATEGORIES
+        assert task["difficulty"] in {"easy", "medium", "hard"}
