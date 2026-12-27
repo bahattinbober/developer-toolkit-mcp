@@ -616,6 +616,9 @@ def main() -> None:
     parser.add_argument("--allow-validation", action="store_true")
     parser.add_argument("--allow-final-holdout", action="store_true")
     parser.add_argument(
+        "--repository", help="evaluate one repository of a multi-repository file"
+    )
+    parser.add_argument(
         "--representation", choices=("symbol", "window"), default="symbol"
     )
     parser.add_argument("--window-lines", type=int, default=WindowConfig().lines)
@@ -660,6 +663,18 @@ def main() -> None:
     if task_file.data["split"] == "final_holdout" and not args.allow_final_holdout:
         raise SystemExit("final held-out split requires --allow-final-holdout")
 
+    if args.repository:
+        # Multi-repository file (Stage 31 held-out): evaluate one repository's
+        # tasks; the recorded sha256 is still that of the whole file.
+        if args.repository not in task_file.data["repositories"]:
+            raise SystemExit(f"unknown repository {args.repository}")
+        task_file.data = {
+            **task_file.data,
+            "repositories": {
+                args.repository: task_file.data["repositories"][args.repository]
+            },
+            "tasks": [t for t in task_file.tasks if t["repository"] == args.repository],
+        }
     (repository,) = task_file.data["repositories"]
     workspace = args.workspace.expanduser().resolve(strict=True)
     problems = verify_task_file(task_file, {repository: workspace})
@@ -734,6 +749,7 @@ def main() -> None:
             "split": task_file.data["split"],
             "sha256": task_file.sha256,
             "tasks": len(task_file.tasks),
+            "repository_filter": args.repository,
         },
         "repositories": {
             repository: {"path": str(workspace), "head": git_revision(workspace)},
