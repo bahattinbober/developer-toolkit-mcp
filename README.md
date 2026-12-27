@@ -146,6 +146,23 @@ written by the toolkit's author, so treat them as indicative, not statistical.
     grep/read-style tools (useful for clients that lack them), not a token
     saver for Claude Code.
   - No claim is made about Claude plan usage limits.
+- **Small local agent vs strong native tools** (Stage 33, `qwen3.5:4b`, own
+  single-loop harness, 10 turns, 30 frozen held-out tasks on OpenJarvis,
+  Celery and the MCP Python SDK; `STAGE33_FINAL_BENCHMARK_TR.md`,
+  `benchmarks/results/stage33/`). Baseline *B* = list_dir/glob/regex grep/
+  line-range read. Adding a task-context tool cut median processed tokens by
+  ~83 % (36k → 6k) without a measured drop in answer quality:
+  - with RRF ranking (semantic + BM25, not yet the MCP default) the
+    keyword-based claim coverage rose from 0.63 to 0.78 (paired 95 % CI
+    +0.04…+0.27); with an extra local-LLM query expansion to 0.83;
+  - with the **current default** ranking (A0) the change was +0.04 (not
+    significant);
+  - a secondary local judge (`qwen3:4b`) agrees in direction but its CI
+    touches zero; hallucination proxies did not increase;
+  - the baseline hit the 10-turn limit on 17 of 30 tasks, so part of the gap
+    may close with longer turn budgets or larger models (not measured).
+  - Retrieval-only evidence recall at 12k chars stays at 0.51–0.57, below the
+    pre-registered 0.75 target.
 
 ## Reproducing
 

@@ -5,7 +5,7 @@ Makine tarafından okunabilir durum: `benchmarks/results/stage33/checkpoint.json
 
 ## Mevcut faz
 
-**DURAKLATILDI (2026-12-27 17:30, sahibin isteğiyle; iptal değil).** Devam için `STAGE33_RESUME_TR.md`. Bütün süreçler durduruldu, Ollama'da yüklü model yok.
+**DEVAM EDİYOR (21:11'den itibaren).** Sıralı zincir: dev ajan kalanı → held-out çevrimdışı → held-out ajan → hakem. Önbellek artık kalıcı: `~/.cache/developer-toolkit/stage33-experiments.sqlite3`. (17:30–21:11 arası sahibin isteğiyle duraklatıldı.)
 
 - Kesildi: ajan dev temel ölçümü 105/140; held-out çevrimdışı çalıştırması çıktı yazılmadan durdu (sonuç görülmedi, baştan çalıştırılacak).
 - Bekleyen: 33.9 held-out (çevrimdışı + ajan), 33.7 cevap kalitesi, 33.5 raporu, 34.0 kararı ve devir raporu.
