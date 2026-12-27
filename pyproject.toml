@@ -15,8 +15,15 @@ dev = [
     "ruff>=0.9,<1",
 ]
 
-[tool.uv]
-package = false
+[project.scripts]
+developer-toolkit-mcp = "developer_toolkit.server:main"
+
+[build-system]
+requires = ["hatchling>=1.25,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/developer_toolkit"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
@@ -26,3 +33,6 @@ testpaths = ["tests"]
 [tool.ruff]
 target-version = "py311"
 line-length = 88
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "scripts", "docs", "README.md", "CHANGELOG.md", "LICENSE", "SECURITY.md", "CONTRIBUTING.md", "pyproject.toml", "uv.lock"]
