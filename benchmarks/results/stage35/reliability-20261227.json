@@ -1,0 +1,112 @@
+[
+ {
+  "scenario": "missing_ollama",
+  "status": "ok",
+  "seconds": 0.29,
+  "default_method_used": "lexical",
+  "fallback": {
+   "requested_method": "rrf",
+   "used_method": "lexical",
+   "reason": "Unable to resolve local model identity."
+  },
+  "chunks": [],
+  "explicit_semantic_error": "TransientEmbeddingError: Unable to resolve local model identity.",
+  "search_code_works": true
+ },
+ {
+  "scenario": "missing_embedding_model",
+  "status": "ok",
+  "seconds": 0.14,
+  "default_method_used": "lexical",
+  "fallback_reason": "Local model not found: no-such-embedding-model:latest",
+  "explicit_semantic_error": "EmbeddingError: Local model not found: no-such-embedding-model:latest"
+ },
+ {
+  "scenario": "invalid_workspace",
+  "status": "ok",
+  "seconds": 0.0,
+  "missing_dir": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/s35rel-g_f5yci7/repo/nope'",
+  "file_as_workspace": "WorkspaceAccessError: Workspace must be a directory.",
+  "env_unset": "ValueError: DEVTOOLKIT_WORKSPACE must be configured."
+ },
+ {
+  "scenario": "empty_repository",
+  "status": "ok",
+  "seconds": 0.0,
+  "context_error": "RuntimeError: No searchable Python symbols found.",
+  "lexical": []
+ },
+ {
+  "scenario": "corrupt_cache",
+  "status": "ok",
+  "seconds": 0.1,
+  "explicit_semantic_error": "EmbeddingError: Embedding cache is not a valid SQLite database: /tmp/s35rel-13woobjn/cache.sqlite3. Delete the file to rebuild the cache.",
+  "default_method_used": "lexical",
+  "cache_file_preserved": true
+ },
+ {
+  "scenario": "changed_deleted_renamed_files",
+  "status": "ok",
+  "seconds": 1.03,
+  "first_build": {
+   "documents": 4,
+   "embedded": 4
+  },
+  "second_build": {
+   "documents": 5,
+   "embedded": 2,
+   "reused": 3
+  },
+  "status_before_refresh": {
+   "ready": true,
+   "generation": 1
+  },
+  "files_after_refresh": [
+   "pay.py",
+   "refunds.py"
+  ],
+  "cache_rows": 6
+ },
+ {
+  "scenario": "large_unsupported_sensitive_files",
+  "status": "ok",
+  "seconds": 0.01,
+  "big_file_bytes": 2700025,
+  "search_files": [
+   "pay.py"
+  ],
+  "extract_big": "SourceSkipped: Source file exceeds size limit.",
+  "extract_txt": "ValueError: Only Python source files are supported.",
+  "extract_secret": "ValueError: Access to sensitive files is denied."
+ },
+ {
+  "scenario": "unicode_paths",
+  "status": "ok",
+  "seconds": 0.48,
+  "chunk_files": [
+   "ödeme/işlem.py"
+  ],
+  "extract_ok": true
+ },
+ {
+  "scenario": "concurrent_requests",
+  "status": "ok",
+  "seconds": 4.97,
+  "requests": 20,
+  "completed": 20,
+  "errors": []
+ },
+ {
+  "scenario": "interrupted_indexing",
+  "status": "ok",
+  "seconds": 0.57,
+  "refresh_error": "TransientEmbeddingError: Unable to resolve local model identity.",
+  "generation_kept": true,
+  "ready_after_failure": true,
+  "serves_previous_snapshot": [
+   "charge_with_retry",
+   "Ledger.record",
+   "Ledger"
+  ]
+ }
+]
