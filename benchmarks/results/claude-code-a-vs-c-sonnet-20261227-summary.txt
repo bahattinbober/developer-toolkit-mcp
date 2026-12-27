@@ -1,0 +1,35 @@
+[A vs C; C reported in the B columns] runs=30 failed=0 complete_pairs=15
+[A vs C; C reported in the B columns] 
+[A vs C; C reported in the B columns] task                                                ev A       ev B      tok A      tok B    calls A    calls B
+[A vs C; C reported in the B columns] cel_dev_config_envvar                               1.00       1.00      24531      39165          6          8
+[A vs C; C reported in the B columns] cel_dev_exact_signature_from_request                1.00       1.00      19678      19463          2          2
+[A vs C; C reported in the B columns] cel_dev_large_apply_async_eager                     1.00       1.00      27557      19797          5          3
+[A vs C; C reported in the B columns] cel_dev_nl_beat_tick                                1.00       1.00      33045      43657          5          7
+[A vs C; C reported in the B columns] cel_dev_retry_autoretry_backoff                     1.00       1.00      21411      37036          3          4
+[A vs C; C reported in the B columns] cel_dev_security_auth_serializer                    1.00       1.00      30208      39654          4          7
+[A vs C; C reported in the B columns] oj_dev2_nl_scheduled_prompt_runs                    1.00       1.00      35807      32067          3          3
+[A vs C; C reported in the B columns] oj_dev2_nl_session_history_cleanup                  1.00       1.00      41161      17150          6          1
+[A vs C; C reported in the B columns] oj_dev_config_file_precedence                       0.80       0.80      41427      45021          5          8
+[A vs C; C reported in the B columns] oj_dev_cross_http_redirect_ssrf                     1.00       1.00      26828      46658          3          4
+[A vs C; C reported in the B columns] oj_dev_cross_prompt_tokens_telemetry                1.00       1.00     106197     153550         10         14
+[A vs C; C reported in the B columns] oj_dev_exact_loop_guard_check                       0.67       0.67      22403      21461          2          2
+[A vs C; C reported in the B columns] oj_dev_large_executor_empty_retry                   1.00       1.00      28705      20777          5          3
+[A vs C; C reported in the B columns] oj_dev_pilot_cross_mcp_tool_loading                 0.80       0.60      52347      49223          9          8
+[A vs C; C reported in the B columns] oj_dev_similar_ollama_retry_without_tools           1.00       1.00      24460      23105          3          3
+[A vs C; C reported in the B columns] 
+[A vs C; C reported in the B columns] metric                       mean A       mean B  median B/A  B better  B worse
+[A vs C; C reported in the B columns] evidence_recall               0.951        0.938        1.00         0        1
+[A vs C; C reported in the B columns] evidence_file_recall          0.983        0.983        1.00         0        0
+[A vs C; C reported in the B columns] symbol_recall                 0.817        0.883        1.00         2        0
+[A vs C; C reported in the B columns] turns                         5.733        6.133        1.00         4        7
+[A vs C; C reported in the B columns] tool_calls                    4.733        5.133        1.00         4        7
+[A vs C; C reported in the B columns] file_reads                    2.333        2.600        1.00         2        7
+[A vs C; C reported in the B columns] toolkit_calls                 0.000        5.133           -         0       15
+[A vs C; C reported in the B columns] tool_errors                   0.000        0.000           -         0        0
+[A vs C; C reported in the B columns] tool_result_chars         10900.467    13846.400        1.17         6        9
+[A vs C; C reported in the B columns] input_tokens_total        35717.667    40518.933        0.99         8        7
+[A vs C; C reported in the B columns] output_tokens              1486.667     1472.600        1.01         7        8
+[A vs C; C reported in the B columns] cost_usd                      0.042        0.049        1.18         5       10
+[A vs C; C reported in the B columns] duration_s                   11.744       12.191        1.00         7        8
+[A vs C; C reported in the B columns] 
+[A vs C; C reported in the B columns] JSON:{"complete_pairs": 15, "failed_runs": 0, "summary": {"evidence_recall": {"mean_A": 0.9511111111111111, "mean_B": 0.9377777777777777, "median_ratio_B_over_A": 1.0, "B_better": 0, "B_worse": 1}, "evidence_file_recall": {"mean_A": 0.9833333333333333, "mean_B": 0.9833333333333333, "median_ratio_B_over_A": 1.0, "B_better": 0, "B_worse": 0}, "symbol_recall": {"mean_A": 0.8166666666666667, "mean_B": 0.8833333333333333, "median_ratio_B_over_A": 1.0, "B_better": 2, "B_worse": 0}, "turns": {"mean_A": 5.733333333333333, "mean_B": 6.133333333333334, "median_ratio_B_over_A": 1.0, "B_better": 4, "B_worse": 7}, "tool_calls": {"mean_A": 4.733333333333333, "mean_B": 5.133333333333334, "median_ratio_B_over_A": 1.0, "B_better": 4, "B_worse": 7}, "file_reads": {"mean_A": 2.3333333333333335, "mean_B": 2.6, "median_ratio_B_over_A": 1.0, "B_better": 2, "B_worse": 7}, "toolkit_calls": {"mean_A": 0.0, "mean_B": 5.133333333333334, "median_ratio_B_over_A": null, "B_better": 0, "B_worse": 15}, "tool_errors": {"mean_A": 0.0, "mean_B": 0.0, "median_ratio_B_over_A": null, "B_better": 0, "B_worse": 0}, "tool_result_chars": {"mean_A": 10900.466666666667, "mean_B": 13846.4, "median_ratio_B_over_A": 1.1687703871791235, "B_better": 6, "B_worse": 9}, "input_tokens_total": {"mean_A": 35717.666666666664, "mean_B": 40518.933333333334, "median_ratio_B_over_A": 0.9890740928956194, "B_better": 8, "B_worse": 7}, "output_tokens": {"mean_A": 1486.6666666666667, "mean_B": 1472.6, "median_ratio_B_over_A": 1.014268727705113, "B_better": 7, "B_worse": 8}, "cost_usd": {"mean_A": 0.04203174, "mean_B": 0.049084913333333334, "median_ratio_B_over_A": 1.1836383846566878, "B_better": 5, "B_worse": 10}, "duration_s": {"mean_A": 11.743933333333333, "mean_B": 12.190733333333332, "median_ratio_B_over_A": 1.000168634064081, "B_better": 7, "B_worse": 8}}}
