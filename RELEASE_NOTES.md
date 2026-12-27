@@ -1,0 +1,58 @@
+# Release notes
+
+## v1.0.0rc1 (2026-12-27) — release candidate
+
+First release candidate. Consolidates the Stage 30.x work (previously
+uncommitted) and fixes defects found while validating it end to end.
+
+### Tools (12, unchanged set)
+
+`search_code`, `extract_source`, `semantic_search`, `get_task_context`,
+`get_index_status`, `refresh_semantic_index`, `analyze_project`,
+`detect_tech_stack`, `get_system_info`, `get_current_datetime`,
+`generate_uuid`, `calculate_hash`.
+
+### Fixes
+
+- **Transient Ollama errors no longer abort index builds.** Embedding requests
+  and the model identity check retry up to 3 times with exponential backoff on
+  connection errors, timeouts, HTTP 408/429/5xx and the intermittent HTTP 400
+  seen after an Ollama restart. Permanent errors and invalid responses are not
+  retried. Previously one failed batch failed the whole build (3 of 3 cold
+  OpenJarvis builds failed after a restart on 2026-12-06; with the fix the
+  same builds completed on 2026-12-27).
+- **No double-encoded tool results.** FastMCP sent every string result also as
+  `{"result": "..."}` structured content, which Claude Code displays instead,
+  re-escaped: 5–14 % more characters per result on OpenJarvis outputs. Tools now
+  return plain text content only.
+- **`search_code` accepts a single file as `path`.** In a real Claude Code
+  session the agent's first call passed a file and failed; files are now
+  accepted under the same source-scope rules (no symlinks, sensitive or ignored
+  paths, `.py` only, size and binary checks).
+- **Corrupt embedding cache.** A corrupt cache file now gives an error naming
+  the file and how to rebuild it (was a bare `DatabaseError` on every semantic
+  call); a corrupt cached vector is regenerated instead of failing the build.
+- `scripts/verify_semantic_mcp.py` expected an outdated tool set.
+
+### Added
+
+- `scripts/validate_mcp_tools.py`: stdio validation of every tool against an
+  edge-case fixture (unicode/space names, CRLF, Latin-1, NUL bytes, oversized
+  file, outward symlinks, sensitive and ignored files) and an optional large
+  repository.
+- `benchmarks/run_claude_code_ab.py`: controlled Claude Code comparison without
+  vs with the toolkit (`--strict-mcp-config`, identical prompt, read-only
+  built-in tools, alternating order, token usage from Claude Code's own
+  output, automatic evidence scoring).
+- README, this file.
+
+### Experimental (off by default, not exposed via MCP)
+
+Window index + matched-window packing (A2), diversity-aware packing (B) and the
+evidence availability report (C) remain experimental: A2 helps large functions
+but regresses multi-region evidence; B showed no consistent gain; C adds ~31 %
+output. See `benchmarks/results/stage-30.3.10-12-report-20261206.md`.
+
+### Known limitations
+
+See README → Limitations.
