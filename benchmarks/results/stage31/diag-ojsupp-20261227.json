@@ -1,0 +1,376 @@
+{
+ "schema": "stage31-diagnostics/1",
+ "dataset": {
+  "path": "benchmarks/grounded_tasks_development_supplement.json",
+  "sha256": "7c89c19bd613a758898ad103b0788b8df17ab7f3980e4d34b209d7fb4950210c"
+ },
+ "workspace": "~/AI/OpenJarvis",
+ "candidate_limit": 50,
+ "summary": {
+  "semantic|12000": {
+   "covered": 2,
+   "no_owner": 0,
+   "not_retrieved": 0,
+   "below_cutoff": 1,
+   "not_packed": 2,
+   "truncated": 0
+  },
+  "semantic|24000": {
+   "covered": 3,
+   "no_owner": 0,
+   "not_retrieved": 0,
+   "below_cutoff": 1,
+   "not_packed": 1,
+   "truncated": 0
+  },
+  "bm25|12000": {
+   "covered": 2,
+   "no_owner": 0,
+   "not_retrieved": 0,
+   "below_cutoff": 2,
+   "not_packed": 1,
+   "truncated": 0
+  },
+  "bm25|24000": {
+   "covered": 2,
+   "no_owner": 0,
+   "not_retrieved": 0,
+   "below_cutoff": 2,
+   "not_packed": 1,
+   "truncated": 0
+  },
+  "rrf_semantic_bm25|12000": {
+   "covered": 2,
+   "no_owner": 0,
+   "not_retrieved": 0,
+   "below_cutoff": 0,
+   "not_packed": 3,
+   "truncated": 0
+  },
+  "rrf_semantic_bm25|24000": {
+   "covered": 2,
+   "no_owner": 0,
+   "not_retrieved": 0,
+   "below_cutoff": 0,
+   "not_packed": 3,
+   "truncated": 0
+  }
+ },
+ "items": [
+  {
+   "task_id": "oj_dev2_nl_scheduled_prompt_runs",
+   "category": "natural_language_discovery",
+   "evidence": "e1",
+   "method": "semantic",
+   "owner": "src/openjarvis/scheduler/scheduler.py::TaskScheduler._poll_loop",
+   "owner_lines": [
+    191,
+    203
+   ],
+   "evidence_offset_in_owner": 2,
+   "owner_rank": 23,
+   "stage": {
+    "12000": "not_packed",
+    "24000": "not_packed"
+   },
+   "coverage": {
+    "12000": 0.0,
+    "24000": 0.0
+   }
+  },
+  {
+   "task_id": "oj_dev2_nl_scheduled_prompt_runs",
+   "category": "natural_language_discovery",
+   "evidence": "e2",
+   "method": "semantic",
+   "owner": "src/openjarvis/scheduler/scheduler.py::TaskScheduler._execute_task",
+   "owner_lines": [
+    205,
+    282
+   ],
+   "evidence_offset_in_owner": 48,
+   "owner_rank": 11,
+   "stage": {
+    "12000": "covered",
+    "24000": "covered"
+   },
+   "coverage": {
+    "12000": 1.0,
+    "24000": 1.0
+   }
+  },
+  {
+   "task_id": "oj_dev2_nl_scheduled_prompt_runs",
+   "category": "natural_language_discovery",
+   "evidence": "e3",
+   "method": "semantic",
+   "owner": "src/openjarvis/scheduler/scheduler.py::TaskScheduler._compute_next_run",
+   "owner_lines": [
+    284,
+    307
+   ],
+   "evidence_offset_in_owner": 7,
+   "owner_rank": 1,
+   "stage": {
+    "12000": "covered",
+    "24000": "covered"
+   },
+   "coverage": {
+    "12000": 1.0,
+    "24000": 1.0
+   }
+  },
+  {
+   "task_id": "oj_dev2_nl_scheduled_prompt_runs",
+   "category": "natural_language_discovery",
+   "evidence": "e1",
+   "method": "bm25",
+   "owner": "src/openjarvis/scheduler/scheduler.py::TaskScheduler._poll_loop",
+   "owner_lines": [
+    191,
+    203
+   ],
+   "evidence_offset_in_owner": 2,
+   "owner_rank": 330,
+   "stage": {
+    "12000": "below_cutoff",
+    "24000": "below_cutoff"
+   },
+   "coverage": {
+    "12000": 0.0,
+    "24000": 0.0
+   }
+  },
+  {
+   "task_id": "oj_dev2_nl_scheduled_prompt_runs",
+   "category": "natural_language_discovery",
+   "evidence": "e2",
+   "method": "bm25",
+   "owner": "src/openjarvis/scheduler/scheduler.py::TaskScheduler._execute_task",
+   "owner_lines": [
+    205,
+    282
+   ],
+   "evidence_offset_in_owner": 48,
+   "owner_rank": 6,
+   "stage": {
+    "12000": "covered",
+    "24000": "covered"
+   },
+   "coverage": {
+    "12000": 1.0,
+    "24000": 1.0
+   }
+  },
+  {
+   "task_id": "oj_dev2_nl_scheduled_prompt_runs",
+   "category": "natural_language_discovery",
+   "evidence": "e3",
+   "method": "bm25",
+   "owner": "src/openjarvis/scheduler/scheduler.py::TaskScheduler._compute_next_run",
+   "owner_lines": [
+    284,
+    307
+   ],
+   "evidence_offset_in_owner": 7,
+   "owner_rank": 3,
+   "stage": {
+    "12000": "covered",
+    "24000": "covered"
+   },
+   "coverage": {
+    "12000": 1.0,
+    "24000": 1.0
+   }
+  },
+  {
+   "task_id": "oj_dev2_nl_scheduled_prompt_runs",
+   "category": "natural_language_discovery",
+   "evidence": "e1",
+   "method": "rrf_semantic_bm25",
+   "owner": "src/openjarvis/scheduler/scheduler.py::TaskScheduler._poll_loop",
+   "owner_lines": [
+    191,
+    203
+   ],
+   "evidence_offset_in_owner": 2,
+   "owner_rank": 46,
+   "stage": {
+    "12000": "not_packed",
+    "24000": "not_packed"
+   },
+   "coverage": {
+    "12000": 0.0,
+    "24000": 0.0
+   }
+  },
+  {
+   "task_id": "oj_dev2_nl_scheduled_prompt_runs",
+   "category": "natural_language_discovery",
+   "evidence": "e2",
+   "method": "rrf_semantic_bm25",
+   "owner": "src/openjarvis/scheduler/scheduler.py::TaskScheduler._execute_task",
+   "owner_lines": [
+    205,
+    282
+   ],
+   "evidence_offset_in_owner": 48,
+   "owner_rank": 4,
+   "stage": {
+    "12000": "covered",
+    "24000": "covered"
+   },
+   "coverage": {
+    "12000": 1.0,
+    "24000": 1.0
+   }
+  },
+  {
+   "task_id": "oj_dev2_nl_scheduled_prompt_runs",
+   "category": "natural_language_discovery",
+   "evidence": "e3",
+   "method": "rrf_semantic_bm25",
+   "owner": "src/openjarvis/scheduler/scheduler.py::TaskScheduler._compute_next_run",
+   "owner_lines": [
+    284,
+    307
+   ],
+   "evidence_offset_in_owner": 7,
+   "owner_rank": 2,
+   "stage": {
+    "12000": "covered",
+    "24000": "covered"
+   },
+   "coverage": {
+    "12000": 1.0,
+    "24000": 1.0
+   }
+  },
+  {
+   "task_id": "oj_dev2_nl_session_history_cleanup",
+   "category": "natural_language_discovery",
+   "evidence": "e1",
+   "method": "semantic",
+   "owner": "src/openjarvis/sessions/session.py::SessionStore._consolidate",
+   "owner_lines": [
+    259,
+    292
+   ],
+   "evidence_offset_in_owner": 11,
+   "owner_rank": 98,
+   "stage": {
+    "12000": "below_cutoff",
+    "24000": "below_cutoff"
+   },
+   "coverage": {
+    "12000": 0.0,
+    "24000": 0.0
+   }
+  },
+  {
+   "task_id": "oj_dev2_nl_session_history_cleanup",
+   "category": "natural_language_discovery",
+   "evidence": "e2",
+   "method": "semantic",
+   "owner": "src/openjarvis/sessions/session.py::SessionStore.decay",
+   "owner_lines": [
+    295,
+    314
+   ],
+   "evidence_offset_in_owner": 2,
+   "owner_rank": 8,
+   "stage": {
+    "12000": "not_packed",
+    "24000": "covered"
+   },
+   "coverage": {
+    "12000": 0.0,
+    "24000": 0.722
+   }
+  },
+  {
+   "task_id": "oj_dev2_nl_session_history_cleanup",
+   "category": "natural_language_discovery",
+   "evidence": "e1",
+   "method": "bm25",
+   "owner": "src/openjarvis/sessions/session.py::SessionStore._consolidate",
+   "owner_lines": [
+    259,
+    292
+   ],
+   "evidence_offset_in_owner": 11,
+   "owner_rank": 44,
+   "stage": {
+    "12000": "not_packed",
+    "24000": "not_packed"
+   },
+   "coverage": {
+    "12000": 0.0,
+    "24000": 0.0
+   }
+  },
+  {
+   "task_id": "oj_dev2_nl_session_history_cleanup",
+   "category": "natural_language_discovery",
+   "evidence": "e2",
+   "method": "bm25",
+   "owner": "src/openjarvis/sessions/session.py::SessionStore.decay",
+   "owner_lines": [
+    295,
+    314
+   ],
+   "evidence_offset_in_owner": 2,
+   "owner_rank": 295,
+   "stage": {
+    "12000": "below_cutoff",
+    "24000": "below_cutoff"
+   },
+   "coverage": {
+    "12000": 0.0,
+    "24000": 0.0
+   }
+  },
+  {
+   "task_id": "oj_dev2_nl_session_history_cleanup",
+   "category": "natural_language_discovery",
+   "evidence": "e1",
+   "method": "rrf_semantic_bm25",
+   "owner": "src/openjarvis/sessions/session.py::SessionStore._consolidate",
+   "owner_lines": [
+    259,
+    292
+   ],
+   "evidence_offset_in_owner": 11,
+   "owner_rank": 33,
+   "stage": {
+    "12000": "not_packed",
+    "24000": "not_packed"
+   },
+   "coverage": {
+    "12000": 0.0,
+    "24000": 0.0
+   }
+  },
+  {
+   "task_id": "oj_dev2_nl_session_history_cleanup",
+   "category": "natural_language_discovery",
+   "evidence": "e2",
+   "method": "rrf_semantic_bm25",
+   "owner": "src/openjarvis/sessions/session.py::SessionStore.decay",
+   "owner_lines": [
+    295,
+    314
+   ],
+   "evidence_offset_in_owner": 2,
+   "owner_rank": 24,
+   "stage": {
+    "12000": "not_packed",
+    "24000": "not_packed"
+   },
+   "coverage": {
+    "12000": 0.0,
+    "24000": 0.0
+   }
+  }
+ ]
+}

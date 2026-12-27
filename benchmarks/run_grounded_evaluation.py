@@ -47,11 +47,17 @@ from grounded_tasks import (
 from developer_toolkit.config import ToolkitConfig
 from developer_toolkit.context.availability import build_availability_report
 from developer_toolkit.context.budget import DiversityConfig, pack_context
+from developer_toolkit.context.call_expansion import (
+    CallExpansionConfig,
+    SymbolTable,
+    expand_callees,
+)
 from developer_toolkit.context.candidate_selector import (
     select_candidates as lexical_select,
 )
 from developer_toolkit.context.dependency_expansion import expand_dependencies
 from developer_toolkit.context.engine import build_context
+from developer_toolkit.context.focus import FocusConfig, query_terms
 from developer_toolkit.context.formatter import format_compact_context
 from developer_toolkit.context.ranking import is_test_file
 from developer_toolkit.context.scope_expansion import expand_scopes
@@ -220,6 +226,8 @@ class PackingOptions:
     strategy: str = "rank"
     diversity: DiversityConfig | None = None
     availability: bool = False
+    focus: FocusConfig | None = None
+    callees: CallExpansionConfig | None = None
 
 
 def build_package(
@@ -232,6 +240,8 @@ def build_package(
     selection_meta: dict,
     options: PackingOptions = PackingOptions(),
     index_info: dict | None = None,
+    symbol_table: SymbolTable | None = None,
+    callee_priority: dict | None = None,
 ) -> tuple[dict, str, dict]:
     timings = {}
     started = time.perf_counter()
@@ -254,10 +264,22 @@ def build_package(
         dependencies = {"enabled": True, "status": "completed", **expanded}
     timings["dependency_seconds"] = time.perf_counter() - started
 
+    callee_candidates: list[dict] = []
+    if options.callees is not None:
+        if symbol_table is None:
+            raise ValueError("callee expansion needs a symbol table")
+        started = time.perf_counter()
+        expanded_calls = expand_callees(
+            config, primary, symbol_table, options.callees, priority=callee_priority
+        )
+        callee_candidates = expanded_calls["candidates"]
+        timings["callee_seconds"] = time.perf_counter() - started
+        timings["callee_edges"] = [c["call_edge"] for c in callee_candidates]
+
     started = time.perf_counter()
     package = pack_context(
         config,
-        primary + scopes["candidates"],
+        primary + scopes["candidates"] + callee_candidates,
         max_chars=budget,
         max_chunks=max_chunks,
         max_lines_per_chunk=120,
@@ -265,6 +287,8 @@ def build_package(
         match_windows=options.match_windows,
         strategy=options.strategy,
         diversity=options.diversity,
+        focus=options.focus,
+        focus_terms=query_terms(task) if options.focus else frozenset(),
     )
     timings["packing_seconds"] = time.perf_counter() - started
 
@@ -602,7 +626,24 @@ def main() -> None:
         "--diversity", type=float, nargs=3, metavar=("FILE", "FAMILY", "RESIDUE")
     )
     parser.add_argument("--availability", action="store_true")
+    parser.add_argument(
+        "--focus",
+        type=int,
+        nargs=3,
+        metavar=("FULL_LINES", "WINDOW_LINES", "MAX_WINDOWS"),
+        help="experimental query-focused packing of large symbols",
+    )
     parser.add_argument("--cache-path", type=Path)
+    parser.add_argument("--focus-match-first", action="store_true")
+    parser.add_argument(
+        "--callees",
+        type=int,
+        nargs=4,
+        metavar=("SEEDS", "PER_SEED", "DEPTH", "TOTAL"),
+        help="experimental bounded callee expansion",
+    )
+    parser.add_argument("--certain-callees-only", action="store_true")
+    parser.add_argument("--callee-priority", action="store_true")
     parser.add_argument("--latency-repeats", type=int, default=3)
     args = parser.parse_args()
 
@@ -635,6 +676,18 @@ def main() -> None:
         strategy=args.packing,
         diversity=DiversityConfig(*args.diversity) if args.diversity else None,
         availability=args.availability,
+        focus=(
+            FocusConfig(*args.focus, match_first=args.focus_match_first)
+            if args.focus
+            else None
+        ),
+        callees=(
+            CallExpansionConfig(
+                *args.callees, include_uncertain=not args.certain_callees_only
+            )
+            if args.callees
+            else None
+        ),
     )
 
     config = ToolkitConfig(workspace=workspace)
@@ -657,6 +710,7 @@ def main() -> None:
     graph_seconds = time.perf_counter() - started
 
     rankers = Rankers(config, engine)
+    symbol_table = SymbolTable.from_documents(rankers.documents.values())
     cache = _SourceCache(workspace)
     engine.client.embed_query("warm up")
 
@@ -716,6 +770,9 @@ def main() -> None:
                     if options.strategy == "diverse"
                     else None
                 ),
+                "focus": asdict(options.focus) if options.focus else None,
+                "callees": asdict(options.callees) if options.callees else None,
+                "callee_priority": "method ranking" if args.callee_priority else None,
             },
             "availability_report": (
                 {"max_omitted": MAX_OMITTED} if options.availability else None
@@ -764,6 +821,14 @@ def main() -> None:
             retrieval_seconds = sorted(durations)[len(durations) // 2]
             primary = rankers.candidates(ranking, method)
             ranked = ranking_metrics(task, ranking, rankers)
+            callee_priority = None
+            if args.callee_priority:
+                callee_priority = {}
+                for position, document_id in enumerate(ranking, 1):
+                    document = rankers.documents[document_id]
+                    callee_priority.setdefault(
+                        (document.file, document.qualified_name), position
+                    )
             windows = (
                 window_diagnostics(task, rankers)
                 if method == "semantic" and args.representation == "window"
@@ -785,6 +850,8 @@ def main() -> None:
                     },
                     options,
                     index_info if method == "semantic" else None,
+                    symbol_table,
+                    callee_priority,
                 )
                 metrics = context_metrics(task, result["context"], cache, symbols)
                 row = {
@@ -808,6 +875,11 @@ def main() -> None:
                 }
                 if windows is not None:
                     row["target_match_windows"] = windows
+                if options.callees is not None:
+                    row["packing_seconds"] = round(
+                        row["packing_seconds"] + timings["callee_seconds"], 4
+                    )
+                    row["callee_edges"] = timings["callee_edges"]
                 if options.availability:
                     availability = result["availability"]
                     row["report_chars"] = len(timings["report_compact"]) - len(compact)

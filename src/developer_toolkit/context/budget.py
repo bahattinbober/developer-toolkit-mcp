@@ -6,7 +6,10 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 
 from developer_toolkit.config import ToolkitConfig
+from developer_toolkit.context.focus import FocusConfig, focus_ranges
+from developer_toolkit.security.paths import resolve_workspace
 from developer_toolkit.tools.source_extraction import extract_source
+from developer_toolkit.tools.source_scope import read_source_text, validate_source_path
 
 
 def subtract_ranges(
@@ -130,6 +133,8 @@ def pack_context(
     match_windows: bool = False,
     strategy: str = "rank",
     diversity: DiversityConfig | None = None,
+    focus: FocusConfig | None = None,
+    focus_terms: frozenset[str] = frozenset(),
 ) -> dict:
     """Pack ranked source ranges within a character budget.
 
@@ -137,7 +142,9 @@ def pack_context(
     ``match_windows`` extracts a candidate's matched window
     (``match_start_line``/``match_end_line``, window-mode retrieval) instead
     of starting at the symbol head; ``strategy="diverse"`` orders candidates
-    with :class:`DiversityConfig` redundancy penalties.
+    with :class:`DiversityConfig` redundancy penalties; ``focus`` packs
+    large symbols as their signature plus the line windows that best match
+    ``focus_terms`` (:mod:`developer_toolkit.context.focus`).
     """
 
     if not 1 <= max_chars <= 200000:
@@ -157,6 +164,24 @@ def pack_context(
 
     if diversity is not None and strategy != "diverse":
         raise ValueError("Diversity settings require the diverse strategy.")
+
+    if focus is not None and match_windows:
+        raise ValueError("Focus packing and match windows are exclusive.")
+
+    source_lines: dict[str, list[str] | None] = {}
+
+    def lines_of(file: str) -> list[str] | None:
+        if file not in source_lines:
+            try:
+                text, _ = read_source_text(
+                    resolve_workspace(config.workspace),
+                    validate_source_path(file),
+                    config.max_file_size,
+                )
+                source_lines[file] = text.splitlines()
+            except (OSError, ValueError, LookupError):
+                source_lines[file] = None
+        return source_lines[file]
 
     ranked = sorted(
         candidates,
@@ -178,6 +203,11 @@ def pack_context(
     empty_ranges = 0
     errors = 0
     limited = False
+    # With focus packing one symbol may yield several pieces (signature and
+    # windows); max_chunks then bounds packed symbols, and pieces are capped
+    # at three per symbol. Without focus a unit is a chunk, as before.
+    packed_units = 0
+    piece_limit = max_chunks * 3 if focus is not None else max_chunks
 
     order: Iterator[dict] | list[dict] = ranked
 
@@ -192,18 +222,34 @@ def pack_context(
         )
 
     for candidate in order:
-        if used_chars >= max_chars or len(chunks) >= max_chunks:
+        if used_chars >= max_chars or packed_units >= max_chunks:
             limited = True
             break
 
         file = candidate["file"]
         start, end, partial_symbol = _candidate_range(candidate, match_windows)
+        wanted = [(start, end)]
 
-        ranges = subtract_ranges(
-            start,
-            end,
-            covered[file],
-        )
+        if focus is not None:
+            lines = lines_of(file)
+            if lines is not None:
+                fallback = None
+                if candidate.get("match_start_line"):
+                    fallback = (
+                        candidate["match_start_line"],
+                        candidate.get("match_end_line") or candidate["match_start_line"],
+                    )
+                wanted = focus_ranges(
+                    lines, start, end, focus_terms, focus, fallback
+                ) or [(start, end)]
+                partial_symbol = wanted != [(start, min(end, len(lines)))]
+
+        ranges = [
+            piece
+            for first, last in wanted
+            for piece in subtract_ranges(first, last, covered[file])
+        ]
+        chunks_before = len(chunks)
 
         if not ranges:
             skipped += 1
@@ -220,7 +266,9 @@ def pack_context(
                 limited = True
                 break
 
-            if len(chunks) >= max_chunks:
+            if len(chunks) >= piece_limit or (
+                focus is None and len(chunks) >= max_chunks
+            ):
                 limited = True
                 break
 
@@ -300,6 +348,11 @@ def pack_context(
 
             if result["truncated"]:
                 limited = True
+
+        if focus is None:
+            packed_units = len(chunks)
+        elif len(chunks) > chunks_before:
+            packed_units += 1
 
     return {
         "max_chars": max_chars,

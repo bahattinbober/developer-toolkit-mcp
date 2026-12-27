@@ -1,0 +1,4780 @@
+{
+  "schema": "grounded-evaluation/2",
+  "label": "F40-20-2u",
+  "recorded_at": "2026-12-27T10:49:43Z",
+  "python": "3.12.3",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "dataset": {
+    "path": "benchmarks/grounded_tasks_development_supplement.json",
+    "split": "development",
+    "sha256": "7c89c19bd613a758898ad103b0788b8df17ab7f3980e4d34b209d7fb4950210c",
+    "tasks": 2
+  },
+  "repositories": {
+    "openjarvis": {
+      "path": "~/AI/OpenJarvis",
+      "head": "70643a080198bac69313ba14b8c02759a6ba1918"
+    },
+    "toolkit": {
+      "head": "7d29331960f1b2bd3fb5cbcb065187c9bccef6cd",
+      "dirty_entries": 6,
+      "src_sha256": "25033a44171b824bf8b1e5e7bcb5c0a3ab9d323dbc5c52fd94908d30e2680f00"
+    }
+  },
+  "configuration": {
+    "methods": [
+      "semantic",
+      "bm25",
+      "rrf_semantic_bm25"
+    ],
+    "budgets": [
+      4000,
+      8000,
+      12000,
+      24000
+    ],
+    "candidate_limit": 50,
+    "diagnostic_depth": 500,
+    "max_chunks": 20,
+    "max_lines_per_chunk": 120,
+    "max_chars_per_file": "min(8000, budget)",
+    "scope_expansion": {
+      "max_seeds": 3,
+      "max_parents": 2
+    },
+    "dependency_expansion": {
+      "max_depth": 1,
+      "max_seeds": 3,
+      "limit": 15,
+      "source_root": "src",
+      "status": "completed"
+    },
+    "candidate_score": "1000 - rank for every method",
+    "document_max_source_chars": 6000,
+    "chunk_max_chars": 4000,
+    "chunk_overlap_chars": 300,
+    "include_tests_in_index": false,
+    "representation": "symbol",
+    "window": null,
+    "packing": {
+      "strategy": "rank",
+      "match_windows": false,
+      "diversity": null,
+      "focus": {
+        "full_symbol_lines": 40,
+        "window_lines": 20,
+        "max_windows": 2,
+        "header_max_lines": 4,
+        "second_window_ratio": 0.5
+      }
+    },
+    "availability_report": null,
+    "rrf": {
+      "k": 60,
+      "weights": "equal",
+      "inputs": [
+        "semantic top 500",
+        "bm25 top 500"
+      ]
+    },
+    "short_chunk_reporting_threshold_chars": 40,
+    "embedding_model": "nomic-embed-text:latest",
+    "embedding_model_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+    "latency_repeats": 1
+  },
+  "index": {
+    "documents": 6198,
+    "chunks": 6679,
+    "scanned_files": 2212,
+    "analyzed_files": 1448,
+    "skipped_files": 764,
+    "parse_errors": 0,
+    "read_errors": 0,
+    "truncated": false,
+    "cache_hits": 6679,
+    "cache_misses": 0,
+    "api_batches": 0,
+    "matrix_bytes": 20517888,
+    "build_seconds": 6.267811,
+    "bm25_build_seconds": 0.6676,
+    "dependency_graph_seconds": 1.2497,
+    "rss_kib_before_index": 39548,
+    "rss_kib_after_index": 186708
+  },
+  "scope_notes": [
+    "Semantic, BM25 and RRF rank the same non-test semantic documents.",
+    "Lexical ranks symbols from a separate file scan; test-file candidates and symbols without a semantic document are dropped so all methods share one scope."
+  ],
+  "parity_checks": [
+    {
+      "task_id": "oj_dev2_nl_scheduled_prompt_runs",
+      "chunks_identical": false
+    },
+    {
+      "task_id": "oj_dev2_nl_session_history_cleanup",
+      "chunks_identical": false
+    }
+  ],
+  "availability_problems": [],
+  "results": [
+    {
+      "task_id": "oj_dev2_nl_scheduled_prompt_runs",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 4000,
+      "target_ranks": {
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._poll_loop": 23,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._execute_task": 11,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._compute_next_run": 1
+      },
+      "recall_at_10": 0.3333333333333333,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [
+        7
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 3992,
+      "chunks": 9,
+      "unique_files": 4,
+      "limited": true,
+      "skipped_ranges": 57,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 3,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 3,
+      "target_symbol_coverage": 0.3333333333333333,
+      "target_line_coverage": {
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._poll_loop": 0.0,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._execute_task": 0.0,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._compute_next_run": 1.0
+      },
+      "evidence_line_coverage": 0.3333,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.0,
+        "e3": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.1712,
+      "hard_negative_char_ratio": 0.104,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._compute_next_run",
+          284,
+          307,
+          944
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask",
+          23,
+          23,
+          20
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask",
+          43,
+          62,
+          727
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore.log_run",
+          124,
+          138,
+          411
+        ],
+        [
+          "examples/scheduled_ops/gym_scheduler.py",
+          "_register_task",
+          109,
+          133,
+          991
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore.get_run_logs",
+          140,
+          146,
+          354
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler.resume_task",
+          167,
+          177,
+          474
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask.to_dict",
+          38,
+          38,
+          40
+        ],
+        [
+          "src/openjarvis/cli/scheduler_cmd.py",
+          "scheduler_run_task",
+          238,
+          239,
+          31
+        ]
+      ],
+      "serialized_chars": 6247,
+      "retrieval_seconds": 0.1122,
+      "packing_seconds": 0.0448,
+      "dependency_seconds": 0.0012
+    },
+    {
+      "task_id": "oj_dev2_nl_scheduled_prompt_runs",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 8000,
+      "target_ranks": {
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._poll_loop": 23,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._execute_task": 11,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._compute_next_run": 1
+      },
+      "recall_at_10": 0.3333333333333333,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [
+        7
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 7991,
+      "chunks": 15,
+      "unique_files": 5,
+      "limited": true,
+      "skipped_ranges": 51,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 7,
+      "target_symbol_coverage": 0.6666666666666666,
+      "target_line_coverage": {
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._poll_loop": 0.0,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._execute_task": 0.3944,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._compute_next_run": 1.0
+      },
+      "evidence_line_coverage": 0.4048,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.1765,
+        "e3": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.0987,
+      "hard_negative_char_ratio": 0.0697,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._compute_next_run",
+          284,
+          307,
+          944
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask",
+          23,
+          23,
+          20
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask",
+          43,
+          62,
+          727
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore.log_run",
+          124,
+          138,
+          411
+        ],
+        [
+          "examples/scheduled_ops/gym_scheduler.py",
+          "_register_task",
+          109,
+          133,
+          991
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore.get_run_logs",
+          140,
+          146,
+          354
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler.resume_task",
+          167,
+          177,
+          474
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask.to_dict",
+          38,
+          42,
+          182
+        ],
+        [
+          "src/openjarvis/cli/scheduler_cmd.py",
+          "scheduler_run_task",
+          229,
+          229,
+          63
+        ],
+        [
+          "src/openjarvis/cli/scheduler_cmd.py",
+          "scheduler_run_task",
+          238,
+          277,
+          1365
+        ],
+        [
+          "src/openjarvis/mcp/transport.py",
+          "StdioTransport._next_stdout_line",
+          152,
+          164,
+          591
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore.save_task",
+          65,
+          83,
+          685
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          205,
+          205,
+          57
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          224,
+          243,
+          880
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          247,
+          255,
+          247
+        ]
+      ],
+      "serialized_chars": 11221,
+      "retrieval_seconds": 0.1122,
+      "packing_seconds": 0.0376,
+      "dependency_seconds": 0.0011
+    },
+    {
+      "task_id": "oj_dev2_nl_scheduled_prompt_runs",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 12000,
+      "target_ranks": {
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._poll_loop": 23,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._execute_task": 11,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._compute_next_run": 1
+      },
+      "recall_at_10": 0.3333333333333333,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [
+        7
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 11989,
+      "chunks": 22,
+      "unique_files": 7,
+      "limited": true,
+      "skipped_ranges": 45,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 3,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 13,
+      "target_symbol_coverage": 0.6666666666666666,
+      "target_line_coverage": {
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._poll_loop": 0.0,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._execute_task": 0.5352,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._compute_next_run": 1.0
+      },
+      "evidence_line_coverage": 0.6429,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.7647,
+        "e3": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.0981,
+      "hard_negative_char_ratio": 0.0465,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._compute_next_run",
+          284,
+          307,
+          944
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask",
+          23,
+          23,
+          20
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask",
+          43,
+          62,
+          727
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore.log_run",
+          124,
+          138,
+          411
+        ],
+        [
+          "examples/scheduled_ops/gym_scheduler.py",
+          "_register_task",
+          109,
+          133,
+          991
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore.get_run_logs",
+          140,
+          146,
+          354
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler.resume_task",
+          167,
+          177,
+          474
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask.to_dict",
+          38,
+          42,
+          182
+        ],
+        [
+          "src/openjarvis/cli/scheduler_cmd.py",
+          "scheduler_run_task",
+          229,
+          229,
+          63
+        ],
+        [
+          "src/openjarvis/cli/scheduler_cmd.py",
+          "scheduler_run_task",
+          238,
+          277,
+          1365
+        ],
+        [
+          "src/openjarvis/mcp/transport.py",
+          "StdioTransport._next_stdout_line",
+          152,
+          164,
+          591
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore.save_task",
+          65,
+          83,
+          685
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          205,
+          205,
+          57
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          224,
+          243,
+          880
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          247,
+          266,
+          636
+        ],
+        [
+          "src/openjarvis/cli/scheduler_cmd.py",
+          "scheduler_logs",
+          184,
+          218,
+          1233
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler",
+          77,
+          77,
+          20
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler",
+          128,
+          147,
+          663
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler",
+          311,
+          330,
+          841
+        ],
+        [
+          "src/openjarvis/scheduler/tools.py",
+          "ScheduleTaskTool",
+          14,
+          34,
+          752
+        ],
+        [
+          "src/openjarvis/scheduler/tools.py",
+          "ScheduleTaskTool",
+          80,
+          81,
+          76
+        ],
+        [
+          "src/openjarvis/agents/hybrid/runner.py",
+          "_run_one",
+          507,
+          508,
+          24
+        ]
+      ],
+      "serialized_chars": 16262,
+      "retrieval_seconds": 0.1122,
+      "packing_seconds": 0.0307,
+      "dependency_seconds": 0.0007
+    },
+    {
+      "task_id": "oj_dev2_nl_scheduled_prompt_runs",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 24000,
+      "target_ranks": {
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._poll_loop": 23,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._execute_task": 11,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._compute_next_run": 1
+      },
+      "recall_at_10": 0.3333333333333333,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [
+        7
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 16606,
+      "chunks": 28,
+      "unique_files": 9,
+      "limited": true,
+      "skipped_ranges": 0,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 2,
+      "truncated_chunks": 0,
+      "partial_symbol_chunks": 14,
+      "target_symbol_coverage": 0.6666666666666666,
+      "target_line_coverage": {
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._poll_loop": 0.0,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._execute_task": 0.5352,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._compute_next_run": 1.0
+      },
+      "evidence_line_coverage": 0.6429,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.7647,
+        "e3": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.0708,
+      "hard_negative_char_ratio": 0.0335,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._compute_next_run",
+          284,
+          307,
+          944
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask",
+          23,
+          23,
+          20
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask",
+          43,
+          62,
+          727
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore.log_run",
+          124,
+          138,
+          411
+        ],
+        [
+          "examples/scheduled_ops/gym_scheduler.py",
+          "_register_task",
+          109,
+          133,
+          991
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore.get_run_logs",
+          140,
+          146,
+          354
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler.resume_task",
+          167,
+          177,
+          474
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask.to_dict",
+          38,
+          42,
+          182
+        ],
+        [
+          "src/openjarvis/cli/scheduler_cmd.py",
+          "scheduler_run_task",
+          229,
+          229,
+          63
+        ],
+        [
+          "src/openjarvis/cli/scheduler_cmd.py",
+          "scheduler_run_task",
+          238,
+          277,
+          1365
+        ],
+        [
+          "src/openjarvis/mcp/transport.py",
+          "StdioTransport._next_stdout_line",
+          152,
+          164,
+          591
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore.save_task",
+          65,
+          83,
+          685
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          205,
+          205,
+          57
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          224,
+          243,
+          880
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          247,
+          266,
+          636
+        ],
+        [
+          "src/openjarvis/cli/scheduler_cmd.py",
+          "scheduler_logs",
+          184,
+          218,
+          1233
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler",
+          77,
+          77,
+          20
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler",
+          128,
+          147,
+          663
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler",
+          311,
+          330,
+          841
+        ],
+        [
+          "src/openjarvis/scheduler/tools.py",
+          "ScheduleTaskTool",
+          14,
+          34,
+          752
+        ],
+        [
+          "src/openjarvis/scheduler/tools.py",
+          "ScheduleTaskTool",
+          80,
+          99,
+          727
+        ],
+        [
+          "src/openjarvis/evals/core/tracker.py",
+          "ResultTracker.on_run_start",
+          18,
+          19,
+          106
+        ],
+        [
+          "src/openjarvis/agents/hybrid/runner.py",
+          "_run_one",
+          507,
+          530,
+          1040
+        ],
+        [
+          "src/openjarvis/agents/hybrid/runner.py",
+          "_run_one",
+          545,
+          564,
+          709
+        ],
+        [
+          "src/openjarvis/scheduler/tools.py",
+          "PauseScheduledTaskTool.execute",
+          189,
+          221,
+          1180
+        ],
+        [
+          "src/openjarvis/cli/scheduler_cmd.py",
+          "scheduler_resume",
+          151,
+          162,
+          389
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler.create_task",
+          148,
+          150,
+          94
+        ],
+        [
+          "src/openjarvis/analytics/aggregator.py",
+          "_SessionStats",
+          33,
+          44,
+          472
+        ]
+      ],
+      "serialized_chars": 21824,
+      "retrieval_seconds": 0.1122,
+      "packing_seconds": 0.0148,
+      "dependency_seconds": 0.0008
+    },
+    {
+      "task_id": "oj_dev2_nl_scheduled_prompt_runs",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "bm25",
+      "budget": 4000,
+      "target_ranks": {
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._poll_loop": 330,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._execute_task": 6,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._compute_next_run": 3
+      },
+      "recall_at_10": 0.6666666666666666,
+      "recall_at_50": 0.6666666666666666,
+      "reciprocal_rank": 0.3333333333333333,
+      "hard_negative_ranks": [
+        10
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 3995,
+      "chunks": 7,
+      "unique_files": 2,
+      "limited": true,
+      "skipped_ranges": 75,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 2,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 3,
+      "target_symbol_coverage": 0.3333333333333333,
+      "target_line_coverage": {
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._poll_loop": 0.0,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._execute_task": 0.0,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._compute_next_run": 1.0
+      },
+      "evidence_line_coverage": 0.3333,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.0,
+        "e3": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.1712,
+      "hard_negative_char_ratio": 0.0937,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask",
+          23,
+          23,
+          20
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask",
+          43,
+          62,
+          727
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask.from_dict",
+          63,
+          69,
+          261
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._compute_next_run",
+          284,
+          307,
+          944
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler.create_task",
+          129,
+          150,
+          757
+        ],
+        [
+          "src/openjarvis/cli/scheduler_cmd.py",
+          "scheduler_list",
+          92,
+          130,
+          1279
+        ],
+        [
+          "src/openjarvis/cli/scheduler_cmd.py",
+          "scheduler_run_task",
+          238,
+          238,
+          7
+        ]
+      ],
+      "serialized_chars": 6027,
+      "retrieval_seconds": 0.0041,
+      "packing_seconds": 0.0519,
+      "dependency_seconds": 0.0008
+    },
+    {
+      "task_id": "oj_dev2_nl_scheduled_prompt_runs",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "bm25",
+      "budget": 8000,
+      "target_ranks": {
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._poll_loop": 330,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._execute_task": 6,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._compute_next_run": 3
+      },
+      "recall_at_10": 0.6666666666666666,
+      "recall_at_50": 0.6666666666666666,
+      "reciprocal_rank": 0.3333333333333333,
+      "hard_negative_ranks": [
+        10
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 7995,
+      "chunks": 14,
+      "unique_files": 3,
+      "limited": true,
+      "skipped_ranges": 69,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 3,
+      "truncated_chunks": 0,
+      "partial_symbol_chunks": 8,
+      "target_symbol_coverage": 0.6666666666666666,
+      "target_line_coverage": {
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._poll_loop": 0.0,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._execute_task": 0.5352,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._compute_next_run": 1.0
+      },
+      "evidence_line_coverage": 0.6429,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.7647,
+        "e3": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.1471,
+      "hard_negative_char_ratio": 0.0468,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask",
+          23,
+          23,
+          20
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask",
+          43,
+          62,
+          727
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask.from_dict",
+          63,
+          69,
+          261
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._compute_next_run",
+          284,
+          307,
+          944
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler.create_task",
+          129,
+          150,
+          757
+        ],
+        [
+          "src/openjarvis/cli/scheduler_cmd.py",
+          "scheduler_list",
+          92,
+          130,
+          1279
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          205,
+          205,
+          57
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          224,
+          243,
+          880
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          247,
+          266,
+          636
+        ],
+        [
+          "src/openjarvis/cli/scheduler_cmd.py",
+          "scheduler_create",
+          55,
+          82,
+          867
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler",
+          77,
+          77,
+          20
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler",
+          311,
+          330,
+          841
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore.save_task",
+          65,
+          83,
+          685
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore",
+          52,
+          52,
+          21
+        ]
+      ],
+      "serialized_chars": 11089,
+      "retrieval_seconds": 0.0041,
+      "packing_seconds": 0.0511,
+      "dependency_seconds": 0.0008
+    },
+    {
+      "task_id": "oj_dev2_nl_scheduled_prompt_runs",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "bm25",
+      "budget": 12000,
+      "target_ranks": {
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._poll_loop": 330,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._execute_task": 6,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._compute_next_run": 3
+      },
+      "recall_at_10": 0.6666666666666666,
+      "recall_at_50": 0.6666666666666666,
+      "reciprocal_rank": 0.3333333333333333,
+      "hard_negative_ranks": [
+        10
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 11998,
+      "chunks": 23,
+      "unique_files": 5,
+      "limited": true,
+      "skipped_ranges": 60,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 4,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 13,
+      "target_symbol_coverage": 0.6666666666666666,
+      "target_line_coverage": {
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._poll_loop": 0.0,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._execute_task": 0.5352,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._compute_next_run": 1.0
+      },
+      "evidence_line_coverage": 0.6429,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.7647,
+        "e3": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.098,
+      "hard_negative_char_ratio": 0.0464,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask",
+          23,
+          23,
+          20
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask",
+          43,
+          62,
+          727
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask.from_dict",
+          63,
+          69,
+          261
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._compute_next_run",
+          284,
+          307,
+          944
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler.create_task",
+          129,
+          150,
+          757
+        ],
+        [
+          "src/openjarvis/cli/scheduler_cmd.py",
+          "scheduler_list",
+          92,
+          130,
+          1279
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          205,
+          205,
+          57
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          224,
+          243,
+          880
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          247,
+          266,
+          636
+        ],
+        [
+          "src/openjarvis/cli/scheduler_cmd.py",
+          "scheduler_create",
+          55,
+          82,
+          867
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler",
+          77,
+          77,
+          20
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler",
+          311,
+          330,
+          841
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore.save_task",
+          65,
+          83,
+          685
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask.to_dict",
+          38,
+          42,
+          182
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore",
+          52,
+          52,
+          21
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore",
+          57,
+          64,
+          325
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore",
+          86,
+          105,
+          892
+        ],
+        [
+          "examples/scheduled_ops/gym_scheduler.py",
+          "_register_task",
+          109,
+          133,
+          991
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore.get_due_tasks",
+          106,
+          111,
+          258
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler.resume_task",
+          167,
+          177,
+          474
+        ],
+        [
+          "src/openjarvis/agents/hybrid/archon.py",
+          "ArchonAgent._run_swe",
+          583,
+          586,
+          81
+        ],
+        [
+          "src/openjarvis/agents/hybrid/archon.py",
+          "ArchonAgent._run_swe",
+          592,
+          611,
+          771
+        ],
+        [
+          "src/openjarvis/agents/hybrid/archon.py",
+          "ArchonAgent._run_swe",
+          650,
+          650,
+          29
+        ]
+      ],
+      "serialized_chars": 16403,
+      "retrieval_seconds": 0.0041,
+      "packing_seconds": 0.0518,
+      "dependency_seconds": 0.0007
+    },
+    {
+      "task_id": "oj_dev2_nl_scheduled_prompt_runs",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "bm25",
+      "budget": 24000,
+      "target_ranks": {
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._poll_loop": 330,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._execute_task": 6,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._compute_next_run": 3
+      },
+      "recall_at_10": 0.6666666666666666,
+      "recall_at_50": 0.6666666666666666,
+      "reciprocal_rank": 0.3333333333333333,
+      "hard_negative_ranks": [
+        10
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 18990,
+      "chunks": 35,
+      "unique_files": 9,
+      "limited": true,
+      "skipped_ranges": 0,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 4,
+      "truncated_chunks": 0,
+      "partial_symbol_chunks": 25,
+      "target_symbol_coverage": 0.6666666666666666,
+      "target_line_coverage": {
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._poll_loop": 0.0,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._execute_task": 0.5352,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._compute_next_run": 1.0
+      },
+      "evidence_line_coverage": 0.6429,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.7647,
+        "e3": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.0619,
+      "hard_negative_char_ratio": 0.0293,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask",
+          23,
+          23,
+          20
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask",
+          43,
+          62,
+          727
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask.from_dict",
+          63,
+          69,
+          261
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._compute_next_run",
+          284,
+          307,
+          944
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler.create_task",
+          129,
+          150,
+          757
+        ],
+        [
+          "src/openjarvis/cli/scheduler_cmd.py",
+          "scheduler_list",
+          92,
+          130,
+          1279
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          205,
+          205,
+          57
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          224,
+          243,
+          880
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          247,
+          266,
+          636
+        ],
+        [
+          "src/openjarvis/cli/scheduler_cmd.py",
+          "scheduler_create",
+          55,
+          82,
+          867
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler",
+          77,
+          77,
+          20
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler",
+          311,
+          330,
+          841
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore.save_task",
+          65,
+          83,
+          685
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask.to_dict",
+          38,
+          42,
+          182
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore",
+          52,
+          52,
+          21
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore",
+          57,
+          64,
+          325
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore",
+          86,
+          105,
+          892
+        ],
+        [
+          "examples/scheduled_ops/gym_scheduler.py",
+          "_register_task",
+          109,
+          133,
+          991
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore.get_due_tasks",
+          106,
+          111,
+          258
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler.resume_task",
+          167,
+          177,
+          474
+        ],
+        [
+          "src/openjarvis/agents/hybrid/archon.py",
+          "ArchonAgent._run_swe",
+          583,
+          586,
+          81
+        ],
+        [
+          "src/openjarvis/agents/hybrid/archon.py",
+          "ArchonAgent._run_swe",
+          592,
+          611,
+          771
+        ],
+        [
+          "src/openjarvis/agents/hybrid/archon.py",
+          "ArchonAgent._run_swe",
+          650,
+          669,
+          679
+        ],
+        [
+          "src/openjarvis/agents/hybrid/skillorchestra.py",
+          "SkillOrchestraAgent._run_paradigm",
+          297,
+          300,
+          97
+        ],
+        [
+          "src/openjarvis/agents/hybrid/skillorchestra.py",
+          "SkillOrchestraAgent._run_paradigm",
+          326,
+          345,
+          704
+        ],
+        [
+          "src/openjarvis/agents/hybrid/skillorchestra.py",
+          "SkillOrchestraAgent._run_paradigm",
+          348,
+          367,
+          936
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_stream_managed_agent",
+          868,
+          871,
+          100
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_stream_managed_agent",
+          875,
+          894,
+          703
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_stream_managed_agent",
+          1157,
+          1176,
+          876
+        ],
+        [
+          "src/openjarvis/agents/scheduler.py",
+          "AgentScheduler",
+          51,
+          51,
+          21
+        ],
+        [
+          "src/openjarvis/agents/scheduler.py",
+          "AgentScheduler",
+          79,
+          98,
+          758
+        ],
+        [
+          "src/openjarvis/agents/scheduler.py",
+          "AgentScheduler",
+          178,
+          197,
+          661
+        ],
+        [
+          "src/openjarvis/cli/init_cmd.py",
+          "_next_steps_text",
+          70,
+          90,
+          727
+        ],
+        [
+          "src/openjarvis/cli/init_cmd.py",
+          "_next_steps_text",
+          159,
+          178,
+          716
+        ],
+        [
+          "src/openjarvis/agents/hybrid/skillorchestra.py",
+          "SkillOrchestraAgent",
+          203,
+          203,
+          43
+        ]
+      ],
+      "serialized_chars": 25350,
+      "retrieval_seconds": 0.0041,
+      "packing_seconds": 0.0279,
+      "dependency_seconds": 0.0008
+    },
+    {
+      "task_id": "oj_dev2_nl_scheduled_prompt_runs",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "rrf_semantic_bm25",
+      "budget": 4000,
+      "target_ranks": {
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._poll_loop": 46,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._execute_task": 4,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._compute_next_run": 2
+      },
+      "recall_at_10": 0.6666666666666666,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5,
+      "hard_negative_ranks": [
+        5
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 3996,
+      "chunks": 8,
+      "unique_files": 2,
+      "limited": true,
+      "skipped_ranges": 67,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 2,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 6,
+      "target_symbol_coverage": 0.6666666666666666,
+      "target_line_coverage": {
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._poll_loop": 0.0,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._execute_task": 0.4366,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._compute_next_run": 1.0
+      },
+      "evidence_line_coverage": 0.4762,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.3529,
+        "e3": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.2248,
+      "hard_negative_char_ratio": 0.0937,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask",
+          23,
+          23,
+          20
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask",
+          43,
+          62,
+          727
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._compute_next_run",
+          284,
+          307,
+          944
+        ],
+        [
+          "examples/scheduled_ops/gym_scheduler.py",
+          "_register_task",
+          109,
+          133,
+          991
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          205,
+          205,
+          57
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          224,
+          243,
+          880
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          247,
+          258,
+          357
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler",
+          77,
+          77,
+          20
+        ]
+      ],
+      "serialized_chars": 6118,
+      "retrieval_seconds": 0.1285,
+      "packing_seconds": 0.0654,
+      "dependency_seconds": 0.0011
+    },
+    {
+      "task_id": "oj_dev2_nl_scheduled_prompt_runs",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "rrf_semantic_bm25",
+      "budget": 8000,
+      "target_ranks": {
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._poll_loop": 46,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._execute_task": 4,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._compute_next_run": 2
+      },
+      "recall_at_10": 0.6666666666666666,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5,
+      "hard_negative_ranks": [
+        5
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 7999,
+      "chunks": 17,
+      "unique_files": 4,
+      "limited": true,
+      "skipped_ranges": 60,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 3,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 11,
+      "target_symbol_coverage": 0.6666666666666666,
+      "target_line_coverage": {
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._poll_loop": 0.0,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._execute_task": 0.5352,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._compute_next_run": 1.0
+      },
+      "evidence_line_coverage": 0.6429,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.7647,
+        "e3": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.147,
+      "hard_negative_char_ratio": 0.0696,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask",
+          23,
+          23,
+          20
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask",
+          43,
+          62,
+          727
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._compute_next_run",
+          284,
+          307,
+          944
+        ],
+        [
+          "examples/scheduled_ops/gym_scheduler.py",
+          "_register_task",
+          109,
+          133,
+          991
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          205,
+          205,
+          57
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          224,
+          243,
+          880
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          247,
+          266,
+          636
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask.to_dict",
+          38,
+          42,
+          182
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore.save_task",
+          65,
+          83,
+          685
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler.resume_task",
+          167,
+          177,
+          474
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler",
+          77,
+          77,
+          20
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler",
+          128,
+          147,
+          663
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler",
+          311,
+          330,
+          841
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler.create_task",
+          148,
+          150,
+          94
+        ],
+        [
+          "src/openjarvis/cli/scheduler_cmd.py",
+          "scheduler_run_task",
+          229,
+          229,
+          63
+        ],
+        [
+          "src/openjarvis/cli/scheduler_cmd.py",
+          "scheduler_run_task",
+          238,
+          257,
+          713
+        ],
+        [
+          "examples/scheduled_ops/gym_scheduler.py",
+          "main",
+          47,
+          47,
+          9
+        ]
+      ],
+      "serialized_chars": 11436,
+      "retrieval_seconds": 0.1285,
+      "packing_seconds": 0.0488,
+      "dependency_seconds": 0.0008
+    },
+    {
+      "task_id": "oj_dev2_nl_scheduled_prompt_runs",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "rrf_semantic_bm25",
+      "budget": 12000,
+      "target_ranks": {
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._poll_loop": 46,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._execute_task": 4,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._compute_next_run": 2
+      },
+      "recall_at_10": 0.6666666666666666,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5,
+      "hard_negative_ranks": [
+        5
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 11993,
+      "chunks": 24,
+      "unique_files": 5,
+      "limited": true,
+      "skipped_ranges": 52,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 4,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 15,
+      "target_symbol_coverage": 0.6666666666666666,
+      "target_line_coverage": {
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._poll_loop": 0.0,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._execute_task": 0.5352,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._compute_next_run": 1.0
+      },
+      "evidence_line_coverage": 0.6429,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.7647,
+        "e3": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.098,
+      "hard_negative_char_ratio": 0.0464,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask",
+          23,
+          23,
+          20
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask",
+          43,
+          62,
+          727
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._compute_next_run",
+          284,
+          307,
+          944
+        ],
+        [
+          "examples/scheduled_ops/gym_scheduler.py",
+          "_register_task",
+          109,
+          133,
+          991
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          205,
+          205,
+          57
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          224,
+          243,
+          880
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          247,
+          266,
+          636
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask.to_dict",
+          38,
+          42,
+          182
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore.save_task",
+          65,
+          83,
+          685
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler.resume_task",
+          167,
+          177,
+          474
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler",
+          77,
+          77,
+          20
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler",
+          128,
+          147,
+          663
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler",
+          311,
+          330,
+          841
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler.create_task",
+          148,
+          150,
+          94
+        ],
+        [
+          "src/openjarvis/cli/scheduler_cmd.py",
+          "scheduler_run_task",
+          229,
+          229,
+          63
+        ],
+        [
+          "src/openjarvis/cli/scheduler_cmd.py",
+          "scheduler_run_task",
+          238,
+          277,
+          1365
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore",
+          52,
+          52,
+          21
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore",
+          57,
+          64,
+          325
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore",
+          86,
+          105,
+          892
+        ],
+        [
+          "src/openjarvis/scheduler/tools.py",
+          "ScheduleTaskTool",
+          14,
+          34,
+          752
+        ],
+        [
+          "src/openjarvis/scheduler/tools.py",
+          "ScheduleTaskTool",
+          80,
+          99,
+          727
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask.from_dict",
+          63,
+          69,
+          261
+        ],
+        [
+          "src/openjarvis/cli/scheduler_cmd.py",
+          "scheduler_list",
+          92,
+          103,
+          335
+        ],
+        [
+          "src/openjarvis/cli/scheduler_cmd.py",
+          "scheduler_create",
+          55,
+          56,
+          38
+        ]
+      ],
+      "serialized_chars": 16473,
+      "retrieval_seconds": 0.1285,
+      "packing_seconds": 0.0488,
+      "dependency_seconds": 0.0007
+    },
+    {
+      "task_id": "oj_dev2_nl_scheduled_prompt_runs",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "rrf_semantic_bm25",
+      "budget": 24000,
+      "target_ranks": {
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._poll_loop": 46,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._execute_task": 4,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._compute_next_run": 2
+      },
+      "recall_at_10": 0.6666666666666666,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5,
+      "hard_negative_ranks": [
+        5
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 16095,
+      "chunks": 30,
+      "unique_files": 6,
+      "limited": true,
+      "skipped_ranges": 0,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 4,
+      "truncated_chunks": 0,
+      "partial_symbol_chunks": 16,
+      "target_symbol_coverage": 0.6666666666666666,
+      "target_line_coverage": {
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._poll_loop": 0.0,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._execute_task": 0.5352,
+        "src/openjarvis/scheduler/scheduler.py::TaskScheduler._compute_next_run": 1.0
+      },
+      "evidence_line_coverage": 0.6429,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.7647,
+        "e3": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.0731,
+      "hard_negative_char_ratio": 0.0346,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask",
+          23,
+          23,
+          20
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask",
+          43,
+          62,
+          727
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._compute_next_run",
+          284,
+          307,
+          944
+        ],
+        [
+          "examples/scheduled_ops/gym_scheduler.py",
+          "_register_task",
+          109,
+          133,
+          991
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          205,
+          205,
+          57
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          224,
+          243,
+          880
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._execute_task",
+          247,
+          266,
+          636
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask.to_dict",
+          38,
+          42,
+          182
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore.save_task",
+          65,
+          83,
+          685
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler.resume_task",
+          167,
+          177,
+          474
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler",
+          77,
+          77,
+          20
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler",
+          128,
+          147,
+          663
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler",
+          311,
+          330,
+          841
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler.create_task",
+          148,
+          150,
+          94
+        ],
+        [
+          "src/openjarvis/cli/scheduler_cmd.py",
+          "scheduler_run_task",
+          229,
+          229,
+          63
+        ],
+        [
+          "src/openjarvis/cli/scheduler_cmd.py",
+          "scheduler_run_task",
+          238,
+          277,
+          1365
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore",
+          52,
+          52,
+          21
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore",
+          57,
+          64,
+          325
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore",
+          86,
+          105,
+          892
+        ],
+        [
+          "src/openjarvis/scheduler/tools.py",
+          "ScheduleTaskTool",
+          14,
+          34,
+          752
+        ],
+        [
+          "src/openjarvis/scheduler/tools.py",
+          "ScheduleTaskTool",
+          80,
+          99,
+          727
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "ScheduledTask.from_dict",
+          63,
+          69,
+          261
+        ],
+        [
+          "src/openjarvis/cli/scheduler_cmd.py",
+          "scheduler_list",
+          92,
+          130,
+          1279
+        ],
+        [
+          "src/openjarvis/scheduler/tools.py",
+          "ScheduleTaskTool.execute",
+          67,
+          67,
+          51
+        ],
+        [
+          "src/openjarvis/cli/scheduler_cmd.py",
+          "scheduler_create",
+          55,
+          82,
+          867
+        ],
+        [
+          "src/openjarvis/cli/scheduler_cmd.py",
+          "scheduler_logs",
+          184,
+          218,
+          1233
+        ],
+        [
+          "src/openjarvis/scheduler/store.py",
+          "SchedulerStore.get_due_tasks",
+          106,
+          111,
+          258
+        ],
+        [
+          "src/openjarvis/mcp/transport.py",
+          "StdioTransport._next_stdout_line",
+          152,
+          164,
+          591
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._compute_next_cron",
+          310,
+          310,
+          27
+        ],
+        [
+          "src/openjarvis/scheduler/scheduler.py",
+          "TaskScheduler._compute_next_cron",
+          331,
+          333,
+          169
+        ]
+      ],
+      "serialized_chars": 21587,
+      "retrieval_seconds": 0.1285,
+      "packing_seconds": 0.0155,
+      "dependency_seconds": 0.0007
+    },
+    {
+      "task_id": "oj_dev2_nl_session_history_cleanup",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 4000,
+      "target_ranks": {
+        "src/openjarvis/sessions/session.py::SessionStore._consolidate": 98,
+        "src/openjarvis/sessions/session.py::SessionStore.decay": 8
+      },
+      "recall_at_10": 0.5,
+      "recall_at_50": 0.5,
+      "reciprocal_rank": 0.125,
+      "hard_negative_ranks": [
+        null
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 3999,
+      "chunks": 7,
+      "unique_files": 6,
+      "limited": true,
+      "skipped_ranges": 56,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 2,
+      "truncated_chunks": 3,
+      "partial_symbol_chunks": 6,
+      "target_symbol_coverage": 0.0,
+      "target_line_coverage": {
+        "src/openjarvis/sessions/session.py::SessionStore._consolidate": 0.0,
+        "src/openjarvis/sessions/session.py::SessionStore.decay": 0.0
+      },
+      "evidence_line_coverage": 0.0,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_replay_history_messages",
+          534,
+          557,
+          1012
+        ],
+        [
+          "src/openjarvis/engine/apple_fm_shim.py",
+          "chat_completions",
+          164,
+          186,
+          957
+        ],
+        [
+          "src/openjarvis/engine/apple_fm_shim.py",
+          "chat_completions",
+          240,
+          259,
+          629
+        ],
+        [
+          "src/openjarvis/connectors/slack_connector.py",
+          "_slack_api_conversations_history",
+          83,
+          109,
+          699
+        ],
+        [
+          "src/openjarvis/server/routes.py",
+          "chat_completions",
+          159,
+          174,
+          674
+        ],
+        [
+          "src/openjarvis/cli/chat_cmd.py",
+          "chat",
+          121,
+          121,
+          9
+        ],
+        [
+          "src/openjarvis/server/session_store.py",
+          "SessionStore",
+          31,
+          31,
+          19
+        ]
+      ],
+      "serialized_chars": 5982,
+      "retrieval_seconds": 0.1114,
+      "packing_seconds": 0.0632,
+      "dependency_seconds": 0.0013
+    },
+    {
+      "task_id": "oj_dev2_nl_session_history_cleanup",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 8000,
+      "target_ranks": {
+        "src/openjarvis/sessions/session.py::SessionStore._consolidate": 98,
+        "src/openjarvis/sessions/session.py::SessionStore.decay": 8
+      },
+      "recall_at_10": 0.5,
+      "recall_at_50": 0.5,
+      "reciprocal_rank": 0.125,
+      "hard_negative_ranks": [
+        null
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 7996,
+      "chunks": 11,
+      "unique_files": 6,
+      "limited": true,
+      "skipped_ranges": 51,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 2,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 10,
+      "target_symbol_coverage": 0.0,
+      "target_line_coverage": {
+        "src/openjarvis/sessions/session.py::SessionStore._consolidate": 0.0,
+        "src/openjarvis/sessions/session.py::SessionStore.decay": 0.0
+      },
+      "evidence_line_coverage": 0.0,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_replay_history_messages",
+          534,
+          557,
+          1012
+        ],
+        [
+          "src/openjarvis/engine/apple_fm_shim.py",
+          "chat_completions",
+          164,
+          186,
+          957
+        ],
+        [
+          "src/openjarvis/engine/apple_fm_shim.py",
+          "chat_completions",
+          240,
+          259,
+          629
+        ],
+        [
+          "src/openjarvis/connectors/slack_connector.py",
+          "_slack_api_conversations_history",
+          83,
+          109,
+          699
+        ],
+        [
+          "src/openjarvis/server/routes.py",
+          "chat_completions",
+          159,
+          179,
+          860
+        ],
+        [
+          "src/openjarvis/server/routes.py",
+          "chat_completions",
+          194,
+          213,
+          1034
+        ],
+        [
+          "src/openjarvis/cli/chat_cmd.py",
+          "chat",
+          121,
+          144,
+          772
+        ],
+        [
+          "src/openjarvis/cli/chat_cmd.py",
+          "chat",
+          532,
+          551,
+          794
+        ],
+        [
+          "src/openjarvis/evals/datasets/wildchat.py",
+          "WildChatDataset",
+          15,
+          15,
+          39
+        ],
+        [
+          "src/openjarvis/evals/datasets/wildchat.py",
+          "WildChatDataset",
+          40,
+          73,
+          1187
+        ],
+        [
+          "src/openjarvis/evals/datasets/wildchat.py",
+          "WildChatDataset.load",
+          27,
+          27,
+          13
+        ]
+      ],
+      "serialized_chars": 10598,
+      "retrieval_seconds": 0.1114,
+      "packing_seconds": 0.0432,
+      "dependency_seconds": 0.0012
+    },
+    {
+      "task_id": "oj_dev2_nl_session_history_cleanup",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 12000,
+      "target_ranks": {
+        "src/openjarvis/sessions/session.py::SessionStore._consolidate": 98,
+        "src/openjarvis/sessions/session.py::SessionStore.decay": 8
+      },
+      "recall_at_10": 0.5,
+      "recall_at_50": 0.5,
+      "reciprocal_rank": 0.125,
+      "hard_negative_ranks": [
+        null
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 12000,
+      "chunks": 16,
+      "unique_files": 11,
+      "limited": true,
+      "skipped_ranges": 10,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 2,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 12,
+      "target_symbol_coverage": 0.5,
+      "target_line_coverage": {
+        "src/openjarvis/sessions/session.py::SessionStore._consolidate": 0.0,
+        "src/openjarvis/sessions/session.py::SessionStore.decay": 1.0
+      },
+      "evidence_line_coverage": 0.4737,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.0543,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_replay_history_messages",
+          534,
+          557,
+          1012
+        ],
+        [
+          "src/openjarvis/engine/apple_fm_shim.py",
+          "chat_completions",
+          164,
+          186,
+          957
+        ],
+        [
+          "src/openjarvis/engine/apple_fm_shim.py",
+          "chat_completions",
+          240,
+          259,
+          629
+        ],
+        [
+          "src/openjarvis/connectors/slack_connector.py",
+          "_slack_api_conversations_history",
+          83,
+          109,
+          699
+        ],
+        [
+          "src/openjarvis/server/routes.py",
+          "chat_completions",
+          159,
+          179,
+          860
+        ],
+        [
+          "src/openjarvis/server/routes.py",
+          "chat_completions",
+          194,
+          213,
+          1034
+        ],
+        [
+          "src/openjarvis/cli/chat_cmd.py",
+          "chat",
+          121,
+          144,
+          772
+        ],
+        [
+          "src/openjarvis/cli/chat_cmd.py",
+          "chat",
+          532,
+          551,
+          794
+        ],
+        [
+          "src/openjarvis/evals/datasets/wildchat.py",
+          "WildChatDataset",
+          15,
+          15,
+          39
+        ],
+        [
+          "src/openjarvis/evals/datasets/wildchat.py",
+          "WildChatDataset",
+          40,
+          79,
+          1343
+        ],
+        [
+          "src/openjarvis/agents/hybrid/mini_swe_agent.py",
+          "_loop_cloud_openai",
+          682,
+          705,
+          912
+        ],
+        [
+          "src/openjarvis/agents/hybrid/mini_swe_agent.py",
+          "_loop_cloud_openai",
+          748,
+          767,
+          829
+        ],
+        [
+          "src/openjarvis/sessions/session.py",
+          "SessionStore.decay",
+          295,
+          314,
+          797
+        ],
+        [
+          "src/openjarvis/daemon/session_expiry.py",
+          "SessionExpiryHook",
+          8,
+          33,
+          1089
+        ],
+        [
+          "src/openjarvis/sessions/compression.py",
+          "SessionConsolidation",
+          20,
+          24,
+          215
+        ],
+        [
+          "src/openjarvis/server/session_store.py",
+          "SessionStore",
+          31,
+          31,
+          19
+        ]
+      ],
+      "serialized_chars": 15411,
+      "retrieval_seconds": 0.1114,
+      "packing_seconds": 0.0194,
+      "dependency_seconds": 0.0008
+    },
+    {
+      "task_id": "oj_dev2_nl_session_history_cleanup",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 24000,
+      "target_ranks": {
+        "src/openjarvis/sessions/session.py::SessionStore._consolidate": 98,
+        "src/openjarvis/sessions/session.py::SessionStore.decay": 8
+      },
+      "recall_at_10": 0.5,
+      "recall_at_50": 0.5,
+      "reciprocal_rank": 0.125,
+      "hard_negative_ranks": [
+        null
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 18794,
+      "chunks": 25,
+      "unique_files": 18,
+      "limited": true,
+      "skipped_ranges": 0,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 0,
+      "partial_symbol_chunks": 13,
+      "target_symbol_coverage": 0.5,
+      "target_line_coverage": {
+        "src/openjarvis/sessions/session.py::SessionStore._consolidate": 0.0,
+        "src/openjarvis/sessions/session.py::SessionStore.decay": 1.0
+      },
+      "evidence_line_coverage": 0.4737,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.0346,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_replay_history_messages",
+          534,
+          557,
+          1012
+        ],
+        [
+          "src/openjarvis/engine/apple_fm_shim.py",
+          "chat_completions",
+          164,
+          186,
+          957
+        ],
+        [
+          "src/openjarvis/engine/apple_fm_shim.py",
+          "chat_completions",
+          240,
+          259,
+          629
+        ],
+        [
+          "src/openjarvis/connectors/slack_connector.py",
+          "_slack_api_conversations_history",
+          83,
+          109,
+          699
+        ],
+        [
+          "src/openjarvis/server/routes.py",
+          "chat_completions",
+          159,
+          179,
+          860
+        ],
+        [
+          "src/openjarvis/server/routes.py",
+          "chat_completions",
+          194,
+          213,
+          1034
+        ],
+        [
+          "src/openjarvis/cli/chat_cmd.py",
+          "chat",
+          121,
+          144,
+          772
+        ],
+        [
+          "src/openjarvis/cli/chat_cmd.py",
+          "chat",
+          532,
+          551,
+          794
+        ],
+        [
+          "src/openjarvis/evals/datasets/wildchat.py",
+          "WildChatDataset",
+          15,
+          15,
+          39
+        ],
+        [
+          "src/openjarvis/evals/datasets/wildchat.py",
+          "WildChatDataset",
+          40,
+          79,
+          1343
+        ],
+        [
+          "src/openjarvis/agents/hybrid/mini_swe_agent.py",
+          "_loop_cloud_openai",
+          682,
+          705,
+          912
+        ],
+        [
+          "src/openjarvis/agents/hybrid/mini_swe_agent.py",
+          "_loop_cloud_openai",
+          748,
+          767,
+          829
+        ],
+        [
+          "src/openjarvis/sessions/session.py",
+          "SessionStore.decay",
+          295,
+          314,
+          797
+        ],
+        [
+          "src/openjarvis/daemon/session_expiry.py",
+          "SessionExpiryHook",
+          8,
+          33,
+          1089
+        ],
+        [
+          "src/openjarvis/sessions/compression.py",
+          "SessionConsolidation",
+          20,
+          35,
+          653
+        ],
+        [
+          "src/openjarvis/cli/_voice_chat.py",
+          "VoiceSession.warm_up",
+          93,
+          100,
+          380
+        ],
+        [
+          "src/openjarvis/core/events.py",
+          "EventBus.clear_history",
+          175,
+          178,
+          138
+        ],
+        [
+          "src/openjarvis/channels/imessage_daemon.py",
+          "poll_new_messages",
+          30,
+          59,
+          982
+        ],
+        [
+          "src/openjarvis/analytics/aggregator.py",
+          "SessionAggregator.end_session",
+          128,
+          135,
+          383
+        ],
+        [
+          "src/openjarvis/server/channel_bridge.py",
+          "ChannelBridge._handle_chat",
+          235,
+          278,
+          1779
+        ],
+        [
+          "src/openjarvis/cli/_chat_notifications.py",
+          "NotificationDispatcher",
+          8,
+          28,
+          866
+        ],
+        [
+          "src/openjarvis/cli/_voice_chat.py",
+          "VoiceSession.discard_tts_backend",
+          196,
+          198,
+          157
+        ],
+        [
+          "src/openjarvis/channels/webchat.py",
+          "WebChatChannel.clear_messages",
+          95,
+          97,
+          127
+        ],
+        [
+          "src/openjarvis/cli/_chat_notifications.py",
+          "NotificationDispatcher.diff",
+          29,
+          48,
+          817
+        ],
+        [
+          "src/openjarvis/tools/digest_collect.py",
+          "_filter_unanswered_threads",
+          390,
+          408,
+          746
+        ]
+      ],
+      "serialized_chars": 23698,
+      "retrieval_seconds": 0.1114,
+      "packing_seconds": 0.0185,
+      "dependency_seconds": 0.0008
+    },
+    {
+      "task_id": "oj_dev2_nl_session_history_cleanup",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "bm25",
+      "budget": 4000,
+      "target_ranks": {
+        "src/openjarvis/sessions/session.py::SessionStore._consolidate": 44,
+        "src/openjarvis/sessions/session.py::SessionStore.decay": 295
+      },
+      "recall_at_10": 0.0,
+      "recall_at_50": 0.5,
+      "reciprocal_rank": 0.022727272727272728,
+      "hard_negative_ranks": [
+        null
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 3996,
+      "chunks": 4,
+      "unique_files": 4,
+      "limited": true,
+      "skipped_ranges": 67,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 3,
+      "target_symbol_coverage": 0.0,
+      "target_line_coverage": {
+        "src/openjarvis/sessions/session.py::SessionStore._consolidate": 0.0,
+        "src/openjarvis/sessions/session.py::SessionStore.decay": 0.0
+      },
+      "evidence_line_coverage": 0.0,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/agents/errors.py",
+          "suggest_action",
+          100,
+          116,
+          1032
+        ],
+        [
+          "src/openjarvis/server/channel_bridge.py",
+          "ChannelBridge._handle_chat",
+          235,
+          278,
+          1779
+        ],
+        [
+          "src/openjarvis/learning/intelligence/orchestrator/sft_trainer.py",
+          "OrchestratorSFTDataset._format_conversation",
+          158,
+          182,
+          1166
+        ],
+        [
+          "src/openjarvis/server/session_store.py",
+          "SessionStore",
+          31,
+          31,
+          19
+        ]
+      ],
+      "serialized_chars": 5645,
+      "retrieval_seconds": 0.0015,
+      "packing_seconds": 0.0486,
+      "dependency_seconds": 0.0008
+    },
+    {
+      "task_id": "oj_dev2_nl_session_history_cleanup",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "bm25",
+      "budget": 8000,
+      "target_ranks": {
+        "src/openjarvis/sessions/session.py::SessionStore._consolidate": 44,
+        "src/openjarvis/sessions/session.py::SessionStore.decay": 295
+      },
+      "recall_at_10": 0.0,
+      "recall_at_50": 0.5,
+      "reciprocal_rank": 0.022727272727272728,
+      "hard_negative_ranks": [
+        null
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 8000,
+      "chunks": 8,
+      "unique_files": 7,
+      "limited": true,
+      "skipped_ranges": 19,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 2,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 6,
+      "target_symbol_coverage": 0.0,
+      "target_line_coverage": {
+        "src/openjarvis/sessions/session.py::SessionStore._consolidate": 0.0,
+        "src/openjarvis/sessions/session.py::SessionStore.decay": 0.0
+      },
+      "evidence_line_coverage": 0.0,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/agents/errors.py",
+          "suggest_action",
+          100,
+          116,
+          1032
+        ],
+        [
+          "src/openjarvis/server/channel_bridge.py",
+          "ChannelBridge._handle_chat",
+          235,
+          278,
+          1779
+        ],
+        [
+          "src/openjarvis/learning/intelligence/orchestrator/sft_trainer.py",
+          "OrchestratorSFTDataset._format_conversation",
+          158,
+          198,
+          1845
+        ],
+        [
+          "src/openjarvis/server/session_store.py",
+          "SessionStore",
+          31,
+          71,
+          1740
+        ],
+        [
+          "src/openjarvis/evals/datasets/wildchat.py",
+          "WildChatDataset",
+          15,
+          15,
+          39
+        ],
+        [
+          "src/openjarvis/evals/datasets/wildchat.py",
+          "WildChatDataset",
+          40,
+          79,
+          1343
+        ],
+        [
+          "src/openjarvis/connectors/slack_connector.py",
+          "_slack_api_conversations_history",
+          83,
+          92,
+          213
+        ],
+        [
+          "src/openjarvis/cli/chat_cmd.py",
+          "chat",
+          121,
+          121,
+          9
+        ]
+      ],
+      "serialized_chars": 10346,
+      "retrieval_seconds": 0.0015,
+      "packing_seconds": 0.0246,
+      "dependency_seconds": 0.0007
+    },
+    {
+      "task_id": "oj_dev2_nl_session_history_cleanup",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "bm25",
+      "budget": 12000,
+      "target_ranks": {
+        "src/openjarvis/sessions/session.py::SessionStore._consolidate": 44,
+        "src/openjarvis/sessions/session.py::SessionStore.decay": 295
+      },
+      "recall_at_10": 0.0,
+      "recall_at_50": 0.5,
+      "reciprocal_rank": 0.022727272727272728,
+      "hard_negative_ranks": [
+        null
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 11992,
+      "chunks": 15,
+      "unique_files": 9,
+      "limited": true,
+      "skipped_ranges": 54,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 4,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 12,
+      "target_symbol_coverage": 0.0,
+      "target_line_coverage": {
+        "src/openjarvis/sessions/session.py::SessionStore._consolidate": 0.0,
+        "src/openjarvis/sessions/session.py::SessionStore.decay": 0.0
+      },
+      "evidence_line_coverage": 0.0,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/agents/errors.py",
+          "suggest_action",
+          100,
+          116,
+          1032
+        ],
+        [
+          "src/openjarvis/server/channel_bridge.py",
+          "ChannelBridge._handle_chat",
+          235,
+          278,
+          1779
+        ],
+        [
+          "src/openjarvis/learning/intelligence/orchestrator/sft_trainer.py",
+          "OrchestratorSFTDataset._format_conversation",
+          158,
+          198,
+          1845
+        ],
+        [
+          "src/openjarvis/server/session_store.py",
+          "SessionStore",
+          31,
+          71,
+          1740
+        ],
+        [
+          "src/openjarvis/evals/datasets/wildchat.py",
+          "WildChatDataset",
+          15,
+          15,
+          39
+        ],
+        [
+          "src/openjarvis/evals/datasets/wildchat.py",
+          "WildChatDataset",
+          40,
+          79,
+          1343
+        ],
+        [
+          "src/openjarvis/connectors/slack_connector.py",
+          "_slack_api_conversations_history",
+          83,
+          109,
+          699
+        ],
+        [
+          "src/openjarvis/channels/telegram.py",
+          "TelegramChannel.send",
+          152,
+          155,
+          71
+        ],
+        [
+          "src/openjarvis/channels/telegram.py",
+          "TelegramChannel.send",
+          163,
+          182,
+          968
+        ],
+        [
+          "src/openjarvis/learning/intelligence/orchestrator/sft_trainer.py",
+          "OrchestratorSFTDataset",
+          105,
+          105,
+          29
+        ],
+        [
+          "src/openjarvis/learning/intelligence/orchestrator/sft_trainer.py",
+          "OrchestratorSFTDataset",
+          150,
+          157,
+          183
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_replay_history_messages",
+          534,
+          557,
+          1012
+        ],
+        [
+          "src/openjarvis/server/session_store.py",
+          "SessionStore.append_message",
+          107,
+          138,
+          1188
+        ],
+        [
+          "src/openjarvis/evals/execution/taubench_env.py",
+          "JarvisHalfDuplexAgent",
+          127,
+          127,
+          28
+        ],
+        [
+          "src/openjarvis/evals/execution/taubench_env.py",
+          "JarvisHalfDuplexAgent",
+          156,
+          156,
+          36
+        ]
+      ],
+      "serialized_chars": 15507,
+      "retrieval_seconds": 0.0015,
+      "packing_seconds": 0.0483,
+      "dependency_seconds": 0.0008
+    },
+    {
+      "task_id": "oj_dev2_nl_session_history_cleanup",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "bm25",
+      "budget": 24000,
+      "target_ranks": {
+        "src/openjarvis/sessions/session.py::SessionStore._consolidate": 44,
+        "src/openjarvis/sessions/session.py::SessionStore.decay": 295
+      },
+      "recall_at_10": 0.0,
+      "recall_at_50": 0.5,
+      "reciprocal_rank": 0.022727272727272728,
+      "hard_negative_ranks": [
+        null
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 23985,
+      "chunks": 31,
+      "unique_files": 16,
+      "limited": true,
+      "skipped_ranges": 0,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 4,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 25,
+      "target_symbol_coverage": 0.0,
+      "target_line_coverage": {
+        "src/openjarvis/sessions/session.py::SessionStore._consolidate": 0.0,
+        "src/openjarvis/sessions/session.py::SessionStore.decay": 0.0
+      },
+      "evidence_line_coverage": 0.0,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/agents/errors.py",
+          "suggest_action",
+          100,
+          116,
+          1032
+        ],
+        [
+          "src/openjarvis/server/channel_bridge.py",
+          "ChannelBridge._handle_chat",
+          235,
+          278,
+          1779
+        ],
+        [
+          "src/openjarvis/learning/intelligence/orchestrator/sft_trainer.py",
+          "OrchestratorSFTDataset._format_conversation",
+          158,
+          198,
+          1845
+        ],
+        [
+          "src/openjarvis/server/session_store.py",
+          "SessionStore",
+          31,
+          71,
+          1740
+        ],
+        [
+          "src/openjarvis/evals/datasets/wildchat.py",
+          "WildChatDataset",
+          15,
+          15,
+          39
+        ],
+        [
+          "src/openjarvis/evals/datasets/wildchat.py",
+          "WildChatDataset",
+          40,
+          79,
+          1343
+        ],
+        [
+          "src/openjarvis/connectors/slack_connector.py",
+          "_slack_api_conversations_history",
+          83,
+          109,
+          699
+        ],
+        [
+          "src/openjarvis/channels/telegram.py",
+          "TelegramChannel.send",
+          152,
+          155,
+          71
+        ],
+        [
+          "src/openjarvis/channels/telegram.py",
+          "TelegramChannel.send",
+          163,
+          182,
+          968
+        ],
+        [
+          "src/openjarvis/learning/intelligence/orchestrator/sft_trainer.py",
+          "OrchestratorSFTDataset",
+          105,
+          105,
+          29
+        ],
+        [
+          "src/openjarvis/learning/intelligence/orchestrator/sft_trainer.py",
+          "OrchestratorSFTDataset",
+          150,
+          157,
+          183
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_replay_history_messages",
+          534,
+          557,
+          1012
+        ],
+        [
+          "src/openjarvis/server/session_store.py",
+          "SessionStore.append_message",
+          107,
+          138,
+          1188
+        ],
+        [
+          "src/openjarvis/evals/execution/taubench_env.py",
+          "JarvisHalfDuplexAgent",
+          127,
+          127,
+          28
+        ],
+        [
+          "src/openjarvis/evals/execution/taubench_env.py",
+          "JarvisHalfDuplexAgent",
+          156,
+          175,
+          707
+        ],
+        [
+          "src/openjarvis/evals/execution/taubench_env.py",
+          "JarvisHalfDuplexAgent",
+          192,
+          211,
+          911
+        ],
+        [
+          "src/openjarvis/evals/datasets/wildchat.py",
+          "WildChatDataset.load",
+          27,
+          30,
+          81
+        ],
+        [
+          "src/openjarvis/evals/datasets/wildchat.py",
+          "WildChatDataset.load",
+          80,
+          96,
+          578
+        ],
+        [
+          "src/openjarvis/evals/execution/workarena_env.py",
+          "WorkArenaTaskEnv.send_chat_message",
+          246,
+          249,
+          250
+        ],
+        [
+          "src/openjarvis/agents/channel_agent.py",
+          "ChannelAgent._process_message",
+          103,
+          103,
+          60
+        ],
+        [
+          "src/openjarvis/agents/channel_agent.py",
+          "ChannelAgent._process_message",
+          108,
+          127,
+          900
+        ],
+        [
+          "src/openjarvis/system/core.py",
+          "JarvisSystem.wire_channel",
+          194,
+          214,
+          853
+        ],
+        [
+          "src/openjarvis/system/core.py",
+          "JarvisSystem.wire_channel",
+          262,
+          281,
+          914
+        ],
+        [
+          "src/openjarvis/mcp/client.py",
+          "MCPClient.list_tools",
+          100,
+          118,
+          745
+        ],
+        [
+          "src/openjarvis/channels/telegram.py",
+          "TelegramChannel._poll_loop",
+          365,
+          365,
+          33
+        ],
+        [
+          "src/openjarvis/channels/telegram.py",
+          "TelegramChannel._poll_loop",
+          376,
+          415,
+          1643
+        ],
+        [
+          "src/openjarvis/cli/chat_cmd.py",
+          "chat",
+          121,
+          144,
+          772
+        ],
+        [
+          "src/openjarvis/cli/chat_cmd.py",
+          "chat",
+          532,
+          551,
+          794
+        ],
+        [
+          "src/openjarvis/evals/core/runner.py",
+          "EvalRunner._process_interactive",
+          660,
+          663,
+          117
+        ],
+        [
+          "src/openjarvis/evals/core/runner.py",
+          "EvalRunner._process_interactive",
+          686,
+          725,
+          2087
+        ],
+        [
+          "src/openjarvis/learning/training/lora.py",
+          "LoRATrainer._format_pair",
+          338,
+          351,
+          584
+        ]
+      ],
+      "serialized_chars": 30019,
+      "retrieval_seconds": 0.0015,
+      "packing_seconds": 0.0281,
+      "dependency_seconds": 0.0007
+    },
+    {
+      "task_id": "oj_dev2_nl_session_history_cleanup",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "rrf_semantic_bm25",
+      "budget": 4000,
+      "target_ranks": {
+        "src/openjarvis/sessions/session.py::SessionStore._consolidate": 33,
+        "src/openjarvis/sessions/session.py::SessionStore.decay": 24
+      },
+      "recall_at_10": 0.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.041666666666666664,
+      "hard_negative_ranks": [
+        null
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 3997,
+      "chunks": 6,
+      "unique_files": 5,
+      "limited": true,
+      "skipped_ranges": 62,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 2,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 5,
+      "target_symbol_coverage": 0.0,
+      "target_line_coverage": {
+        "src/openjarvis/sessions/session.py::SessionStore._consolidate": 0.0,
+        "src/openjarvis/sessions/session.py::SessionStore.decay": 0.0
+      },
+      "evidence_line_coverage": 0.0,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/connectors/slack_connector.py",
+          "_slack_api_conversations_history",
+          83,
+          109,
+          699
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_replay_history_messages",
+          534,
+          557,
+          1012
+        ],
+        [
+          "src/openjarvis/evals/datasets/wildchat.py",
+          "WildChatDataset",
+          15,
+          15,
+          39
+        ],
+        [
+          "src/openjarvis/evals/datasets/wildchat.py",
+          "WildChatDataset",
+          40,
+          79,
+          1343
+        ],
+        [
+          "src/openjarvis/server/channel_bridge.py",
+          "ChannelBridge._handle_chat",
+          235,
+          259,
+          895
+        ],
+        [
+          "src/openjarvis/cli/chat_cmd.py",
+          "chat",
+          121,
+          121,
+          9
+        ]
+      ],
+      "serialized_chars": 5892,
+      "retrieval_seconds": 0.1171,
+      "packing_seconds": 0.0669,
+      "dependency_seconds": 0.0012
+    },
+    {
+      "task_id": "oj_dev2_nl_session_history_cleanup",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "rrf_semantic_bm25",
+      "budget": 8000,
+      "target_ranks": {
+        "src/openjarvis/sessions/session.py::SessionStore._consolidate": 33,
+        "src/openjarvis/sessions/session.py::SessionStore.decay": 24
+      },
+      "recall_at_10": 0.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.041666666666666664,
+      "hard_negative_ranks": [
+        null
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 7993,
+      "chunks": 9,
+      "unique_files": 6,
+      "limited": true,
+      "skipped_ranges": 59,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 2,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 8,
+      "target_symbol_coverage": 0.0,
+      "target_line_coverage": {
+        "src/openjarvis/sessions/session.py::SessionStore._consolidate": 0.0,
+        "src/openjarvis/sessions/session.py::SessionStore.decay": 0.0
+      },
+      "evidence_line_coverage": 0.0,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/connectors/slack_connector.py",
+          "_slack_api_conversations_history",
+          83,
+          109,
+          699
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_replay_history_messages",
+          534,
+          557,
+          1012
+        ],
+        [
+          "src/openjarvis/evals/datasets/wildchat.py",
+          "WildChatDataset",
+          15,
+          15,
+          39
+        ],
+        [
+          "src/openjarvis/evals/datasets/wildchat.py",
+          "WildChatDataset",
+          40,
+          79,
+          1343
+        ],
+        [
+          "src/openjarvis/server/channel_bridge.py",
+          "ChannelBridge._handle_chat",
+          235,
+          278,
+          1779
+        ],
+        [
+          "src/openjarvis/cli/chat_cmd.py",
+          "chat",
+          121,
+          144,
+          772
+        ],
+        [
+          "src/openjarvis/cli/chat_cmd.py",
+          "chat",
+          532,
+          551,
+          794
+        ],
+        [
+          "src/openjarvis/server/session_store.py",
+          "SessionStore",
+          31,
+          66,
+          1542
+        ],
+        [
+          "src/openjarvis/evals/datasets/wildchat.py",
+          "WildChatDataset.load",
+          27,
+          27,
+          13
+        ]
+      ],
+      "serialized_chars": 10374,
+      "retrieval_seconds": 0.1171,
+      "packing_seconds": 0.0452,
+      "dependency_seconds": 0.001
+    },
+    {
+      "task_id": "oj_dev2_nl_session_history_cleanup",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "rrf_semantic_bm25",
+      "budget": 12000,
+      "target_ranks": {
+        "src/openjarvis/sessions/session.py::SessionStore._consolidate": 33,
+        "src/openjarvis/sessions/session.py::SessionStore.decay": 24
+      },
+      "recall_at_10": 0.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.041666666666666664,
+      "hard_negative_ranks": [
+        null
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 11997,
+      "chunks": 14,
+      "unique_files": 9,
+      "limited": true,
+      "skipped_ranges": 54,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 10,
+      "target_symbol_coverage": 0.0,
+      "target_line_coverage": {
+        "src/openjarvis/sessions/session.py::SessionStore._consolidate": 0.0,
+        "src/openjarvis/sessions/session.py::SessionStore.decay": 0.0
+      },
+      "evidence_line_coverage": 0.0,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/connectors/slack_connector.py",
+          "_slack_api_conversations_history",
+          83,
+          109,
+          699
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_replay_history_messages",
+          534,
+          557,
+          1012
+        ],
+        [
+          "src/openjarvis/evals/datasets/wildchat.py",
+          "WildChatDataset",
+          15,
+          15,
+          39
+        ],
+        [
+          "src/openjarvis/evals/datasets/wildchat.py",
+          "WildChatDataset",
+          40,
+          79,
+          1343
+        ],
+        [
+          "src/openjarvis/server/channel_bridge.py",
+          "ChannelBridge._handle_chat",
+          235,
+          278,
+          1779
+        ],
+        [
+          "src/openjarvis/cli/chat_cmd.py",
+          "chat",
+          121,
+          144,
+          772
+        ],
+        [
+          "src/openjarvis/cli/chat_cmd.py",
+          "chat",
+          532,
+          551,
+          794
+        ],
+        [
+          "src/openjarvis/server/session_store.py",
+          "SessionStore",
+          31,
+          71,
+          1740
+        ],
+        [
+          "src/openjarvis/learning/intelligence/orchestrator/sft_trainer.py",
+          "OrchestratorSFTDataset._format_conversation",
+          158,
+          198,
+          1845
+        ],
+        [
+          "src/openjarvis/sessions/compression.py",
+          "SessionConsolidation",
+          20,
+          35,
+          653
+        ],
+        [
+          "src/openjarvis/evals/datasets/wildchat.py",
+          "WildChatDataset.load",
+          27,
+          30,
+          81
+        ],
+        [
+          "src/openjarvis/evals/datasets/wildchat.py",
+          "WildChatDataset.load",
+          80,
+          96,
+          578
+        ],
+        [
+          "src/openjarvis/agents/errors.py",
+          "suggest_action",
+          100,
+          110,
+          601
+        ],
+        [
+          "src/openjarvis/server/session_store.py",
+          "SessionStore.append_message",
+          107,
+          109,
+          61
+        ]
+      ],
+      "serialized_chars": 15299,
+      "retrieval_seconds": 0.1171,
+      "packing_seconds": 0.0453,
+      "dependency_seconds": 0.0008
+    },
+    {
+      "task_id": "oj_dev2_nl_session_history_cleanup",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "rrf_semantic_bm25",
+      "budget": 24000,
+      "target_ranks": {
+        "src/openjarvis/sessions/session.py::SessionStore._consolidate": 33,
+        "src/openjarvis/sessions/session.py::SessionStore.decay": 24
+      },
+      "recall_at_10": 0.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.041666666666666664,
+      "hard_negative_ranks": [
+        null
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 22607,
+      "chunks": 27,
+      "unique_files": 17,
+      "limited": true,
+      "skipped_ranges": 1,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 2,
+      "truncated_chunks": 0,
+      "partial_symbol_chunks": 19,
+      "target_symbol_coverage": 0.0,
+      "target_line_coverage": {
+        "src/openjarvis/sessions/session.py::SessionStore._consolidate": 0.0,
+        "src/openjarvis/sessions/session.py::SessionStore.decay": 0.0
+      },
+      "evidence_line_coverage": 0.0,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/connectors/slack_connector.py",
+          "_slack_api_conversations_history",
+          83,
+          109,
+          699
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_replay_history_messages",
+          534,
+          557,
+          1012
+        ],
+        [
+          "src/openjarvis/evals/datasets/wildchat.py",
+          "WildChatDataset",
+          15,
+          15,
+          39
+        ],
+        [
+          "src/openjarvis/evals/datasets/wildchat.py",
+          "WildChatDataset",
+          40,
+          79,
+          1343
+        ],
+        [
+          "src/openjarvis/server/channel_bridge.py",
+          "ChannelBridge._handle_chat",
+          235,
+          278,
+          1779
+        ],
+        [
+          "src/openjarvis/cli/chat_cmd.py",
+          "chat",
+          121,
+          144,
+          772
+        ],
+        [
+          "src/openjarvis/cli/chat_cmd.py",
+          "chat",
+          532,
+          551,
+          794
+        ],
+        [
+          "src/openjarvis/server/session_store.py",
+          "SessionStore",
+          31,
+          71,
+          1740
+        ],
+        [
+          "src/openjarvis/learning/intelligence/orchestrator/sft_trainer.py",
+          "OrchestratorSFTDataset._format_conversation",
+          158,
+          198,
+          1845
+        ],
+        [
+          "src/openjarvis/sessions/compression.py",
+          "SessionConsolidation",
+          20,
+          35,
+          653
+        ],
+        [
+          "src/openjarvis/evals/datasets/wildchat.py",
+          "WildChatDataset.load",
+          27,
+          30,
+          81
+        ],
+        [
+          "src/openjarvis/evals/datasets/wildchat.py",
+          "WildChatDataset.load",
+          80,
+          96,
+          578
+        ],
+        [
+          "src/openjarvis/agents/errors.py",
+          "suggest_action",
+          100,
+          116,
+          1032
+        ],
+        [
+          "src/openjarvis/server/session_store.py",
+          "SessionStore.append_message",
+          107,
+          138,
+          1188
+        ],
+        [
+          "src/openjarvis/engine/apple_fm_shim.py",
+          "chat_completions",
+          164,
+          186,
+          957
+        ],
+        [
+          "src/openjarvis/engine/apple_fm_shim.py",
+          "chat_completions",
+          240,
+          259,
+          629
+        ],
+        [
+          "src/openjarvis/evals/core/runner.py",
+          "EvalRunner._process_interactive",
+          660,
+          663,
+          117
+        ],
+        [
+          "src/openjarvis/evals/core/runner.py",
+          "EvalRunner._process_interactive",
+          686,
+          725,
+          2087
+        ],
+        [
+          "src/openjarvis/core/events.py",
+          "EventBus.clear_history",
+          175,
+          178,
+          138
+        ],
+        [
+          "src/openjarvis/agents/hybrid/mini_swe_agent.py",
+          "_loop_cloud_openai",
+          682,
+          705,
+          912
+        ],
+        [
+          "src/openjarvis/agents/hybrid/mini_swe_agent.py",
+          "_loop_cloud_openai",
+          748,
+          767,
+          829
+        ],
+        [
+          "src/openjarvis/learning/routing/learned_router.py",
+          "LearnedRouterPolicy.update_from_traces",
+          71,
+          94,
+          771
+        ],
+        [
+          "src/openjarvis/server/session_store.py",
+          "SessionStore.expire_sessions",
+          177,
+          186,
+          385
+        ],
+        [
+          "src/openjarvis/memory/service.py",
+          "MemoryService._on_completed_exchange",
+          139,
+          145,
+          301
+        ],
+        [
+          "src/openjarvis/channels/telegram.py",
+          "TelegramChannel._poll_loop",
+          365,
+          365,
+          33
+        ],
+        [
+          "src/openjarvis/channels/telegram.py",
+          "TelegramChannel._poll_loop",
+          376,
+          415,
+          1643
+        ],
+        [
+          "src/openjarvis/evals/execution/workarena_env.py",
+          "WorkArenaTaskEnv.send_chat_message",
+          246,
+          249,
+          250
+        ]
+      ],
+      "serialized_chars": 28140,
+      "retrieval_seconds": 0.1171,
+      "packing_seconds": 0.021,
+      "dependency_seconds": 0.0009
+    }
+  ],
+  "summaries": {
+    "semantic@4000": {
+      "cases": 2,
+      "recall_at_10": 0.4167,
+      "recall_at_50": 0.75,
+      "reciprocal_rank": 0.5625,
+      "target_symbol_coverage": 0.1667,
+      "evidence_line_coverage": 0.1666,
+      "annotated_evidence_char_ratio": 0.0856,
+      "hard_negative_char_ratio": 0.052,
+      "duplicate_char_ratio": 0.0,
+      "used_chars": 3995.5,
+      "serialized_chars": 6114.5,
+      "chunks": 8,
+      "unique_files": 5,
+      "empty_chunks": 0,
+      "short_chunks": 2.5,
+      "truncated_chunks": 2.5,
+      "retrieval_seconds": 0.1118,
+      "packing_seconds": 0.054,
+      "report_chars": null,
+      "empty_chunks_total": 0,
+      "short_chunks_total": 5,
+      "budget_violations": 0
+    },
+    "semantic@8000": {
+      "cases": 2,
+      "recall_at_10": 0.4167,
+      "recall_at_50": 0.75,
+      "reciprocal_rank": 0.5625,
+      "target_symbol_coverage": 0.3333,
+      "evidence_line_coverage": 0.2024,
+      "annotated_evidence_char_ratio": 0.0493,
+      "hard_negative_char_ratio": 0.0348,
+      "duplicate_char_ratio": 0.0,
+      "used_chars": 7993.5,
+      "serialized_chars": 10909.5,
+      "chunks": 13,
+      "unique_files": 5.5,
+      "empty_chunks": 0,
+      "short_chunks": 1.5,
+      "truncated_chunks": 1.5,
+      "retrieval_seconds": 0.1118,
+      "packing_seconds": 0.0404,
+      "report_chars": null,
+      "empty_chunks_total": 0,
+      "short_chunks_total": 3,
+      "budget_violations": 0
+    },
+    "semantic@12000": {
+      "cases": 2,
+      "recall_at_10": 0.4167,
+      "recall_at_50": 0.75,
+      "reciprocal_rank": 0.5625,
+      "target_symbol_coverage": 0.5833,
+      "evidence_line_coverage": 0.5583,
+      "annotated_evidence_char_ratio": 0.0762,
+      "hard_negative_char_ratio": 0.0232,
+      "duplicate_char_ratio": 0.0,
+      "used_chars": 11994.5,
+      "serialized_chars": 15836.5,
+      "chunks": 19,
+      "unique_files": 9,
+      "empty_chunks": 0,
+      "short_chunks": 2.5,
+      "truncated_chunks": 2,
+      "retrieval_seconds": 0.1118,
+      "packing_seconds": 0.0251,
+      "report_chars": null,
+      "empty_chunks_total": 0,
+      "short_chunks_total": 5,
+      "budget_violations": 0
+    },
+    "semantic@24000": {
+      "cases": 2,
+      "recall_at_10": 0.4167,
+      "recall_at_50": 0.75,
+      "reciprocal_rank": 0.5625,
+      "target_symbol_coverage": 0.5833,
+      "evidence_line_coverage": 0.5583,
+      "annotated_evidence_char_ratio": 0.0527,
+      "hard_negative_char_ratio": 0.0168,
+      "duplicate_char_ratio": 0.0,
+      "used_chars": 17700,
+      "serialized_chars": 22761,
+      "chunks": 26.5,
+      "unique_files": 13.5,
+      "empty_chunks": 0,
+      "short_chunks": 1.5,
+      "truncated_chunks": 0,
+      "retrieval_seconds": 0.1118,
+      "packing_seconds": 0.0166,
+      "report_chars": null,
+      "empty_chunks_total": 0,
+      "short_chunks_total": 3,
+      "budget_violations": 0
+    },
+    "bm25@4000": {
+      "cases": 2,
+      "recall_at_10": 0.3333,
+      "recall_at_50": 0.5833,
+      "reciprocal_rank": 0.178,
+      "target_symbol_coverage": 0.1667,
+      "evidence_line_coverage": 0.1666,
+      "annotated_evidence_char_ratio": 0.0856,
+      "hard_negative_char_ratio": 0.0469,
+      "duplicate_char_ratio": 0.0,
+      "used_chars": 3995.5,
+      "serialized_chars": 5836,
+      "chunks": 5.5,
+      "unique_files": 3,
+      "empty_chunks": 0,
+      "short_chunks": 1.5,
+      "truncated_chunks": 1.5,
+      "retrieval_seconds": 0.0028,
+      "packing_seconds": 0.0503,
+      "report_chars": null,
+      "empty_chunks_total": 0,
+      "short_chunks_total": 3,
+      "budget_violations": 0
+    },
+    "bm25@8000": {
+      "cases": 2,
+      "recall_at_10": 0.3333,
+      "recall_at_50": 0.5833,
+      "reciprocal_rank": 0.178,
+      "target_symbol_coverage": 0.3333,
+      "evidence_line_coverage": 0.3215,
+      "annotated_evidence_char_ratio": 0.0736,
+      "hard_negative_char_ratio": 0.0234,
+      "duplicate_char_ratio": 0.0,
+      "used_chars": 7997.5,
+      "serialized_chars": 10717.5,
+      "chunks": 11,
+      "unique_files": 5,
+      "empty_chunks": 0,
+      "short_chunks": 2.5,
+      "truncated_chunks": 1,
+      "retrieval_seconds": 0.0028,
+      "packing_seconds": 0.0379,
+      "report_chars": null,
+      "empty_chunks_total": 0,
+      "short_chunks_total": 5,
+      "budget_violations": 0
+    },
+    "bm25@12000": {
+      "cases": 2,
+      "recall_at_10": 0.3333,
+      "recall_at_50": 0.5833,
+      "reciprocal_rank": 0.178,
+      "target_symbol_coverage": 0.3333,
+      "evidence_line_coverage": 0.3215,
+      "annotated_evidence_char_ratio": 0.049,
+      "hard_negative_char_ratio": 0.0232,
+      "duplicate_char_ratio": 0.0,
+      "used_chars": 11995,
+      "serialized_chars": 15955,
+      "chunks": 19,
+      "unique_files": 7,
+      "empty_chunks": 0,
+      "short_chunks": 4,
+      "truncated_chunks": 1,
+      "retrieval_seconds": 0.0028,
+      "packing_seconds": 0.05,
+      "report_chars": null,
+      "empty_chunks_total": 0,
+      "short_chunks_total": 8,
+      "budget_violations": 0
+    },
+    "bm25@24000": {
+      "cases": 2,
+      "recall_at_10": 0.3333,
+      "recall_at_50": 0.5833,
+      "reciprocal_rank": 0.178,
+      "target_symbol_coverage": 0.3333,
+      "evidence_line_coverage": 0.3215,
+      "annotated_evidence_char_ratio": 0.0309,
+      "hard_negative_char_ratio": 0.0146,
+      "duplicate_char_ratio": 0.0,
+      "used_chars": 21487.5,
+      "serialized_chars": 27684.5,
+      "chunks": 33,
+      "unique_files": 12.5,
+      "empty_chunks": 0,
+      "short_chunks": 4,
+      "truncated_chunks": 0.5,
+      "retrieval_seconds": 0.0028,
+      "packing_seconds": 0.028,
+      "report_chars": null,
+      "empty_chunks_total": 0,
+      "short_chunks_total": 8,
+      "budget_violations": 0
+    },
+    "rrf_semantic_bm25@4000": {
+      "cases": 2,
+      "recall_at_10": 0.3333,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.2708,
+      "target_symbol_coverage": 0.3333,
+      "evidence_line_coverage": 0.2381,
+      "annotated_evidence_char_ratio": 0.1124,
+      "hard_negative_char_ratio": 0.0469,
+      "duplicate_char_ratio": 0.0,
+      "used_chars": 3996.5,
+      "serialized_chars": 6005,
+      "chunks": 7,
+      "unique_files": 3.5,
+      "empty_chunks": 0,
+      "short_chunks": 2,
+      "truncated_chunks": 1.5,
+      "retrieval_seconds": 0.1228,
+      "packing_seconds": 0.0662,
+      "report_chars": null,
+      "empty_chunks_total": 0,
+      "short_chunks_total": 4,
+      "budget_violations": 0
+    },
+    "rrf_semantic_bm25@8000": {
+      "cases": 2,
+      "recall_at_10": 0.3333,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.2708,
+      "target_symbol_coverage": 0.3333,
+      "evidence_line_coverage": 0.3215,
+      "annotated_evidence_char_ratio": 0.0735,
+      "hard_negative_char_ratio": 0.0348,
+      "duplicate_char_ratio": 0.0,
+      "used_chars": 7996,
+      "serialized_chars": 10905,
+      "chunks": 13,
+      "unique_files": 5,
+      "empty_chunks": 0,
+      "short_chunks": 2.5,
+      "truncated_chunks": 2,
+      "retrieval_seconds": 0.1228,
+      "packing_seconds": 0.047,
+      "report_chars": null,
+      "empty_chunks_total": 0,
+      "short_chunks_total": 5,
+      "budget_violations": 0
+    },
+    "rrf_semantic_bm25@12000": {
+      "cases": 2,
+      "recall_at_10": 0.3333,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.2708,
+      "target_symbol_coverage": 0.3333,
+      "evidence_line_coverage": 0.3215,
+      "annotated_evidence_char_ratio": 0.049,
+      "hard_negative_char_ratio": 0.0232,
+      "duplicate_char_ratio": 0.0,
+      "used_chars": 11995,
+      "serialized_chars": 15886,
+      "chunks": 19,
+      "unique_files": 7,
+      "empty_chunks": 0,
+      "short_chunks": 2.5,
+      "truncated_chunks": 2,
+      "retrieval_seconds": 0.1228,
+      "packing_seconds": 0.0471,
+      "report_chars": null,
+      "empty_chunks_total": 0,
+      "short_chunks_total": 5,
+      "budget_violations": 0
+    },
+    "rrf_semantic_bm25@24000": {
+      "cases": 2,
+      "recall_at_10": 0.3333,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.2708,
+      "target_symbol_coverage": 0.3333,
+      "evidence_line_coverage": 0.3215,
+      "annotated_evidence_char_ratio": 0.0365,
+      "hard_negative_char_ratio": 0.0173,
+      "duplicate_char_ratio": 0.0,
+      "used_chars": 19351,
+      "serialized_chars": 24863.5,
+      "chunks": 28.5,
+      "unique_files": 11.5,
+      "empty_chunks": 0,
+      "short_chunks": 3,
+      "truncated_chunks": 0,
+      "retrieval_seconds": 0.1228,
+      "packing_seconds": 0.0183,
+      "report_chars": null,
+      "empty_chunks_total": 0,
+      "short_chunks_total": 6,
+      "budget_violations": 0
+    }
+  },
+  "category_summaries": {
+    "semantic@4000": {
+      "natural_language_discovery": {
+        "cases": 2,
+        "recall_at_10": 0.4167,
+        "recall_at_50": 0.75,
+        "reciprocal_rank": 0.5625,
+        "target_symbol_coverage": 0.1667,
+        "evidence_line_coverage": 0.1666,
+        "annotated_evidence_char_ratio": 0.0856,
+        "hard_negative_char_ratio": 0.052,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 3995.5,
+        "serialized_chars": 6114.5,
+        "chunks": 8,
+        "unique_files": 5,
+        "empty_chunks": 0,
+        "short_chunks": 2.5,
+        "truncated_chunks": 2.5,
+        "retrieval_seconds": 0.1118,
+        "packing_seconds": 0.054,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 5,
+        "budget_violations": 0
+      }
+    },
+    "semantic@8000": {
+      "natural_language_discovery": {
+        "cases": 2,
+        "recall_at_10": 0.4167,
+        "recall_at_50": 0.75,
+        "reciprocal_rank": 0.5625,
+        "target_symbol_coverage": 0.3333,
+        "evidence_line_coverage": 0.2024,
+        "annotated_evidence_char_ratio": 0.0493,
+        "hard_negative_char_ratio": 0.0348,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 7993.5,
+        "serialized_chars": 10909.5,
+        "chunks": 13,
+        "unique_files": 5.5,
+        "empty_chunks": 0,
+        "short_chunks": 1.5,
+        "truncated_chunks": 1.5,
+        "retrieval_seconds": 0.1118,
+        "packing_seconds": 0.0404,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 3,
+        "budget_violations": 0
+      }
+    },
+    "semantic@12000": {
+      "natural_language_discovery": {
+        "cases": 2,
+        "recall_at_10": 0.4167,
+        "recall_at_50": 0.75,
+        "reciprocal_rank": 0.5625,
+        "target_symbol_coverage": 0.5833,
+        "evidence_line_coverage": 0.5583,
+        "annotated_evidence_char_ratio": 0.0762,
+        "hard_negative_char_ratio": 0.0232,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 11994.5,
+        "serialized_chars": 15836.5,
+        "chunks": 19,
+        "unique_files": 9,
+        "empty_chunks": 0,
+        "short_chunks": 2.5,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.1118,
+        "packing_seconds": 0.0251,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 5,
+        "budget_violations": 0
+      }
+    },
+    "semantic@24000": {
+      "natural_language_discovery": {
+        "cases": 2,
+        "recall_at_10": 0.4167,
+        "recall_at_50": 0.75,
+        "reciprocal_rank": 0.5625,
+        "target_symbol_coverage": 0.5833,
+        "evidence_line_coverage": 0.5583,
+        "annotated_evidence_char_ratio": 0.0527,
+        "hard_negative_char_ratio": 0.0168,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 17700,
+        "serialized_chars": 22761,
+        "chunks": 26.5,
+        "unique_files": 13.5,
+        "empty_chunks": 0,
+        "short_chunks": 1.5,
+        "truncated_chunks": 0,
+        "retrieval_seconds": 0.1118,
+        "packing_seconds": 0.0166,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 3,
+        "budget_violations": 0
+      }
+    },
+    "bm25@4000": {
+      "natural_language_discovery": {
+        "cases": 2,
+        "recall_at_10": 0.3333,
+        "recall_at_50": 0.5833,
+        "reciprocal_rank": 0.178,
+        "target_symbol_coverage": 0.1667,
+        "evidence_line_coverage": 0.1666,
+        "annotated_evidence_char_ratio": 0.0856,
+        "hard_negative_char_ratio": 0.0469,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 3995.5,
+        "serialized_chars": 5836,
+        "chunks": 5.5,
+        "unique_files": 3,
+        "empty_chunks": 0,
+        "short_chunks": 1.5,
+        "truncated_chunks": 1.5,
+        "retrieval_seconds": 0.0028,
+        "packing_seconds": 0.0503,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 3,
+        "budget_violations": 0
+      }
+    },
+    "bm25@8000": {
+      "natural_language_discovery": {
+        "cases": 2,
+        "recall_at_10": 0.3333,
+        "recall_at_50": 0.5833,
+        "reciprocal_rank": 0.178,
+        "target_symbol_coverage": 0.3333,
+        "evidence_line_coverage": 0.3215,
+        "annotated_evidence_char_ratio": 0.0736,
+        "hard_negative_char_ratio": 0.0234,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 7997.5,
+        "serialized_chars": 10717.5,
+        "chunks": 11,
+        "unique_files": 5,
+        "empty_chunks": 0,
+        "short_chunks": 2.5,
+        "truncated_chunks": 1,
+        "retrieval_seconds": 0.0028,
+        "packing_seconds": 0.0379,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 5,
+        "budget_violations": 0
+      }
+    },
+    "bm25@12000": {
+      "natural_language_discovery": {
+        "cases": 2,
+        "recall_at_10": 0.3333,
+        "recall_at_50": 0.5833,
+        "reciprocal_rank": 0.178,
+        "target_symbol_coverage": 0.3333,
+        "evidence_line_coverage": 0.3215,
+        "annotated_evidence_char_ratio": 0.049,
+        "hard_negative_char_ratio": 0.0232,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 11995,
+        "serialized_chars": 15955,
+        "chunks": 19,
+        "unique_files": 7,
+        "empty_chunks": 0,
+        "short_chunks": 4,
+        "truncated_chunks": 1,
+        "retrieval_seconds": 0.0028,
+        "packing_seconds": 0.05,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 8,
+        "budget_violations": 0
+      }
+    },
+    "bm25@24000": {
+      "natural_language_discovery": {
+        "cases": 2,
+        "recall_at_10": 0.3333,
+        "recall_at_50": 0.5833,
+        "reciprocal_rank": 0.178,
+        "target_symbol_coverage": 0.3333,
+        "evidence_line_coverage": 0.3215,
+        "annotated_evidence_char_ratio": 0.0309,
+        "hard_negative_char_ratio": 0.0146,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 21487.5,
+        "serialized_chars": 27684.5,
+        "chunks": 33,
+        "unique_files": 12.5,
+        "empty_chunks": 0,
+        "short_chunks": 4,
+        "truncated_chunks": 0.5,
+        "retrieval_seconds": 0.0028,
+        "packing_seconds": 0.028,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 8,
+        "budget_violations": 0
+      }
+    },
+    "rrf_semantic_bm25@4000": {
+      "natural_language_discovery": {
+        "cases": 2,
+        "recall_at_10": 0.3333,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.2708,
+        "target_symbol_coverage": 0.3333,
+        "evidence_line_coverage": 0.2381,
+        "annotated_evidence_char_ratio": 0.1124,
+        "hard_negative_char_ratio": 0.0469,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 3996.5,
+        "serialized_chars": 6005,
+        "chunks": 7,
+        "unique_files": 3.5,
+        "empty_chunks": 0,
+        "short_chunks": 2,
+        "truncated_chunks": 1.5,
+        "retrieval_seconds": 0.1228,
+        "packing_seconds": 0.0662,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 4,
+        "budget_violations": 0
+      }
+    },
+    "rrf_semantic_bm25@8000": {
+      "natural_language_discovery": {
+        "cases": 2,
+        "recall_at_10": 0.3333,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.2708,
+        "target_symbol_coverage": 0.3333,
+        "evidence_line_coverage": 0.3215,
+        "annotated_evidence_char_ratio": 0.0735,
+        "hard_negative_char_ratio": 0.0348,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 7996,
+        "serialized_chars": 10905,
+        "chunks": 13,
+        "unique_files": 5,
+        "empty_chunks": 0,
+        "short_chunks": 2.5,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.1228,
+        "packing_seconds": 0.047,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 5,
+        "budget_violations": 0
+      }
+    },
+    "rrf_semantic_bm25@12000": {
+      "natural_language_discovery": {
+        "cases": 2,
+        "recall_at_10": 0.3333,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.2708,
+        "target_symbol_coverage": 0.3333,
+        "evidence_line_coverage": 0.3215,
+        "annotated_evidence_char_ratio": 0.049,
+        "hard_negative_char_ratio": 0.0232,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 11995,
+        "serialized_chars": 15886,
+        "chunks": 19,
+        "unique_files": 7,
+        "empty_chunks": 0,
+        "short_chunks": 2.5,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.1228,
+        "packing_seconds": 0.0471,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 5,
+        "budget_violations": 0
+      }
+    },
+    "rrf_semantic_bm25@24000": {
+      "natural_language_discovery": {
+        "cases": 2,
+        "recall_at_10": 0.3333,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.2708,
+        "target_symbol_coverage": 0.3333,
+        "evidence_line_coverage": 0.3215,
+        "annotated_evidence_char_ratio": 0.0365,
+        "hard_negative_char_ratio": 0.0173,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 19351,
+        "serialized_chars": 24863.5,
+        "chunks": 28.5,
+        "unique_files": 11.5,
+        "empty_chunks": 0,
+        "short_chunks": 3,
+        "truncated_chunks": 0,
+        "retrieval_seconds": 0.1228,
+        "packing_seconds": 0.0183,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 6,
+        "budget_violations": 0
+      }
+    }
+  },
+  "lexical_scope_filtered": {
+    "test_file_candidates_dropped": 0,
+    "unmapped_symbols_dropped": 0
+  },
+  "process": {
+    "max_rss_kib": 530828,
+    "rss_kib_end": 198104
+  }
+}

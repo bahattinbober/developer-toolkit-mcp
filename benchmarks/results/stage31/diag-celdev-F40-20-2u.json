@@ -1,0 +1,328 @@
+{
+ "schema": "stage31-diagnostics/1",
+ "dataset": {
+  "path": "benchmarks/grounded_tasks_celery_development.json",
+  "sha256": "d32e3f61b5e9144779f492cda384de21ba283246cd83b06d782dab7d3c8b5384"
+ },
+ "workspace": "~/AI/celery",
+ "candidate_limit": 50,
+ "focus": [
+  40,
+  20,
+  2
+ ],
+ "summary": {
+  "semantic|12000": {
+   "covered": 11,
+   "no_owner": 0,
+   "not_retrieved": 0,
+   "below_cutoff": 1,
+   "not_packed": 0,
+   "truncated": 2
+  },
+  "semantic|24000": {
+   "covered": 11,
+   "no_owner": 0,
+   "not_retrieved": 0,
+   "below_cutoff": 1,
+   "not_packed": 0,
+   "truncated": 2
+  }
+ },
+ "items": [
+  {
+   "task_id": "cel_dev_large_apply_async_eager",
+   "category": "large_function",
+   "evidence": "e1",
+   "method": "semantic",
+   "owner": "celery/app/task.py::Task.apply_async",
+   "owner_lines": [
+    465,
+    632
+   ],
+   "evidence_offset_in_owner": 142,
+   "owner_rank": 1,
+   "stage": {
+    "12000": "truncated",
+    "24000": "truncated"
+   },
+   "coverage": {
+    "12000": 0.0,
+    "24000": 0.0
+   }
+  },
+  {
+   "task_id": "cel_dev_large_apply_async_eager",
+   "category": "large_function",
+   "evidence": "e2",
+   "method": "semantic",
+   "owner": "celery/app/task.py::Task.apply_async",
+   "owner_lines": [
+    465,
+    632
+   ],
+   "evidence_offset_in_owner": 162,
+   "owner_rank": 1,
+   "stage": {
+    "12000": "truncated",
+    "24000": "truncated"
+   },
+   "coverage": {
+    "12000": 0.0,
+    "24000": 0.0
+   }
+  },
+  {
+   "task_id": "cel_dev_retry_autoretry_backoff",
+   "category": "error_handling_security",
+   "evidence": "e1",
+   "method": "semantic",
+   "owner": "celery/app/autoretry.py::add_autoretry_behaviour.run",
+   "owner_lines": [
+    36,
+    64
+   ],
+   "evidence_offset_in_owner": 3,
+   "owner_rank": 2,
+   "stage": {
+    "12000": "covered",
+    "24000": "covered"
+   },
+   "coverage": {
+    "12000": 1.0,
+    "24000": 1.0
+   }
+  },
+  {
+   "task_id": "cel_dev_retry_autoretry_backoff",
+   "category": "error_handling_security",
+   "evidence": "e2",
+   "method": "semantic",
+   "owner": "celery/utils/time.py::get_exponential_backoff_interval",
+   "owner_lines": [
+    448,
+    462
+   ],
+   "evidence_offset_in_owner": 0,
+   "owner_rank": 13,
+   "stage": {
+    "12000": "covered",
+    "24000": "covered"
+   },
+   "coverage": {
+    "12000": 1.0,
+    "24000": 1.0
+   }
+  },
+  {
+   "task_id": "cel_dev_config_envvar",
+   "category": "configuration_runtime",
+   "evidence": "e1",
+   "method": "semantic",
+   "owner": "celery/app/base.py::Celery.config_from_envvar",
+   "owner_lines": [
+    723,
+    739
+   ],
+   "evidence_offset_in_owner": 10,
+   "owner_rank": 3,
+   "stage": {
+    "12000": "covered",
+    "24000": "covered"
+   },
+   "coverage": {
+    "12000": 1.0,
+    "24000": 1.0
+   }
+  },
+  {
+   "task_id": "cel_dev_config_envvar",
+   "category": "configuration_runtime",
+   "evidence": "e2",
+   "method": "semantic",
+   "owner": "celery/app/base.py::Celery.config_from_object",
+   "owner_lines": [
+    699,
+    721
+   ],
+   "evidence_offset_in_owner": 17,
+   "owner_rank": 6,
+   "stage": {
+    "12000": "covered",
+    "24000": "covered"
+   },
+   "coverage": {
+    "12000": 1.0,
+    "24000": 1.0
+   }
+  },
+  {
+   "task_id": "cel_dev_config_envvar",
+   "category": "configuration_runtime",
+   "evidence": "e3",
+   "method": "semantic",
+   "owner": "celery/app/base.py::Celery._load_config",
+   "owner_lines": [
+    1161,
+    1194
+   ],
+   "evidence_offset_in_owner": 6,
+   "owner_rank": 5,
+   "stage": {
+    "12000": "covered",
+    "24000": "covered"
+   },
+   "coverage": {
+    "12000": 1.0,
+    "24000": 1.0
+   }
+  },
+  {
+   "task_id": "cel_dev_config_envvar",
+   "category": "configuration_runtime",
+   "evidence": "e4",
+   "method": "semantic",
+   "owner": "celery/app/base.py::Celery.conf",
+   "owner_lines": [
+    1478,
+    1482
+   ],
+   "evidence_offset_in_owner": 2,
+   "owner_rank": 15,
+   "stage": {
+    "12000": "covered",
+    "24000": "covered"
+   },
+   "coverage": {
+    "12000": 1.0,
+    "24000": 1.0
+   }
+  },
+  {
+   "task_id": "cel_dev_exact_signature_from_request",
+   "category": "exact_symbol_lookup",
+   "evidence": "e1",
+   "method": "semantic",
+   "owner": "celery/app/task.py::Task.signature_from_request",
+   "owner_lines": [
+    655,
+    677
+   ],
+   "evidence_offset_in_owner": 0,
+   "owner_rank": 1,
+   "stage": {
+    "12000": "covered",
+    "24000": "covered"
+   },
+   "coverage": {
+    "12000": 1.0,
+    "24000": 1.0
+   }
+  },
+  {
+   "task_id": "cel_dev_security_auth_serializer",
+   "category": "error_handling_security",
+   "evidence": "e1",
+   "method": "semantic",
+   "owner": "celery/security/serialization.py::SecureSerializer.serialize",
+   "owner_lines": [
+    31,
+    46
+   ],
+   "evidence_offset_in_owner": 0,
+   "owner_rank": 2,
+   "stage": {
+    "12000": "covered",
+    "24000": "covered"
+   },
+   "coverage": {
+    "12000": 1.0,
+    "24000": 1.0
+   }
+  },
+  {
+   "task_id": "cel_dev_security_auth_serializer",
+   "category": "error_handling_security",
+   "evidence": "e2",
+   "method": "semantic",
+   "owner": "celery/security/serialization.py::SecureSerializer.deserialize",
+   "owner_lines": [
+    48,
+    58
+   ],
+   "evidence_offset_in_owner": 0,
+   "owner_rank": 8,
+   "stage": {
+    "12000": "covered",
+    "24000": "covered"
+   },
+   "coverage": {
+    "12000": 1.0,
+    "24000": 1.0
+   }
+  },
+  {
+   "task_id": "cel_dev_security_auth_serializer",
+   "category": "error_handling_security",
+   "evidence": "e3",
+   "method": "semantic",
+   "owner": "celery/security/serialization.py::register_auth",
+   "owner_lines": [
+    80,
+    90
+   ],
+   "evidence_offset_in_owner": 0,
+   "owner_rank": 1,
+   "stage": {
+    "12000": "covered",
+    "24000": "covered"
+   },
+   "coverage": {
+    "12000": 1.0,
+    "24000": 1.0
+   }
+  },
+  {
+   "task_id": "cel_dev_nl_beat_tick",
+   "category": "natural_language_discovery",
+   "evidence": "e1",
+   "method": "semantic",
+   "owner": "celery/beat.py::Scheduler.tick",
+   "owner_lines": [
+    326,
+    364
+   ],
+   "evidence_offset_in_owner": 12,
+   "owner_rank": 12,
+   "stage": {
+    "12000": "covered",
+    "24000": "covered"
+   },
+   "coverage": {
+    "12000": 1.0,
+    "24000": 1.0
+   }
+  },
+  {
+   "task_id": "cel_dev_nl_beat_tick",
+   "category": "natural_language_discovery",
+   "evidence": "e2",
+   "method": "semantic",
+   "owner": "celery/beat.py::Scheduler.populate_heap",
+   "owner_lines": [
+    310,
+    323
+   ],
+   "evidence_offset_in_owner": 0,
+   "owner_rank": 170,
+   "stage": {
+    "12000": "below_cutoff",
+    "24000": "below_cutoff"
+   },
+   "coverage": {
+    "12000": 0.0,
+    "24000": 0.0
+   }
+  }
+ ]
+}
