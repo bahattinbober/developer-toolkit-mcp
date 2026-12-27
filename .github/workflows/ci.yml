@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --frozen
+      - run: uv run ruff check src tests benchmarks scripts
+      # No Ollama in CI: the suite uses fake embedding clients; tests that need
+      # local benchmark corpora skip themselves.
+      - run: uv run python -m pytest -q
+      - run: uv run python scripts/validate_mcp_tools.py --skip-semantic --output mcp-validation.json
