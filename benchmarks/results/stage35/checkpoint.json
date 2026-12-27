@@ -1,0 +1,22 @@
+{
+ "schema": "stage35-checkpoint/1",
+ "branch": "release/stage35-productization",
+ "base": "de1f172",
+ "phase": "35.1 exploratory turn-budget runs; 35.3 fresh dataset authoring",
+ "completed": [
+  "35 initial audit (STAGE35_INITIAL_AUDIT_TR.md)",
+  "35.0 production RRF default (d7d4046), equivalence 20/20 dev",
+  "35.1 harness: N/P/Q conditions, find_definition, history compaction (2f6fdd9)",
+  "qwen3:8b downloaded and feasibility measured"
+ ],
+ "running": {
+  "explore_4b": "benchmarks/results/stage35/agent-explore-4b-20261227.jsonl (N,P x T10,T30 on Stage 33 dev+val, 120 runs)",
+  "authors": "3 isolated authoring agents -> benchmarks/stage35_specs/eval_{httpx,starlette,click}.json"
+ },
+ "pending": ["freeze fresh set + preregistration", "confirmatory 4B + 8B runs", "judge", "reports/docs/QA/release"],
+ "environment": {
+  "embedding_cache": "~/.cache/developer-toolkit/stage33-experiments.sqlite3",
+  "models": {"reference": "qwen3.5:4b", "second": "qwen3:8b", "judge": "qwen3:4b", "embedding": "nomic-embed-text:latest"}
+ },
+ "resume_doc": "STAGE35_RESUME_TR.md"
+}

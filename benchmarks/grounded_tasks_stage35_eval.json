@@ -1,0 +1,3940 @@
+{
+ "schema": "grounded-retrieval-tasks/1",
+ "split": "final_holdout",
+ "created": "2026-12-27",
+ "provenance": "Stage 35 fresh confirmatory set: 3 isolated LLM authors (one per corpus: httpx 0.29.0, starlette 1.10.0, click 8.5.1), instructions benchmarks/stage35_specs/AUTHOR_INSTRUCTIONS.md, spares removed by the pre-declared rule in benchmarks/stage35_specs/selection.json; written 2026-12-27 before any agent run on these corpora",
+ "repositories": {
+  "click": {
+   "local_path_hint": "~/AI/corpora/click-8.5.1",
+   "revision": "f108ea88eb851e2308e33d6093917bd817697e91"
+  },
+  "httpx": {
+   "local_path_hint": "~/AI/corpora/httpx-0.29.0",
+   "revision": "37eb6c12d2c6488b832568480488088b03288cb5"
+  },
+  "starlette": {
+   "local_path_hint": "~/AI/corpora/starlette-1.10.0",
+   "revision": "6ef2e4ce0fcafd9dd2a7e02e289645d4cbf72586"
+  }
+ },
+ "tasks": [
+  {
+   "id": "s35ev_httpx_redirect_method_switch",
+   "repository": "httpx",
+   "category": "natural_language_discovery",
+   "secondary_categories": [],
+   "difficulty": "easy",
+   "query": "When my POST request is answered with a redirect and redirects are being followed, the next request reaches the target server as a GET with no body. For which redirect status codes does the client change the HTTP verb of the follow-up request, when is the original verb kept, and what happens to the request payload when the verb is changed?",
+   "required_symbols": [
+    {
+     "file": "httpx/_client.py",
+     "qualified_name": "BaseClient._redirect_method"
+    },
+    {
+     "file": "httpx/_client.py",
+     "qualified_name": "BaseClient._redirect_stream"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "A 303 See Other response turns any method except HEAD into GET.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "303",
+       "see_other",
+       "see other"
+      ],
+      [
+       "get"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "A 302 Found response also turns any method except HEAD into GET (browser behaviour rather than the standard).",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "302",
+       "found"
+      ],
+      [
+       "head",
+       "browser"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "A 301 Moved Permanently response changes the method to GET only when the original method is POST.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "301",
+       "moved_permanently",
+       "moved permanently"
+      ],
+      [
+       "post"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "When the method is switched to GET the request body stream is dropped (None) and Content-Length/Transfer-Encoding headers are removed.",
+     "evidence": [
+      "e2",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "body",
+       "stream",
+       "content-length",
+       "payload"
+      ],
+      [
+       "none",
+       "drop",
+       "strip",
+       "remov",
+       "discard"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "httpx/_models.py",
+     "qualified_name": "Response.has_redirect_location"
+    },
+    {
+     "file": "httpx/_client.py",
+     "qualified_name": "BaseClient._redirect_url"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "httpx/_client.py",
+     "lines": [
+      494,
+      515
+     ],
+     "anchors": [
+      "codes.SEE_OTHER",
+      "codes.FOUND",
+      "codes.MOVED_PERMANENTLY and method == \"POST\""
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "httpx/_client.py",
+     "lines": [
+      573,
+      582
+     ],
+     "anchors": [
+      "return None"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "httpx/_client.py",
+     "lines": [
+      561,
+      565
+     ],
+     "anchors": [
+      "headers.pop(\"Content-Length\", None)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35ev_httpx_auth_header_lost_redirect",
+   "repository": "httpx",
+   "category": "bug_localization",
+   "secondary_categories": [],
+   "difficulty": "medium",
+   "query": "After the client follows a redirect, our API responds 401 because the bearer token is no longer sent, although it keeps working when the redirect merely moves the same host from plain http to the secure scheme. Where does the client decide which request metadata is carried to the redirected request, and exactly under which conditions is the credential removed?",
+   "required_symbols": [
+    {
+     "file": "httpx/_client.py",
+     "qualified_name": "BaseClient._redirect_headers"
+    },
+    {
+     "file": "httpx/_client.py",
+     "qualified_name": "_same_origin"
+    },
+    {
+     "file": "httpx/_client.py",
+     "qualified_name": "_is_https_redirect"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The Authorization header is removed when the redirect target is not the same origin as the original request.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "authorization"
+      ],
+      [
+       "origin"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Same origin means identical scheme, host and port, where a missing port is replaced by the scheme default (80/443).",
+     "evidence": [
+      "e2",
+      "e4"
+     ],
+     "keywords": [
+      [
+       "scheme"
+      ],
+      [
+       "host"
+      ],
+      [
+       "port"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "A redirect from http on port 80 to https on port 443 of the same host is an exception that keeps the Authorization header.",
+     "evidence": [
+      "e1",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "https"
+      ],
+      [
+       "443",
+       "upgrade",
+       "_is_https_redirect"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "For cross-origin redirects the Host header is rewritten to the new netloc, and the Cookie header is always dropped so the client cookie store decides cookies.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "host",
+       "cookie"
+      ],
+      [
+       "netloc",
+       "pop",
+       "remov",
+       "drop",
+       "strip",
+       "rewrit",
+       "updat"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "httpx/_client.py",
+     "qualified_name": "BaseClient._build_redirect_request"
+    },
+    {
+     "file": "httpx/_client.py",
+     "qualified_name": "Client._send_handling_auth"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "httpx/_client.py",
+     "lines": [
+      546,
+      571
+     ],
+     "anchors": [
+      "if not _same_origin(url, request.url):",
+      "headers.pop(\"Authorization\", None)",
+      "headers.pop(\"Cookie\", None)"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "httpx/_client.py",
+     "lines": [
+      83,
+      90
+     ],
+     "anchors": [
+      "url.scheme == other.scheme",
+      "url.host == other.host"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "httpx/_client.py",
+     "lines": [
+      62,
+      73
+     ],
+     "anchors": [
+      "url.scheme == \"http\"",
+      "location.scheme == \"https\""
+     ]
+    },
+    {
+     "id": "e4",
+     "file": "httpx/_client.py",
+     "lines": [
+      77,
+      80
+     ],
+     "anchors": [
+      "url.port is not None"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35ev_httpx_env_proxy_routing",
+   "repository": "httpx",
+   "category": "cross_module_trace",
+   "secondary_categories": [],
+   "difficulty": "hard",
+   "query": "Our deployment sets HTTP_PROXY, HTTPS_PROXY and NO_PROXY environment variables. Trace how those variables become the per-destination routing table of a synchronous client and how the outgoing request picks the connection layer to use. When are the variables ignored entirely, what does an exclusion entry turn into, and how are overlapping routing entries ordered?",
+   "required_symbols": [
+    {
+     "file": "httpx/_utils.py",
+     "qualified_name": "get_environment_proxies"
+    },
+    {
+     "file": "httpx/_client.py",
+     "qualified_name": "BaseClient._get_proxy_map"
+    },
+    {
+     "file": "httpx/_client.py",
+     "qualified_name": "Client._transport_for_url"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Environment proxies are only used when trust_env is true, no explicit proxy is given and no custom transport is supplied.",
+     "evidence": [
+      "e2",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "trust_env"
+      ],
+      [
+       "transport"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "NO_PROXY=* (an asterisk entry) disables all environment proxies by returning an empty mapping.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "no_proxy"
+      ],
+      [
+       "\"*\"",
+       "'*'",
+       "`*`",
+       "=*",
+       "asterisk",
+       "wildcard",
+       "star"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "Each NO_PROXY host becomes a mount pattern mapped to None, which makes the client use its default (direct) transport for that destination.",
+     "evidence": [
+      "e1",
+      "e3",
+      "e4"
+     ],
+     "keywords": [
+      [
+       "none"
+      ],
+      [
+       "direct",
+       "bypass",
+       "default transport",
+       "self._transport",
+       "no proxy"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "Mounts are sorted by URLPattern priority so more specific patterns (port, longer host, longer scheme) are checked first.",
+     "evidence": [
+      "e3",
+      "e5"
+     ],
+     "keywords": [
+      [
+       "sort",
+       "priority",
+       "specific"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "httpx/_client.py",
+     "qualified_name": "AsyncClient._transport_for_url"
+    },
+    {
+     "file": "httpx/_utils.py",
+     "qualified_name": "URLPattern.__init__"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "httpx/_utils.py",
+     "lines": [
+      30,
+      76
+     ],
+     "anchors": [
+      "proxy_info = getproxies()",
+      "if hostname == \"*\":",
+      "mounts[f\"all://*{hostname}\"] = None"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "httpx/_client.py",
+     "lines": [
+      239,
+      251
+     ],
+     "anchors": [
+      "if allow_env_proxies:",
+      "get_environment_proxies().items()"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "httpx/_client.py",
+     "lines": [
+      685,
+      716
+     ],
+     "anchors": [
+      "proxy_map = self._get_proxy_map(proxy, allow_env_proxies)",
+      "URLPattern(key): None"
+     ]
+    },
+    {
+     "id": "e4",
+     "file": "httpx/_client.py",
+     "lines": [
+      760,
+      767
+     ],
+     "anchors": [
+      "for pattern, transport in self._mounts.items():"
+     ]
+    },
+    {
+     "id": "e5",
+     "file": "httpx/_utils.py",
+     "lines": [
+      206,
+      217
+     ],
+     "anchors": [
+      "host_priority = -len(self.host)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35ev_httpx_ssl_trust_store_env",
+   "repository": "httpx",
+   "category": "configuration_runtime",
+   "secondary_categories": [],
+   "difficulty": "easy",
+   "query": "Our company publishes an internal certificate authority bundle through environment variables. How does the library decide which trusted root certificates to load when verifying HTTPS servers, in which order are the variables checked, when are they ignored, what is used if none is set, and what changes when certificate verification is switched off?",
+   "required_symbols": [
+    {
+     "file": "httpx/_config.py",
+     "qualified_name": "create_ssl_context"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "SSL_CERT_FILE is checked first (cafile) and SSL_CERT_DIR second (capath).",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "ssl_cert_file"
+      ],
+      [
+       "ssl_cert_dir"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "The environment variables are only honoured when trust_env is true.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "trust_env"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "Otherwise the default context uses the certifi CA bundle.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "certifi"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "verify=False creates a context with check_hostname disabled and verify_mode CERT_NONE.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "cert_none",
+       "check_hostname"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "httpx/_transports/default.py",
+     "qualified_name": "HTTPTransport.__init__"
+    },
+    {
+     "file": "httpx/_config.py",
+     "qualified_name": "Proxy.__init__"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "httpx/_config.py",
+     "lines": [
+      23,
+      44
+     ],
+     "anchors": [
+      "os.environ.get(\"SSL_CERT_FILE\")",
+      "os.environ.get(\"SSL_CERT_DIR\")",
+      "certifi.where()",
+      "ctx.check_hostname = False"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "httpx/_transports/default.py",
+     "lines": [
+      153,
+      153
+     ],
+     "anchors": [
+      "create_ssl_context"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35ev_httpx_credential_masking",
+   "repository": "httpx",
+   "category": "error_handling_security",
+   "secondary_categories": [],
+   "difficulty": "easy",
+   "query": "We print client configuration objects into application logs. Are login secrets visible when printing the request header collection, or when printing an outbound forwarding server definition whose address contained a username and password? Where is the masking implemented, which header names are treated as secret, and what text replaces the secret values?",
+   "required_symbols": [
+    {
+     "file": "httpx/_models.py",
+     "qualified_name": "_obfuscate_sensitive_headers"
+    },
+    {
+     "file": "httpx/_config.py",
+     "qualified_name": "Proxy.__repr__"
+    },
+    {
+     "file": "httpx/_config.py",
+     "qualified_name": "Proxy.__init__"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Authorization and Proxy-Authorization are the sensitive header names.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "proxy-authorization"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "In the Headers representation the values of sensitive headers are replaced with \"[secure]\".",
+     "evidence": [
+      "e2",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "[secure]"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "The proxy representation shows the username but masks the password as \"********\".",
+     "evidence": [
+      "e5"
+     ],
+     "keywords": [
+      [
+       "********",
+       "asterisk",
+       "mask"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "Credentials embedded in the proxy URL are moved into the auth tuple and stripped from the stored URL.",
+     "evidence": [
+      "e4"
+     ],
+     "keywords": [
+      [
+       "auth"
+      ],
+      [
+       "copy_with",
+       "strip",
+       "remov",
+       "username=none"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "httpx/_models.py",
+     "qualified_name": "Headers.__init__"
+    },
+    {
+     "file": "httpx/_config.py",
+     "qualified_name": "Proxy.raw_auth"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "httpx/_models.py",
+     "lines": [
+      53,
+      53
+     ],
+     "anchors": [
+      "proxy-authorization"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "httpx/_models.py",
+     "lines": [
+      130,
+      136
+     ],
+     "anchors": [
+      "\"[secure]\""
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "httpx/_models.py",
+     "lines": [
+      366,
+      379
+     ],
+     "anchors": [
+      "_obfuscate_sensitive_headers(self.multi_items())"
+     ]
+    },
+    {
+     "id": "e4",
+     "file": "httpx/_config.py",
+     "lines": [
+      216,
+      219
+     ],
+     "anchors": [
+      "auth = (url.username, url.password)"
+     ]
+    },
+    {
+     "id": "e5",
+     "file": "httpx/_config.py",
+     "lines": [
+      235,
+      243
+     ],
+     "anchors": [
+      "\"********\""
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35ev_httpx_transparent_decompression",
+   "repository": "httpx",
+   "category": "ambiguous_terminology",
+   "secondary_categories": [],
+   "difficulty": "medium",
+   "query": "Does the library automatically unzip compressed response bodies for me? Which compression schemes does it understand out of the box, what happens when the server advertises an unknown scheme or several stacked schemes, and how can I obtain the bytes exactly as they arrived on the wire, still compressed?",
+   "required_symbols": [
+    {
+     "file": "httpx/_models.py",
+     "qualified_name": "Response._get_content_decoder"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Decoding is chosen from the Content-Encoding header; supported values are identity, gzip, deflate, br and zstd.",
+     "evidence": [
+      "e1",
+      "e2"
+     ],
+     "keywords": [
+      [
+       "content-encoding"
+      ],
+      [
+       "gzip",
+       "deflate"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Brotli (br) and zstd are only available when their optional packages are installed.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "brotli",
+       "br"
+      ],
+      [
+       "zstd",
+       "zstandard"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "Unknown encodings are skipped; with no known encoding an IdentityDecoder is used, and several encodings are combined in a MultiDecoder.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "identitydecoder",
+       "identity",
+       "skip",
+       "ignored"
+      ],
+      [
+       "multidecoder",
+       "multiple",
+       "several",
+       "stack"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "iter_raw yields the raw, undecoded bytes from the stream.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "iter_raw",
+       "aiter_raw"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "httpx/_decoders.py",
+     "qualified_name": "MultiDecoder.decode"
+    },
+    {
+     "file": "httpx/_models.py",
+     "qualified_name": "Response.iter_text"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "httpx/_models.py",
+     "lines": [
+      699,
+      722
+     ],
+     "anchors": [
+      "get_list(\"content-encoding\", split_commas=True)",
+      "except KeyError:",
+      "MultiDecoder(children=decoders)",
+      "IdentityDecoder()"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "httpx/_decoders.py",
+     "lines": [
+      381,
+      393
+     ],
+     "anchors": [
+      "\"gzip\": GZipDecoder",
+      "\"br\": BrotliDecoder",
+      "if brotli is None:"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "httpx/_models.py",
+     "lines": [
+      935,
+      959
+     ],
+     "anchors": [
+      "for raw_stream_bytes in self.stream:"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35ev_httpx_digest_challenge_flow",
+   "repository": "httpx",
+   "category": "multi_evidence",
+   "secondary_categories": [],
+   "difficulty": "hard",
+   "query": "Our server uses the challenge-response login scheme where credentials are sent hashed. Why does the very first request go out without credentials, how do later requests on the same auth object behave, and which kinds of server challenges make the client raise an error instead of answering? Point to every code region involved.",
+   "required_symbols": [
+    {
+     "file": "httpx/_auth.py",
+     "qualified_name": "DigestAuth.auth_flow"
+    },
+    {
+     "file": "httpx/_auth.py",
+     "qualified_name": "DigestAuth._parse_challenge"
+    },
+    {
+     "file": "httpx/_auth.py",
+     "qualified_name": "DigestAuth._resolve_qop"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The request is first sent unauthenticated; credentials are only computed after a 401 response carrying a WWW-Authenticate Digest challenge.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "401"
+      ],
+      [
+       "www-authenticate",
+       "challenge"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "The parsed challenge is stored (_last_challenge) so later requests send the Authorization header preemptively.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "_last_challenge",
+       "cache",
+       "store",
+       "remember",
+       "reuse",
+       "preemptive"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "A challenge missing realm or nonce raises ProtocolError (malformed header); algorithm defaults to MD5.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "protocolerror",
+       "malformed"
+      ],
+      [
+       "realm",
+       "nonce"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "A qop of only auth-int raises NotImplementedError; any other qop without auth raises ProtocolError.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "auth-int"
+      ],
+      [
+       "notimplementederror",
+       "not implemented",
+       "not yet implemented"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "httpx/_auth.py",
+     "qualified_name": "BasicAuth.auth_flow"
+    },
+    {
+     "file": "httpx/_auth.py",
+     "qualified_name": "Auth.sync_auth_flow"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "httpx/_auth.py",
+     "lines": [
+      193,
+      221
+     ],
+     "anchors": [
+      "if self._last_challenge:",
+      "response.status_code != 401",
+      "startswith(\"digest \")"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "httpx/_auth.py",
+     "lines": [
+      224,
+      253
+     ],
+     "anchors": [
+      "Malformed Digest WWW-Authenticate header",
+      "header_dict.get(\"algorithm\", \"MD5\")"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "httpx/_auth.py",
+     "lines": [
+      329,
+      340
+     ],
+     "anchors": [
+      "auth-int support is not yet implemented",
+      "Unexpected qop value"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35ev_httpx_default_timeout_change",
+   "repository": "httpx",
+   "category": "change_impact",
+   "secondary_categories": [],
+   "difficulty": "medium",
+   "query": "If we changed the library's built-in default for how long to wait on network operations, which clients and requests would pick up the new value and which would keep their own? Explain how a per-call wait limit is attached to an outgoing request, which phases of a request it covers, and when the client-wide value is applied instead.",
+   "required_symbols": [
+    {
+     "file": "httpx/_client.py",
+     "qualified_name": "BaseClient.build_request"
+    },
+    {
+     "file": "httpx/_client.py",
+     "qualified_name": "BaseClient._set_timeout"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The default is Timeout(timeout=5.0): 5 seconds for each of connect, read, write and pool.",
+     "evidence": [
+      "e1",
+      "e5"
+     ],
+     "keywords": [
+      [
+       "5.0",
+       "5 s",
+       "5s",
+       "five",
+       "5 second"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "The default is the client constructor's default timeout argument, so only clients created without an explicit timeout are affected.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "default"
+      ],
+      [
+       "constructor",
+       "__init__",
+       "client"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "A per-request timeout is converted with as_dict and stored under the \"timeout\" key of the request extensions.",
+     "evidence": [
+      "e3",
+      "e4"
+     ],
+     "keywords": [
+      [
+       "extensions"
+      ],
+      [
+       "as_dict",
+       "dict"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "The client-wide timeout is only filled in when the request extensions do not already contain a timeout.",
+     "evidence": [
+      "e3",
+      "e4"
+     ],
+     "keywords": [
+      [
+       "not in",
+       "already",
+       "missing",
+       "only if",
+       "only when",
+       "absent"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "httpx/_config.py",
+     "qualified_name": "Timeout.__init__"
+    },
+    {
+     "file": "httpx/_transports/default.py",
+     "qualified_name": "HTTPTransport.handle_request"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "httpx/_config.py",
+     "lines": [
+      246,
+      248
+     ],
+     "anchors": [
+      "Timeout(timeout=5.0)"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "httpx/_client.py",
+     "lines": [
+      196,
+      212
+     ],
+     "anchors": [
+      "follow_redirects: bool = False"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "httpx/_client.py",
+     "lines": [
+      371,
+      377
+     ],
+     "anchors": [
+      "isinstance(timeout, UseClientDefault)"
+     ]
+    },
+    {
+     "id": "e4",
+     "file": "httpx/_client.py",
+     "lines": [
+      584,
+      591
+     ],
+     "anchors": [
+      "if \"timeout\" not in request.extensions:"
+     ]
+    },
+    {
+     "id": "e5",
+     "file": "httpx/_config.py",
+     "lines": [
+      132,
+      137
+     ],
+     "anchors": [
+      "\"connect\": self.connect"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35ev_httpx_socks_pool_options",
+   "repository": "httpx",
+   "category": "large_function",
+   "secondary_categories": [],
+   "difficulty": "hard",
+   "query": "We pass connection retries, a local bind address and custom socket options to the default sync connection layer. Which of these still take effect once traffic is routed through a SOCKS forwarder or a plain HTTP forwarder instead of connecting directly, what extra package does SOCKS need and what error do we get without it, and what happens with an unsupported forwarder URL scheme?",
+   "required_symbols": [
+    {
+     "file": "httpx/_transports/default.py",
+     "qualified_name": "HTTPTransport.__init__"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Only the direct httpcore.ConnectionPool receives retries, uds and local_address.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "retries"
+      ],
+      [
+       "connectionpool",
+       "connection pool",
+       "direct"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "The HTTP/HTTPS proxy pool (httpcore.HTTPProxy) still receives socket_options but not retries or local_address.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "httpproxy",
+       "http proxy",
+       "http forwarder"
+      ],
+      [
+       "socket_options",
+       "socket options"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "SOCKS proxies need the socksio package; without it an ImportError recommends installing httpx[socks].",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "socksio",
+       "httpx[socks]"
+      ],
+      [
+       "importerror",
+       "not installed"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "The SOCKS pool (httpcore.SOCKSProxy) gets neither retries nor socket_options; an unknown proxy scheme raises ValueError.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "socksproxy",
+       "socks"
+      ],
+      [
+       "valueerror"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "httpx/_transports/default.py",
+     "qualified_name": "AsyncHTTPTransport.__init__"
+    },
+    {
+     "file": "httpx/_client.py",
+     "qualified_name": "Client._init_proxy_transport"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "httpx/_transports/default.py",
+     "lines": [
+      136,
+      217
+     ],
+     "anchors": [
+      "retries=retries",
+      "local_address=local_address",
+      "httpcore.HTTPProxy(",
+      "import socksio",
+      "httpcore.SOCKSProxy(",
+      "Proxy protocol must be either"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35ev_httpx_response_size_cap",
+   "repository": "httpx",
+   "category": "insufficient_evidence",
+   "secondary_categories": [],
+   "difficulty": "medium",
+   "query": "Is there a client setting that caps the size of a response body, so that an oversized download is aborted automatically once it exceeds some number of bytes? If such a limit does not exist, explain what the library actually does when it loads a body into memory and how an application could enforce a size cap itself.",
+   "required_symbols": [
+    {
+     "file": "httpx/_models.py",
+     "qualified_name": "Response.read"
+    },
+    {
+     "file": "httpx/_models.py",
+     "qualified_name": "Response.iter_raw"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "There is no built-in maximum response size option; the library does not abort large bodies.",
+     "evidence": [
+      "e1",
+      "e2"
+     ],
+     "keywords": [
+      [
+       "no ",
+       "not ",
+       "doesn't",
+       "does not",
+       "isn't"
+      ],
+      [
+       "limit",
+       "cap",
+       "maximum",
+       "max"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "read() buffers the whole decoded body in memory by joining all iter_bytes chunks into _content.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "join",
+       "entire",
+       "whole",
+       "all chunks"
+      ],
+      [
+       "_content",
+       "memory",
+       "buffer"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "send() reads the full body automatically unless streaming is requested.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "stream"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "The raw iterator tracks the downloaded byte count (num_bytes_downloaded), so an application can stream and stop itself once a threshold is reached.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "num_bytes_downloaded",
+       "_num_bytes_downloaded",
+       "iter_bytes",
+       "iter_raw"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "httpx/_config.py",
+     "qualified_name": "Limits.__init__"
+    },
+    {
+     "file": "httpx/_models.py",
+     "qualified_name": "Response.aread"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "httpx/_models.py",
+     "lines": [
+      876,
+      882
+     ],
+     "anchors": [
+      "self._content = b\"\".join(self.iter_bytes())"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "httpx/_models.py",
+     "lines": [
+      935,
+      959
+     ],
+     "anchors": [
+      "self._num_bytes_downloaded += len(raw_stream_bytes)"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "httpx/_client.py",
+     "lines": [
+      921,
+      922
+     ],
+     "anchors": [
+      "response.read()"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35ev_starlette_trailing_slash_redirect",
+   "repository": "starlette",
+   "category": "natural_language_discovery",
+   "secondary_categories": [],
+   "difficulty": "easy",
+   "query": "When a client requests a URL that differs from a defined route only by a trailing slash, the framework sometimes answers with a redirect instead of a not-found error. Where is that decided, which conditions must hold for the redirect to happen, what status code does the redirect use, and what happens when neither form of the path matches any route?",
+   "required_symbols": [
+    {
+     "file": "starlette/routing.py",
+     "qualified_name": "Router.app"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The redirect is only attempted for HTTP requests, when the router's redirect_slashes option is enabled (default True) and the path is not the root '/'.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "redirect_slashes"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "The router builds a copy of the scope with the trailing slash removed (if present) or appended (if absent) and re-runs matching against all routes.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "slash"
+      ],
+      [
+       "strip",
+       "remov",
+       "append",
+       "add",
+       "toggl"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "If any route matches the altered path (full or partial), a RedirectResponse to that URL is sent; RedirectResponse defaults to status 307.",
+     "evidence": [
+      "e1",
+      "e2"
+     ],
+     "keywords": [
+      [
+       "RedirectResponse",
+       "307"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "Otherwise the router's default app is called, which is not_found (404) unless a custom default was supplied.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "default",
+       "not_found",
+       "404"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "starlette/staticfiles.py",
+     "qualified_name": "StaticFiles.get_response"
+    },
+    {
+     "file": "starlette/routing.py",
+     "qualified_name": "Mount.matches"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "starlette/routing.py",
+     "lines": [
+      719,
+      735
+     ],
+     "anchors": [
+      "self.redirect_slashes",
+      "rstrip(\"/\")",
+      "RedirectResponse(url=str(redirect_url))"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "starlette/responses.py",
+     "lines": [
+      209,
+      213
+     ],
+     "anchors": [
+      "307"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35ev_starlette_session_cookie_reset",
+   "repository": "starlette",
+   "category": "bug_localization",
+   "secondary_categories": [],
+   "difficulty": "medium",
+   "query": "After we rotated the application's secret key, and also when users stay away for a couple of weeks, they appear logged out: the server silently treats them as having no stored state and raises no error. Where is the incoming cookie verified, which conditions produce an empty state, and in which cases does the server send a new cookie back or clear the old one?",
+   "required_symbols": [
+    {
+     "file": "starlette/middleware/sessions.py",
+     "qualified_name": "SessionMiddleware.__call__"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The cookie is verified with an itsdangerous TimestampSigner built from the secret key, passing max_age (default 14 days), so old or differently-signed cookies fail.",
+     "evidence": [
+      "e1",
+      "e2"
+     ],
+     "keywords": [
+      [
+       "unsign",
+       "TimestampSigner",
+       "signer"
+      ],
+      [
+       "max_age",
+       "14 days",
+       "14 * 24",
+       "1209600",
+       "two weeks"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "A BadSignature (wrong key or expired timestamp) is caught and replaced by a fresh empty Session without raising.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "BadSignature"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "A Set-Cookie header with the signed, base64 JSON data is only added when the session was modified and is non-empty.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "modified"
+      ],
+      [
+       "Set-Cookie"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "If a previously non-empty session was modified to empty, the cookie is overwritten with 'null' and an expiry in 1970 to delete it.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "null",
+       "1970",
+       "expire"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "starlette/middleware/authentication.py",
+     "qualified_name": "AuthenticationMiddleware.__call__"
+    },
+    {
+     "file": "starlette/middleware/sessions.py",
+     "qualified_name": "Session.mark_modified"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "starlette/middleware/sessions.py",
+     "lines": [
+      50,
+      92
+     ],
+     "anchors": [
+      "self.signer.unsign(data, max_age=self.max_age)",
+      "except BadSignature:",
+      "if session.modified and session:",
+      "01 Jan 1970"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "starlette/middleware/sessions.py",
+     "lines": [
+      22,
+      30
+     ],
+     "anchors": [
+      "TimestampSigner"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35ev_starlette_exception_handler_flow",
+   "repository": "starlette",
+   "category": "cross_module_trace",
+   "secondary_categories": [],
+   "difficulty": "hard",
+   "query": "I registered custom error handlers when constructing the application: some keyed by an HTTP status code, some by exception class, and one for code 500. How do these registrations travel from the application object down to the code that catches exceptions raised by endpoints, in what order is a matching handler looked up, and what happens if the response had already begun?",
+   "required_symbols": [
+    {
+     "file": "starlette/applications.py",
+     "qualified_name": "Starlette.build_middleware_stack"
+    },
+    {
+     "file": "starlette/middleware/exceptions.py",
+     "qualified_name": "ExceptionMiddleware.__call__"
+    },
+    {
+     "file": "starlette/_exception_handler.py",
+     "qualified_name": "wrap_app_handling_exceptions"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Handlers keyed by 500 or Exception are split off and given to ServerErrorMiddleware, the outermost middleware; all others go to ExceptionMiddleware, the innermost.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "ServerErrorMiddleware"
+      ],
+      [
+       "500"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "ExceptionMiddleware stores its exception and status handler dicts in the scope under 'starlette.exception_handlers', which the per-request wrapper reads back.",
+     "evidence": [
+      "e2",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "starlette.exception_handlers"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "For HTTPException, a handler for its status code is tried first; otherwise the exception's class hierarchy (MRO) is walked to find a class-keyed handler; with none the exception is re-raised.",
+     "evidence": [
+      "e3",
+      "e4"
+     ],
+     "keywords": [
+      [
+       "status"
+      ],
+      [
+       "__mro__",
+       "mro",
+       "base class",
+       "parent class",
+       "inheritance",
+       "hierarchy"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "If the response had already started, a RuntimeError ('Caught handled exception, but response already started.') is raised instead of calling the handler.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "RuntimeError",
+       "already started"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "starlette/middleware/errors.py",
+     "qualified_name": "ServerErrorMiddleware.error_response"
+    },
+    {
+     "file": "starlette/routing.py",
+     "qualified_name": "request_response"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "starlette/applications.py",
+     "lines": [
+      68,
+      78
+     ],
+     "anchors": [
+      "if key in (500, Exception):",
+      "ServerErrorMiddleware, handler=error_handler"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "starlette/middleware/exceptions.py",
+     "lines": [
+      52,
+      63
+     ],
+     "anchors": [
+      "self._exception_handlers",
+      "self._status_handlers"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "starlette/_exception_handler.py",
+     "lines": [
+      27,
+      56
+     ],
+     "anchors": [
+      "handler = status_handlers.get(exc.status_code)",
+      "handler = _lookup_exception_handler(exception_handlers, exc)"
+     ]
+    },
+    {
+     "id": "e4",
+     "file": "starlette/_exception_handler.py",
+     "lines": [
+      16,
+      20
+     ],
+     "anchors": [
+      "type(exc).__mro__"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35ev_starlette_settings_env_precedence",
+   "repository": "starlette",
+   "category": "configuration_runtime",
+   "secondary_categories": [],
+   "difficulty": "easy",
+   "query": "Our settings come from environment variables and an optional dotenv-style file. When the same key exists in both places, which value wins? How do key prefixes, defaults and true/false conversion work, and what error does a developer see when a key is absent or a boolean setting has an unexpected value?",
+   "required_symbols": [
+    {
+     "file": "starlette/config.py",
+     "qualified_name": "Config.get"
+    },
+    {
+     "file": "starlette/config.py",
+     "qualified_name": "Config._perform_cast"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The process environment is checked before values read from the env file, so the environment variable wins.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "environ",
+       "environment"
+      ],
+      [
+       "before",
+       "first",
+       "precedence",
+       "priority",
+       "override",
+       "wins",
+       "win"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "The configured env_prefix is prepended to the key before any lookup.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "env_prefix",
+       "prefix"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "Boolean casting accepts only 'true'/'1'/'false'/'0' (case-insensitive); anything else raises ValueError('... Not a valid bool.').",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "true"
+      ],
+      [
+       "ValueError",
+       "not a valid"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "A key missing from both sources with no default raises KeyError (\"Config '...' is missing, and has no default.\").",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "KeyError",
+       "is missing"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "starlette/config.py",
+     "qualified_name": "Environ.__setitem__"
+    },
+    {
+     "file": "starlette/config.py",
+     "qualified_name": "Config._read_file"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "starlette/config.py",
+     "lines": [
+      94,
+      109
+     ],
+     "anchors": [
+      "key = self.env_prefix + key",
+      "if key in self.environ:",
+      "if key in self.file_values:"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "starlette/config.py",
+     "lines": [
+      125,
+      142
+     ],
+     "anchors": [
+      "mapping = {\"true\": True, \"1\": True, \"false\": False, \"0\": False}",
+      "Not a valid bool."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35ev_starlette_static_path_traversal",
+   "repository": "starlette",
+   "category": "error_handling_security",
+   "secondary_categories": [],
+   "difficulty": "medium",
+   "query": "How does the static-asset serving component stop a request such as /static/../../etc/passwd, or a symbolic link, from exposing files outside its configured folder? And which HTTP status does a client receive for an unsupported method, a permission problem, an overly long file name or a path containing a null byte?",
+   "required_symbols": [
+    {
+     "file": "starlette/staticfiles.py",
+     "qualified_name": "StaticFiles.lookup_path"
+    },
+    {
+     "file": "starlette/staticfiles.py",
+     "qualified_name": "StaticFiles.get_response"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Each candidate path is resolved with realpath (abspath when follow_symlink is enabled) and skipped if its commonpath with the directory is not the directory itself.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "commonpath",
+       "realpath"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Paths starting with '/' or '\\' (absolute paths) are rejected outright, and the route path is normalised with normpath first.",
+     "evidence": [
+      "e1",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "absolute",
+       "normpath"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "Methods other than GET and HEAD raise HTTPException 405 with an 'Allow: GET, HEAD' header.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "405"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "PermissionError becomes 401; a name-too-long OSError (ENAMETOOLONG) and a ValueError (null bytes) become 404.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "401"
+      ],
+      [
+       "404"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "starlette/responses.py",
+     "qualified_name": "FileResponse.__call__"
+    },
+    {
+     "file": "starlette/staticfiles.py",
+     "qualified_name": "StaticFiles.check_config"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "starlette/staticfiles.py",
+     "lines": [
+      160,
+      174
+     ],
+     "anchors": [
+      "if path.startswith((\"/\", \"\\\\\")):",
+      "os.path.realpath(joined_path)",
+      "os.path.commonpath([full_path, directory]) != str(directory)"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "starlette/staticfiles.py",
+     "lines": [
+      119,
+      136
+     ],
+     "anchors": [
+      "status_code=405",
+      "except PermissionError:",
+      "errno.ENAMETOOLONG",
+      "except ValueError:"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "starlette/staticfiles.py",
+     "lines": [
+      107,
+      113
+     ],
+     "anchors": [
+      "os.path.normpath"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35ev_starlette_permission_guard",
+   "repository": "starlette",
+   "category": "ambiguous_terminology",
+   "secondary_categories": [],
+   "difficulty": "easy",
+   "query": "How can I lock down a view function so that only users holding particular permissions may call it? What does a visitor lacking those permissions get back for an ordinary page, for a page that is configured to send them to a login screen, and for a live socket connection?",
+   "required_symbols": [
+    {
+     "file": "starlette/authentication.py",
+     "qualified_name": "requires"
+    },
+    {
+     "file": "starlette/authentication.py",
+     "qualified_name": "has_required_scope"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Permissions are called scopes; the decorator checks that every requested scope is in conn.auth.scopes (set by authentication middleware).",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "scope"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Without the scopes an HTTPException with status 403 (configurable status_code) is raised.",
+     "evidence": [
+      "e2",
+      "e4"
+     ],
+     "keywords": [
+      [
+       "403"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "With redirect set, the user gets a 303 redirect to the named route with a 'next' query parameter holding the original URL.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "303"
+      ],
+      [
+       "next"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "For WebSocket endpoints the connection is simply closed.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "close"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "starlette/middleware/authentication.py",
+     "qualified_name": "AuthenticationMiddleware.__call__"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "starlette/authentication.py",
+     "lines": [
+      18,
+      22
+     ],
+     "anchors": [
+      "if scope not in conn.auth.scopes:"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "starlette/authentication.py",
+     "lines": [
+      69,
+      75
+     ],
+     "anchors": [
+      "urlencode({\"next\": str(request.url)})",
+      "status_code=303",
+      "raise HTTPException(status_code=status_code)"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "starlette/authentication.py",
+     "lines": [
+      53,
+      56
+     ],
+     "anchors": [
+      "await websocket.close()"
+     ]
+    },
+    {
+     "id": "e4",
+     "file": "starlette/authentication.py",
+     "lines": [
+      25,
+      30
+     ],
+     "anchors": [
+      "status_code: int = 403",
+      "redirect: str | None = None"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35ev_starlette_form_upload_limits",
+   "repository": "starlette",
+   "category": "multi_evidence",
+   "secondary_categories": [],
+   "difficulty": "medium",
+   "query": "When a browser submits a form with file attachments, what limits does the framework enforce on the number of uploaded files, the number of ordinary text inputs and the size of each piece, what are the defaults, and how does breaking one of those limits turn into a response for the client?",
+   "required_symbols": [
+    {
+     "file": "starlette/formparsers.py",
+     "qualified_name": "MultiPartParser.on_part_data"
+    },
+    {
+     "file": "starlette/formparsers.py",
+     "qualified_name": "MultiPartParser.on_headers_finished"
+    },
+    {
+     "file": "starlette/requests.py",
+     "qualified_name": "Request._get_form"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "By default at most 1000 files and 1000 non-file fields are accepted.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "1000"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "max_part_size (default 1 MB) limits the in-memory data of non-file parts; file parts are written to a SpooledTemporaryFile instead of being size-checked this way.",
+     "evidence": [
+      "e1",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "max_part_size",
+       "1 MB",
+       "1MB",
+       "1024 * 1024",
+       "1 MiB"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "Exceeding a limit raises MultiPartException ('Too many files', 'Too many fields' or 'Part exceeded maximum size').",
+     "evidence": [
+      "e1",
+      "e2"
+     ],
+     "keywords": [
+      [
+       "MultiPartException",
+       "Too many",
+       "exceeded maximum"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "Inside a Starlette application the MultiPartException is converted into an HTTPException with status 400.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "400"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "starlette/formparsers.py",
+     "qualified_name": "FormParser.on_field_data"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "starlette/formparsers.py",
+     "lines": [
+      169,
+      176
+     ],
+     "anchors": [
+      "self.max_part_size",
+      "Part exceeded maximum size"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "starlette/formparsers.py",
+     "lines": [
+      207,
+      230
+     ],
+     "anchors": [
+      "Too many files.",
+      "Too many fields.",
+      "SpooledTemporaryFile(max_size=self.spool_max_size)"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "starlette/requests.py",
+     "lines": [
+      270,
+      297
+     ],
+     "anchors": [
+      "max_files: int | float = 1000",
+      "max_fields: int | float = 1000",
+      "max_part_size: int = 1024 * 1024"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35ev_starlette_asgi_spec_disconnect",
+   "repository": "starlette",
+   "category": "change_impact",
+   "secondary_categories": [],
+   "difficulty": "hard",
+   "query": "If our ASGI server were upgraded and started advertising protocol spec version 2.4 instead of 2.3, what would change in how streamed and file responses behave when the client goes away mid-transfer? Which code makes that decision, which cases skip waiting for a disconnect even on older servers, and what exception surfaces when writing to a closed connection fails?",
+   "required_symbols": [
+    {
+     "file": "starlette/responses.py",
+     "qualified_name": "StreamingResponse.__call__"
+    },
+    {
+     "file": "starlette/responses.py",
+     "qualified_name": "FileResponse.__call__"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The spec version is read from scope['asgi']['spec_version'], defaulting to '2.0', and compared with (2, 4).",
+     "evidence": [
+      "e1",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "spec_version",
+       "spec version"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "At 2.4 or newer, StreamingResponse streams directly without a disconnect listener and turns an OSError during sending into ClientDisconnect.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "ClientDisconnect"
+      ],
+      [
+       "OSError"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "Below 2.4 the response runs streaming and a receive loop waiting for 'http.disconnect' concurrently in a task group and cancels the other task when either finishes.",
+     "evidence": [
+      "e1",
+      "e2",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "http.disconnect",
+       "listen_for_disconnect"
+      ],
+      [
+       "cancel",
+       "task group",
+       "task_group"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "FileResponse also sends directly (no disconnect watcher) for HEAD requests, pathsend transfers and non-HTTP scopes.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "HEAD",
+       "pathsend",
+       "header only",
+       "send_header_only"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "starlette/middleware/base.py",
+     "qualified_name": "_StreamingResponse.__call__"
+    },
+    {
+     "file": "starlette/requests.py",
+     "qualified_name": "Request.is_disconnected"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "starlette/responses.py",
+     "lines": [
+      262,
+      285
+     ],
+     "anchors": [
+      "scope.get(\"asgi\", {}).get(\"spec_version\", \"2.0\")",
+      "if spec_version >= (2, 4):",
+      "raise ClientDisconnect()",
+      "create_collapsing_task_group()"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "starlette/responses.py",
+     "lines": [
+      247,
+      251
+     ],
+     "anchors": [
+      "if message[\"type\"] == \"http.disconnect\":"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "starlette/responses.py",
+     "lines": [
+      396,
+      410
+     ],
+     "anchors": [
+      "if scope_type != \"http\" or send_header_only or send_pathsend or spec_version >= (2, 4):",
+      "task_group.cancel_scope.cancel()"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35ev_starlette_gzip_passthrough",
+   "repository": "starlette",
+   "category": "large_function",
+   "secondary_categories": [],
+   "difficulty": "hard",
+   "query": "Clients that advertise gzip support sometimes still receive uncompressed bodies from the compression middleware. In the logic that inspects each outgoing message, which cases are deliberately passed through unchanged, what are the default thresholds and excluded media types, and when compression does happen, how are the response headers rewritten for one-shot versus streamed bodies?",
+   "required_symbols": [
+    {
+     "file": "starlette/middleware/gzip.py",
+     "qualified_name": "IdentityResponder.send_with_compression"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Responses that already have a Content-Encoding header or have status 206 (partial content) are sent through unchanged.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "content-encoding",
+       "content_encoding"
+      ],
+      [
+       "206",
+       "partial"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Responses whose media type matches the exclusion list (e.g. images, zip/gzip, text/event-stream, audio/* and video/* wildcards) are not compressed.",
+     "evidence": [
+      "e1",
+      "e4"
+     ],
+     "keywords": [
+      [
+       "exclu"
+      ],
+      [
+       "event-stream",
+       "image/",
+       "audio/*",
+       "video/*",
+       "image"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "A single-message body smaller than minimum_size (default 500 bytes) is sent uncompressed.",
+     "evidence": [
+      "e2",
+      "e5"
+     ],
+     "keywords": [
+      [
+       "minimum_size",
+       "500"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "When compressed, Vary: Accept-Encoding and Content-Encoding are set; Content-Length is updated for one-shot bodies but removed for streamed bodies (or when trailers are used).",
+     "evidence": [
+      "e2",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "Vary"
+      ],
+      [
+       "Content-Length"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "starlette/middleware/gzip.py",
+     "qualified_name": "GZipResponder.apply_compression"
+    },
+    {
+     "file": "starlette/middleware/gzip.py",
+     "qualified_name": "GZipMiddleware.__call__"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "starlette/middleware/gzip.py",
+     "lines": [
+      106,
+      126
+     ],
+     "anchors": [
+      "self.partial_response = message[\"status\"] == 206",
+      "self.content_type_is_excluded = not media_types.isdisjoint(self.exclude_content_types)",
+      "\"content-encoding\" in headers"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "starlette/middleware/gzip.py",
+     "lines": [
+      131,
+      147
+     ],
+     "anchors": [
+      "headers.add_vary_header(\"Accept-Encoding\")",
+      "headers[\"Content-Length\"] = str(len(body))"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "starlette/middleware/gzip.py",
+     "lines": [
+      152,
+      160
+     ],
+     "anchors": [
+      "del headers[\"Content-Length\"]"
+     ]
+    },
+    {
+     "id": "e4",
+     "file": "starlette/middleware/gzip.py",
+     "lines": [
+      13,
+      27
+     ],
+     "anchors": [
+      "\"text/event-stream\",",
+      "\"image/png\","
+     ]
+    },
+    {
+     "id": "e5",
+     "file": "starlette/middleware/gzip.py",
+     "lines": [
+      49,
+      59
+     ],
+     "anchors": [
+      "compresslevel: int = 9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35ev_starlette_cors_subdomain_wildcard",
+   "repository": "starlette",
+   "category": "insufficient_evidence",
+   "secondary_categories": [],
+   "difficulty": "medium",
+   "query": "Can I list an allowed origin with a subdomain wildcard such as https://*.example.com in the cross-origin settings so that every subdomain is accepted automatically? If that is not how it works, what exactly does the middleware compare the request's Origin header against, what alternative option exists, and what does a rejected preflight request receive?",
+   "required_symbols": [
+    {
+     "file": "starlette/middleware/cors.py",
+     "qualified_name": "CORSMiddleware.is_allowed_origin"
+    },
+    {
+     "file": "starlette/middleware/cors.py",
+     "qualified_name": "CORSMiddleware.preflight_response"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Glob-style subdomain wildcards in allow_origins are not supported: apart from the literal '*', an origin is accepted only by exact membership in the list.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "not supported",
+       "exact",
+       "literal",
+       "membership",
+       "not a pattern",
+       "no wildcard",
+       "does not support",
+       "doesn't support",
+       "isn't supported",
+       "not interpreted"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Only a bare '*' entry enables allow_all_origins, accepting any origin.",
+     "evidence": [
+      "e1",
+      "e2"
+     ],
+     "keywords": [
+      [
+       "allow_all_origins",
+       "all origins",
+       "any origin"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "The supported alternative is allow_origin_regex, compiled once and matched with fullmatch against the Origin.",
+     "evidence": [
+      "e1",
+      "e2"
+     ],
+     "keywords": [
+      [
+       "allow_origin_regex"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "A preflight with a disallowed origin gets a 400 plain-text 'Disallowed CORS origin' response.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "400",
+       "Disallowed CORS"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "starlette/middleware/trustedhost.py",
+     "qualified_name": "TrustedHostMiddleware.__call__"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "starlette/middleware/cors.py",
+     "lines": [
+      93,
+      100
+     ],
+     "anchors": [
+      "if self.allow_all_origins:",
+      "self.allow_origin_regex.fullmatch(origin)"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "starlette/middleware/cors.py",
+     "lines": [
+      31,
+      35
+     ],
+     "anchors": [
+      "re.compile(allow_origin_regex)"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "starlette/middleware/cors.py",
+     "lines": [
+      141,
+      145
+     ],
+     "anchors": [
+      "failure_text = \"Disallowed CORS \" + \", \".join(failures)",
+      "status_code=400"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35ev_click_program_name_detection",
+   "repository": "click",
+   "category": "natural_language_discovery",
+   "secondary_categories": [],
+   "difficulty": "easy",
+   "query": "When I run my command-line tool through the interpreter's module flag, the usage line in the help output shows something like 'python -m mypkg.cli' instead of a script file name. How does the library work out which program name to display when the application does not pass one explicitly, and how does it tell a run file apart from a run module?",
+   "required_symbols": [
+    {
+     "file": "click/utils.py",
+     "qualified_name": "_detect_program_name"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The __package__ attribute of the __main__ module decides whether a file or a module was executed.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "__package__"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "When a file was executed, the base name of sys.argv[0] is returned.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "basename",
+       "file name",
+       "filename"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "For module execution it returns 'python -m <package>' and appends the submodule name unless the file is __main__.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "python -m"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "The detection only runs in the command entry point when prog_name is None.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "prog_name"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "click/testing.py",
+     "qualified_name": "CliRunner.get_default_prog_name"
+    },
+    {
+     "file": "click/core.py",
+     "qualified_name": "Context.command_path"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "click/utils.py",
+     "lines": [
+      550,
+      602
+     ],
+     "anchors": [
+      "getattr(_main, \"__package__\", None) in {None, \"\"}",
+      "return os.path.basename(path)",
+      "if name != \"__main__\":"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "click/core.py",
+     "lines": [
+      1542,
+      1543
+     ],
+     "anchors": [
+      "_detect_program_name()"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35ev_click_envvar_multi_value_split",
+   "repository": "click",
+   "category": "bug_localization",
+   "secondary_categories": [],
+   "difficulty": "hard",
+   "query": "I configured an option that accepts several values to also read from an environment variable. Setting the variable to 'a,b' yields one single value 'a,b', 'a b' yields two values, and for file-path options the pieces are separated by a colon instead. Where is the logic that decides how the environment string is broken into separate values, and when is the splitting applied at all?",
+   "required_symbols": [
+    {
+     "file": "click/core.py",
+     "qualified_name": "Option.value_from_envvar"
+    },
+    {
+     "file": "click/types.py",
+     "qualified_name": "ParamType.split_envvar_value"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Splitting is applied only when the option has nargs != 1 or multiple=True; otherwise the raw string is used.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "multiple",
+       "nargs"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "The default envvar_list_splitter is None, so values are split on whitespace (commas are not separators).",
+     "evidence": [
+      "e2",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "whitespace"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "Path and File types override the splitter with os.path.pathsep (':' on Unix, ';' on Windows).",
+     "evidence": [
+      "e2",
+      "e4"
+     ],
+     "keywords": [
+      [
+       "pathsep",
+       "path separator"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "For multiple options with nargs > 1 the split values are grouped into tuples with batch().",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "batch",
+       "tuples"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "click/core.py",
+     "qualified_name": "Parameter.resolve_envvar_value"
+    },
+    {
+     "file": "click/core.py",
+     "qualified_name": "Context._default_map_has"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "click/core.py",
+     "lines": [
+      3616,
+      3623
+     ],
+     "anchors": [
+      "value_depth = (self.nargs != 1) + bool(self.multiple)",
+      "self.type.split_envvar_value(rv)",
+      "batch(multi_rv, self.nargs)"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "click/types.py",
+     "lines": [
+      100,
+      106
+     ],
+     "anchors": [
+      "`None`",
+      "os.path.pathsep"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "click/types.py",
+     "lines": [
+      205,
+      213
+     ],
+     "anchors": [
+      "whitespace splits"
+     ]
+    },
+    {
+     "id": "e4",
+     "file": "click/types.py",
+     "lines": [
+      1095,
+      1095
+     ],
+     "anchors": [
+      "os.path.pathsep"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35ev_click_completion_request_flow",
+   "repository": "click",
+   "category": "cross_module_trace",
+   "secondary_categories": [],
+   "difficulty": "hard",
+   "query": "When my shell's tab-completion script calls my program, an environment variable tells it to produce candidate words instead of running the command. Trace how that request travels from the command's entry point into the completion module and down to the code that works out which subcommand or parameter supplies the candidates. Also explain how the variable's name is derived from the program name.",
+   "required_symbols": [
+    {
+     "file": "click/core.py",
+     "qualified_name": "Command._main_shell_completion"
+    },
+    {
+     "file": "click/shell_completion.py",
+     "qualified_name": "shell_complete"
+    },
+    {
+     "file": "click/shell_completion.py",
+     "qualified_name": "ShellComplete.get_completions"
+    },
+    {
+     "file": "click/shell_completion.py",
+     "qualified_name": "_resolve_context"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The variable defaults to _<PROG_NAME>_COMPLETE in upper case, with dashes and dots replaced by underscores.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "_COMPLETE"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "The variable value is split into shell name and instruction; 'source' prints the script and 'complete' prints completions.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "source"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "Contexts are rebuilt with resilient_parsing=True so parsing does not fail or prompt.",
+     "evidence": [
+      "e4"
+     ],
+     "keywords": [
+      [
+       "resilient_parsing",
+       "resilient"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "get_completions resolves the context, finds the object for the incomplete value and calls its shell_complete method.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "shell_complete"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "click/core.py",
+     "qualified_name": "Group.shell_complete"
+    },
+    {
+     "file": "click/shell_completion.py",
+     "qualified_name": "BashComplete.get_completion_args"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "click/core.py",
+     "lines": [
+      1637,
+      1649
+     ],
+     "anchors": [
+      "f\"_{complete_name}_COMPLETE\".upper()",
+      "os.environ.get(complete_var)"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "click/shell_completion.py",
+     "lines": [
+      38,
+      52
+     ],
+     "anchors": [
+      "get_completion_class(shell)",
+      "if instruction == \"source\":"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "click/shell_completion.py",
+     "lines": [
+      363,
+      365
+     ],
+     "anchors": [
+      "_resolve_incomplete(ctx, args, incomplete)"
+     ]
+    },
+    {
+     "id": "e4",
+     "file": "click/shell_completion.py",
+     "lines": [
+      705,
+      706
+     ],
+     "anchors": [
+      "resilient_parsing"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35ev_click_auto_envvar_prefix_names",
+   "repository": "click",
+   "category": "configuration_runtime",
+   "secondary_categories": [],
+   "difficulty": "medium",
+   "query": "I passed a prefix for automatic environment variables when starting my top-level group, and options of nested subcommands can now be set through variables, but I cannot predict the exact variable names. How are the names built for nested subcommands and their options, what happens to dashes, and does an explicitly configured variable on an option take priority?",
+   "required_symbols": [
+    {
+     "file": "click/core.py",
+     "qualified_name": "Context.__init__"
+    },
+    {
+     "file": "click/core.py",
+     "qualified_name": "Option.resolve_envvar_value"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "A subcommand's prefix is the parent's prefix plus '_' plus the subcommand's info name in upper case.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "info_name",
+       "subcommand name",
+       "command name"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Dashes in the prefix are replaced by underscores.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "underscore",
+       "replace"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "The option's explicitly configured envvar is checked first; the automatic name is only a fallback.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "first",
+       "fallback",
+       "super()"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "The automatic variable is PREFIX_<OPTION NAME UPPER> and is skipped when allow_from_autoenv is False.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "allow_from_autoenv"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "click/core.py",
+     "qualified_name": "Parameter.resolve_envvar_value"
+    },
+    {
+     "file": "click/core.py",
+     "qualified_name": "Context.find_root"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "click/core.py",
+     "lines": [
+      478,
+      496
+     ],
+     "anchors": [
+      "f\"{parent.auto_envvar_prefix}_{self.info_name.upper()}\"",
+      "auto_envvar_prefix.replace(\"-\", \"_\")"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "click/core.py",
+     "lines": [
+      3565,
+      3577
+     ],
+     "anchors": [
+      "self.allow_from_autoenv",
+      "f\"{ctx.auto_envvar_prefix}_{self.name.upper()}\""
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35ev_click_hidden_input_error_masking",
+   "repository": "click",
+   "category": "error_handling_security",
+   "secondary_categories": [],
+   "difficulty": "medium",
+   "query": "When my tool asks the user for a password with typing hidden and the entered text fails type validation (for example it must be an integer), the printed error must not reveal the secret. How does the interactive input code report such a conversion failure for hidden input, what replaces the secret in the message, and how does it avoid masking unrelated parts of the message?",
+   "required_symbols": [
+    {
+     "file": "click/termui.py",
+     "qualified_name": "_mask_hidden_input"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "A UsageError from the value conversion is caught, an 'Error:' message is echoed and the user is asked again.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "UsageError"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "The secret is replaced with the fixed mask '***'.",
+     "evidence": [
+      "e1",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "***"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "Both the repr() form and the raw value of the input are masked.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "repr"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "The raw value is matched with word-boundary lookarounds so a value like '1' is not masked inside '10'.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "boundary",
+       "lookaround",
+       "lookbehind",
+       "lookahead"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "click/termui.py",
+     "qualified_name": "confirm"
+    },
+    {
+     "file": "click/termui.py",
+     "qualified_name": "hidden_prompt_func"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "click/termui.py",
+     "lines": [
+      61,
+      76
+     ],
+     "anchors": [
+      "message.replace(repr(value), _HIDDEN_INPUT_MASK)",
+      "(?<!\\w){re.escape(value)}(?!\\w)"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "click/termui.py",
+     "lines": [
+      272,
+      276
+     ],
+     "anchors": [
+      "except UsageError as e:",
+      "_mask_hidden_input(e.message, value) if hide_input else e.message"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "click/termui.py",
+     "lines": [
+      58,
+      58
+     ],
+     "anchors": [
+      "'***'"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35ev_click_help_text_wrap_width",
+   "repository": "click",
+   "category": "ambiguous_terminology",
+   "secondary_categories": [],
+   "difficulty": "medium",
+   "query": "Our help screens wrap lines at a fairly narrow column even when the terminal window is very wide. What decides the line length used when the help page is rendered, what is the default upper limit, and how can an application widen it for all of its subcommands?",
+   "required_symbols": [
+    {
+     "file": "click/formatting.py",
+     "qualified_name": "HelpFormatter.__init__"
+    },
+    {
+     "file": "click/core.py",
+     "qualified_name": "Context.make_formatter"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The default maximum width is 80 columns.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "80"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Without an explicit width, the width is min(terminal columns, max width) minus 2, but at least 50.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "get_terminal_size",
+       "terminal size",
+       "columns"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "The context passes terminal_width and max_content_width to the formatter, so raising max_content_width (e.g. via context settings) widens help.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "max_content_width"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "Child contexts inherit max_content_width from their parent when not set.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "parent",
+       "inherit"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "click/formatting.py",
+     "qualified_name": "wrap_text"
+    },
+    {
+     "file": "click/core.py",
+     "qualified_name": "Command.format_help"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "click/formatting.py",
+     "lines": [
+      134,
+      142
+     ],
+     "anchors": [
+      "max_width = 80",
+      "width = FORCED_WIDTH",
+      "shutil.get_terminal_size().columns"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "click/core.py",
+     "lines": [
+      648,
+      649
+     ],
+     "anchors": [
+      "self.max_content_width"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "click/core.py",
+     "lines": [
+      419,
+      424
+     ],
+     "anchors": [
+      "parent.max_content_width"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35ev_click_value_source_precedence",
+   "repository": "click",
+   "category": "multi_evidence",
+   "secondary_categories": [],
+   "difficulty": "hard",
+   "query": "An option can get its value from the command line, from an environment variable, from a defaults mapping attached to the context, or from its own declared default. Which of these wins when several are present, how can my command later find out where the final value came from, and is the deprecation warning for a deprecated option also printed when the value only comes from a default?",
+   "required_symbols": [
+    {
+     "file": "click/core.py",
+     "qualified_name": "Parameter.consume_value"
+    },
+    {
+     "file": "click/core.py",
+     "qualified_name": "ParameterSource"
+    },
+    {
+     "file": "click/core.py",
+     "qualified_name": "Parameter.handle_parse_result"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Precedence is command line, then environment variable, then the context default_map, then the parameter default.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "environment",
+       "envvar"
+      ],
+      [
+       "default_map"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "ParameterSource is an IntEnum ordered from most explicit (PROMPT, COMMANDLINE) to least explicit (DEFAULT), so sources can be compared.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "ParameterSource"
+      ],
+      [
+       "IntEnum",
+       "ordered",
+       "compar"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "The source is recorded with set_parameter_source and can be read with get_parameter_source.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "get_parameter_source",
+       "set_parameter_source"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "The deprecation warning is only shown when the source is more explicit than DEFAULT_MAP, not for defaults.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "DEFAULT_MAP"
+      ],
+      [
+       "deprecat"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "click/core.py",
+     "qualified_name": "Option.consume_value"
+    },
+    {
+     "file": "click/core.py",
+     "qualified_name": "Context._default_map_has"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "click/core.py",
+     "lines": [
+      2532,
+      2564
+     ],
+     "anchors": [
+      "ParameterSource.ENVIRONMENT",
+      "ctx.lookup_default(self.name)",
+      "self.get_default(ctx)"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "click/core.py",
+     "lines": [
+      201,
+      209
+     ],
+     "anchors": [
+      "COMMANDLINE = enum.auto()",
+      "DEFAULT_MAP = enum.auto()"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "click/core.py",
+     "lines": [
+      2786,
+      2807
+     ],
+     "anchors": [
+      "ctx.set_parameter_source(self.name, source)",
+      "source < ParameterSource.DEFAULT_MAP"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35ev_click_token_normalization_impact",
+   "repository": "click",
+   "category": "change_impact",
+   "secondary_categories": [],
+   "difficulty": "hard",
+   "query": "Suppose I configure a function on the context that rewrites every user-typed token, for example lower-casing it. Which parts of argument handling would change behaviour (option flags, subcommand names, fixed-choice values), in what order are the raw and rewritten forms tried, and would nested subcommands pick up the same function automatically?",
+   "required_symbols": [
+    {
+     "file": "click/parser.py",
+     "qualified_name": "_normalize_opt"
+    },
+    {
+     "file": "click/core.py",
+     "qualified_name": "Group.resolve_command"
+    },
+    {
+     "file": "click/types.py",
+     "qualified_name": "Choice.normalize_choice"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "For options the prefix (- or --) is split off and the function is applied to the remaining name.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "_normalize_opt",
+       "prefix"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "For subcommands the raw name is looked up first and the normalized name is only tried as a fallback.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "get_command"
+      ],
+      [
+       "first",
+       "fallback",
+       "exact",
+       "only if"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "Choice values are normalized with the function, then casefolded when case_sensitive is False.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "casefold",
+       "case_sensitive",
+       "case-insensitive",
+       "case insensitive"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "Child contexts inherit token_normalize_func from their parent.",
+     "evidence": [
+      "e4"
+     ],
+     "keywords": [
+      [
+       "parent",
+       "inherit"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "click/parser.py",
+     "qualified_name": "_split_opt"
+    },
+    {
+     "file": "click/core.py",
+     "qualified_name": "CommandCollection.get_command"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "click/parser.py",
+     "lines": [
+      120,
+      124
+     ],
+     "anchors": [
+      "prefix, opt = _split_opt(opt)"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "click/core.py",
+     "lines": [
+      2094,
+      2111
+     ],
+     "anchors": [
+      "if cmd is None and ctx.token_normalize_func is not None:"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "click/types.py",
+     "lines": [
+      416,
+      424
+     ],
+     "anchors": [
+      "ctx.token_normalize_func(normed_value)",
+      "normed_value.casefold()"
+     ]
+    },
+    {
+     "id": "e4",
+     "file": "click/core.py",
+     "lines": [
+      466,
+      471
+     ],
+     "anchors": [
+      "parent.token_normalize_func"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35ev_click_version_flag_detection",
+   "repository": "click",
+   "category": "large_function",
+   "secondary_categories": [],
+   "difficulty": "medium",
+   "query": "My CLI has a flag for printing its version, added through the library's decorator without passing a version string. Running it fails with an error saying the name 'is not installed'. How does the decorator figure out which installed distribution to query, what fallback does it try when the name does not match a distribution, and in which situations does it raise an error instead of printing?",
+   "required_symbols": [
+    {
+     "file": "click/decorators.py",
+     "qualified_name": "version_option"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Without package_name it inspects the caller's stack frame globals (__name__, or __package__ when run as __main__) and keeps the top-level name.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "frame",
+       "stack",
+       "f_globals",
+       "inspect"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "The version is read with importlib.metadata.version for that package name.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "importlib"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "On PackageNotFoundError it maps the import name to distributions with packages_distributions() and uses the single match.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "packages_distributions"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "It raises RuntimeError when several distributions match, none match, or no version can be determined.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "RuntimeError"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "click/decorators.py",
+     "qualified_name": "custom_version_option"
+    },
+    {
+     "file": "click/decorators.py",
+     "qualified_name": "help_option"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "click/decorators.py",
+     "lines": [
+      482,
+      497
+     ],
+     "anchors": [
+      "f_globals.get(\"__name__\")",
+      "f_globals.get(\"__package__\")"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "click/decorators.py",
+     "lines": [
+      514,
+      539
+     ],
+     "anchors": [
+      "packages_distributions()",
+      "Pass 'package_name' to disambiguate.",
+      "is not installed. Try passing"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s35ev_click_long_option_abbreviation",
+   "repository": "click",
+   "category": "insufficient_evidence",
+   "secondary_categories": [],
+   "difficulty": "medium",
+   "query": "Can users of my CLI type a shortened but unambiguous prefix of a long flag, for example the first few letters of the full name, the way some argument parsers accept abbreviations? If that is not possible, what happens when an unrecognised double-dash flag is given, and does the resulting error help the user find the intended flag?",
+   "required_symbols": [
+    {
+     "file": "click/parser.py",
+     "qualified_name": "_OptionParser._match_long_opt"
+    },
+    {
+     "file": "click/exceptions.py",
+     "qualified_name": "NoSuchOption.__init__"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Prefix abbreviation of long options is not supported: the (normalized) name must match exactly in the long-option table.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "not supported",
+       "no prefix",
+       "exact",
+       "does not support",
+       "not possible"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "An unknown long option raises NoSuchOption ('No such option').",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "NoSuchOption",
+       "No such option"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "The error suggests similar names using difflib.get_close_matches ('Did you mean').",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "get_close_matches",
+       "difflib",
+       "Did you mean"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "Only arguments without a two-character prefix like '--' fall back to short-option matching; '--' arguments raise directly unless unknown options are ignored.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "short"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "click/core.py",
+     "qualified_name": "Group.resolve_command"
+    },
+    {
+     "file": "click/exceptions.py",
+     "qualified_name": "NoSuchCommand.__init__"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "click/parser.py",
+     "lines": [
+      366,
+      367
+     ],
+     "anchors": [
+      "self._long_opt"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "click/exceptions.py",
+     "lines": [
+      254,
+      260
+     ],
+     "anchors": [
+      "get_close_matches(option_name, possibilities)"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "click/parser.py",
+     "lines": [
+      493,
+      498
+     ],
+     "anchors": [
+      "self._match_short_opt(arg, state)"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "schema": "stage35-execution-manifest/1",
+ "created": "2026-12-27T23:36+03:00",
+ "dataset": {
+  "file": "benchmarks/grounded_tasks_stage35_eval.json",
+  "sha256": "ecb33bf8fc74c6ee3574f8eb1128b31c1bb44ac38e40bfa0fb43f30de608f6ad",
+  "specs": {
+   "eval_httpx.json": "265219329004f9a325e592f87969307fb7de83322b78614b9541ce0e6b780eaa",
+   "eval_starlette.json": "f6195b6bb215c8fe0cb08369b9f2a050728d2e93b09ea90af26522135a409ee5",
+   "eval_click.json": "4fe446b044b8a4efa85f9b3d2d0904547caed7e8e0aca7c947168f28c6a0218c",
+   "selection.json": "0f1576749be6b6694d6ef9041aa22693d525e183bdbaa5e193706525680ec72e",
+   "selected_specs.json": "52b57ef612f5a6b255646aaff36b4cdbd6d545283e10097343568e33f5bc67eb",
+   "AUTHOR_INSTRUCTIONS.md": "b95b99be13425de9667d19d7bf14b7641b14528f39eb9d8f5fb988d334548a1d"
+  }
+ },
+ "corpora": {
+  "httpx": [
+   "~/AI/corpora/httpx-0.29.0",
+   "37eb6c12d2c6488b832568480488088b03288cb5"
+  ],
+  "starlette": [
+   "~/AI/corpora/starlette-1.10.0",
+   "6ef2e4ce0fcafd9dd2a7e02e289645d4cbf72586"
+  ],
+  "click": [
+   "~/AI/corpora/click-8.5.1",
+   "f108ea88eb851e2308e33d6093917bd817697e91"
+  ]
+ },
+ "models": {
+  "qwen3.5:4b": "Q4_K_M",
+  "qwen3:8b": "Q4_K_M (downloaded 2026-12-27)",
+  "qwen3:4b": "judge",
+  "nomic-embed-text:latest": "embeddings"
+ },
+ "protocol": "STAGE35_EVALUATION_PROTOCOL_TR.md",
+ "confirmatory_cells": [
+  [
+   "qwen3.5:4b",
+   "N",
+   10
+  ],
+  [
+   "qwen3.5:4b",
+   "N",
+   30
+  ],
+  [
+   "qwen3.5:4b",
+   "P",
+   30
+  ],
+  [
+   "qwen3:8b",
+   "N",
+   30
+  ],
+  [
+   "qwen3:8b",
+   "P",
+   30
+  ]
+ ],
+ "outputs": {
+  "agent": "benchmarks/results/stage35/agent-confirm-20261227.jsonl",
+  "offline": "benchmarks/results/stage35/offline-confirm-20261227.json",
+  "judge": "benchmarks/results/stage35/judge-confirm-20261227.jsonl"
+ },
+ "exploratory": {
+  "agent": "benchmarks/results/stage35/agent-explore-4b-20261227.jsonl"
+ }
+}

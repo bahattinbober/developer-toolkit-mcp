@@ -1,0 +1,1501 @@
+{
+  "repository": "starlette",
+  "author_notes": "Twelve tasks over Starlette 1.10.0 (corpus ~/AI/corpora/starlette-1.10.0, source under starlette/), written by reading the source only. Topics are spread across routing, sessions, exception handling, the request body limit, config, static files, authentication, form parsing, response streaming, GZip, CORS and trusted hosts so that no two tasks share the same deciding code region except where a cross-module trace legitimately revisits the middleware stack builder. Queries avoid symbol and file names; keywords favour identifiers and status codes. The insufficient_evidence task asks for glob subdomain wildcards in CORS allow_origins, which the code does not support (exact membership plus allow_origin_regex); TrustedHostMiddleware, which does support '*.domain' patterns, is its hard negative.",
+  "tasks": [
+    {
+      "id": "s35ev_starlette_trailing_slash_redirect",
+      "repository": "starlette",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "difficulty": "easy",
+      "query": "When a client requests a URL that differs from a defined route only by a trailing slash, the framework sometimes answers with a redirect instead of a not-found error. Where is that decided, which conditions must hold for the redirect to happen, what status code does the redirect use, and what happens when neither form of the path matches any route?",
+      "required_symbols": [
+        {
+          "file": "starlette/routing.py",
+          "qualified_name": "Router.app"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "starlette/routing.py",
+          "start": "route_path = get_route_path(scope)",
+          "end": "await self.default(scope, receive, send)",
+          "within": "async def app(self, scope: Scope, receive: Receive, send: Send) -> None:",
+          "anchors": [
+            "self.redirect_slashes",
+            "rstrip(\"/\")",
+            "RedirectResponse(url=str(redirect_url))"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "starlette/responses.py",
+          "start": "class RedirectResponse(Response):",
+          "end": "status_code: int = 307,",
+          "anchors": [
+            "307"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "The redirect is only attempted for HTTP requests, when the router's redirect_slashes option is enabled (default True) and the path is not the root '/'.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "redirect_slashes"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "The router builds a copy of the scope with the trailing slash removed (if present) or appended (if absent) and re-runs matching against all routes.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "slash"
+            ],
+            [
+              "strip",
+              "remov",
+              "append",
+              "add",
+              "toggl"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "If any route matches the altered path (full or partial), a RedirectResponse to that URL is sent; RedirectResponse defaults to status 307.",
+          "evidence": [
+            "e1",
+            "e2"
+          ],
+          "keywords": [
+            [
+              "RedirectResponse",
+              "307"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "Otherwise the router's default app is called, which is not_found (404) unless a custom default was supplied.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "default",
+              "not_found",
+              "404"
+            ]
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "starlette/staticfiles.py",
+          "qualified_name": "StaticFiles.get_response"
+        },
+        {
+          "file": "starlette/routing.py",
+          "qualified_name": "Mount.matches"
+        }
+      ]
+    },
+    {
+      "id": "s35ev_starlette_session_cookie_reset",
+      "repository": "starlette",
+      "category": "bug_localization",
+      "secondary_categories": [],
+      "difficulty": "medium",
+      "query": "After we rotated the application's secret key, and also when users stay away for a couple of weeks, they appear logged out: the server silently treats them as having no stored state and raises no error. Where is the incoming cookie verified, which conditions produce an empty state, and in which cases does the server send a new cookie back or clear the old one?",
+      "required_symbols": [
+        {
+          "file": "starlette/middleware/sessions.py",
+          "qualified_name": "SessionMiddleware.__call__"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "starlette/middleware/sessions.py",
+          "start": "if self.session_cookie in connection.cookies:",
+          "end": "await self.app(scope, receive, send_wrapper)",
+          "anchors": [
+            "self.signer.unsign(data, max_age=self.max_age)",
+            "except BadSignature:",
+            "if session.modified and session:",
+            "01 Jan 1970"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "starlette/middleware/sessions.py",
+          "start": "max_age: int | None = 14 * 24 * 60 * 60",
+          "end": "self.signer = itsdangerous.TimestampSigner(str(secret_key))",
+          "anchors": [
+            "TimestampSigner"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "The cookie is verified with an itsdangerous TimestampSigner built from the secret key, passing max_age (default 14 days), so old or differently-signed cookies fail.",
+          "evidence": [
+            "e1",
+            "e2"
+          ],
+          "keywords": [
+            [
+              "unsign",
+              "TimestampSigner",
+              "signer"
+            ],
+            [
+              "max_age",
+              "14 days",
+              "14 * 24",
+              "1209600",
+              "two weeks"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "A BadSignature (wrong key or expired timestamp) is caught and replaced by a fresh empty Session without raising.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "BadSignature"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "A Set-Cookie header with the signed, base64 JSON data is only added when the session was modified and is non-empty.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "modified"
+            ],
+            [
+              "Set-Cookie"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "If a previously non-empty session was modified to empty, the cookie is overwritten with 'null' and an expiry in 1970 to delete it.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "null",
+              "1970",
+              "expire"
+            ]
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "starlette/middleware/authentication.py",
+          "qualified_name": "AuthenticationMiddleware.__call__"
+        },
+        {
+          "file": "starlette/middleware/sessions.py",
+          "qualified_name": "Session.mark_modified"
+        }
+      ]
+    },
+    {
+      "id": "s35ev_starlette_exception_handler_flow",
+      "repository": "starlette",
+      "category": "cross_module_trace",
+      "secondary_categories": [],
+      "difficulty": "hard",
+      "query": "I registered custom error handlers when constructing the application: some keyed by an HTTP status code, some by exception class, and one for code 500. How do these registrations travel from the application object down to the code that catches exceptions raised by endpoints, in what order is a matching handler looked up, and what happens if the response had already begun?",
+      "required_symbols": [
+        {
+          "file": "starlette/applications.py",
+          "qualified_name": "Starlette.build_middleware_stack"
+        },
+        {
+          "file": "starlette/middleware/exceptions.py",
+          "qualified_name": "ExceptionMiddleware.__call__"
+        },
+        {
+          "file": "starlette/_exception_handler.py",
+          "qualified_name": "wrap_app_handling_exceptions"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "starlette/applications.py",
+          "start": "for key, value in self.exception_handlers.items():",
+          "end": "middleware.append(Middleware(ExceptionMiddleware, handlers=exception_handlers, debug=debug))",
+          "anchors": [
+            "if key in (500, Exception):",
+            "ServerErrorMiddleware, handler=error_handler"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "starlette/middleware/exceptions.py",
+          "start": "scope[\"starlette.exception_handlers\"] = (",
+          "end": "await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)",
+          "anchors": [
+            "self._exception_handlers",
+            "self._status_handlers"
+          ]
+        },
+        {
+          "id": "e3",
+          "file": "starlette/_exception_handler.py",
+          "start": "exception_handlers, status_handlers = conn.scope[\"starlette.exception_handlers\"]",
+          "end": "raise RuntimeError(\"Caught handled exception, but response already started.\") from exc",
+          "anchors": [
+            "handler = status_handlers.get(exc.status_code)",
+            "handler = _lookup_exception_handler(exception_handlers, exc)"
+          ]
+        },
+        {
+          "id": "e4",
+          "file": "starlette/_exception_handler.py",
+          "start": "def _lookup_exception_handler",
+          "end": "return None",
+          "anchors": [
+            "type(exc).__mro__"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "Handlers keyed by 500 or Exception are split off and given to ServerErrorMiddleware, the outermost middleware; all others go to ExceptionMiddleware, the innermost.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "ServerErrorMiddleware"
+            ],
+            [
+              "500"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "ExceptionMiddleware stores its exception and status handler dicts in the scope under 'starlette.exception_handlers', which the per-request wrapper reads back.",
+          "evidence": [
+            "e2",
+            "e3"
+          ],
+          "keywords": [
+            [
+              "starlette.exception_handlers"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "For HTTPException, a handler for its status code is tried first; otherwise the exception's class hierarchy (MRO) is walked to find a class-keyed handler; with none the exception is re-raised.",
+          "evidence": [
+            "e3",
+            "e4"
+          ],
+          "keywords": [
+            [
+              "status"
+            ],
+            [
+              "__mro__",
+              "mro",
+              "base class",
+              "parent class",
+              "inheritance",
+              "hierarchy"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "If the response had already started, a RuntimeError ('Caught handled exception, but response already started.') is raised instead of calling the handler.",
+          "evidence": [
+            "e3"
+          ],
+          "keywords": [
+            [
+              "RuntimeError",
+              "already started"
+            ]
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "starlette/middleware/errors.py",
+          "qualified_name": "ServerErrorMiddleware.error_response"
+        },
+        {
+          "file": "starlette/routing.py",
+          "qualified_name": "request_response"
+        }
+      ]
+    },
+    {
+      "id": "s35ev_starlette_body_size_limit_layers",
+      "repository": "starlette",
+      "category": "cross_module_trace",
+      "secondary_categories": [],
+      "difficulty": "hard",
+      "query": "Our application sets an upload size cap globally, and one individual route sets a different, larger cap. Trace how each setting gets installed around the handler and how the nested limits interact at runtime: which cap finally applies to that route, when is a request rejected before any of its body is read, and what status and text does the client receive?",
+      "required_symbols": [
+        {
+          "file": "starlette/applications.py",
+          "qualified_name": "Starlette.build_middleware_stack"
+        },
+        {
+          "file": "starlette/routing.py",
+          "qualified_name": "Route.__init__"
+        },
+        {
+          "file": "starlette/middleware/body_limit.py",
+          "qualified_name": "RequestBodyLimitResponder.__call__"
+        },
+        {
+          "file": "starlette/middleware/body_limit.py",
+          "qualified_name": "RequestBodyLimitResponder.receive_with_limit"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "starlette/applications.py",
+          "start": "if self.max_body_size is not None:",
+          "end": "middleware.append(Middleware(RequestBodyLimitMiddleware",
+          "within": "def build_middleware_stack",
+          "anchors": [
+            "max_body_size=self.max_body_size"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "starlette/routing.py",
+          "start": "if max_body_size is not None:",
+          "end": "self.app = RequestBodyLimitMiddleware(self.app, max_body_size=max_body_size)",
+          "within": "class Route(BaseRoute):",
+          "anchors": [
+            "RequestBodyLimitMiddleware"
+          ]
+        },
+        {
+          "id": "e3",
+          "file": "starlette/middleware/body_limit.py",
+          "start": "active_responder = cast(",
+          "end": "return await self.app(scope, receive, send)",
+          "anchors": [
+            "active_responder.max_body_size = self.max_body_size"
+          ]
+        },
+        {
+          "id": "e4",
+          "file": "starlette/middleware/body_limit.py",
+          "start": "async def receive_with_limit",
+          "end": "return message",
+          "anchors": [
+            "self.content_length > self.max_body_size",
+            "self.total_size += len("
+          ]
+        },
+        {
+          "id": "e5",
+          "file": "starlette/middleware/body_limit.py",
+          "start": "except _RequestBodyTooLarge:",
+          "end": "await response(scope, receive, send)",
+          "anchors": [
+            "PlainTextResponse(\"Content Too Large\", status_code=413)",
+            "if self.response_started:"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "The application-level limit is added as RequestBodyLimitMiddleware right inside ServerErrorMiddleware, while a route-level limit wraps that route's own app.",
+          "evidence": [
+            "e1",
+            "e2"
+          ],
+          "keywords": [
+            [
+              "ServerErrorMiddleware",
+              "outermost",
+              "middleware stack",
+              "build_middleware_stack"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "The inner (route) limiter finds the already active responder stored in the scope and overwrites its max_body_size, so the innermost (route) cap wins.",
+          "evidence": [
+            "e3"
+          ],
+          "keywords": [
+            [
+              "active_responder",
+              "_body_limit_responder",
+              "overwrit",
+              "override",
+              "replace"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "If the Content-Length header exceeds the limit the request is rejected before reading; otherwise received body chunks are summed and rejected once the total exceeds it.",
+          "evidence": [
+            "e4"
+          ],
+          "keywords": [
+            [
+              "content-length",
+              "content_length"
+            ],
+            [
+              "total_size",
+              "sum",
+              "cumulative",
+              "accumulat",
+              "total"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "The client gets a 413 plain-text 'Content Too Large' response, unless the response had already started, in which case the error is re-raised.",
+          "evidence": [
+            "e5"
+          ],
+          "keywords": [
+            [
+              "413",
+              "Content Too Large"
+            ]
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "starlette/routing.py",
+          "qualified_name": "Mount.__init__"
+        },
+        {
+          "file": "starlette/formparsers.py",
+          "qualified_name": "MultiPartParser.on_part_data"
+        }
+      ]
+    },
+    {
+      "id": "s35ev_starlette_settings_env_precedence",
+      "repository": "starlette",
+      "category": "configuration_runtime",
+      "secondary_categories": [],
+      "difficulty": "easy",
+      "query": "Our settings come from environment variables and an optional dotenv-style file. When the same key exists in both places, which value wins? How do key prefixes, defaults and true/false conversion work, and what error does a developer see when a key is absent or a boolean setting has an unexpected value?",
+      "required_symbols": [
+        {
+          "file": "starlette/config.py",
+          "qualified_name": "Config.get"
+        },
+        {
+          "file": "starlette/config.py",
+          "qualified_name": "Config._perform_cast"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "starlette/config.py",
+          "start": "def get(",
+          "end": "is missing, and has no default.",
+          "within": "class Config:",
+          "anchors": [
+            "key = self.env_prefix + key",
+            "if key in self.environ:",
+            "if key in self.file_values:"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "starlette/config.py",
+          "start": "def _perform_cast(",
+          "end": "Not a valid {cast.__name__}.",
+          "anchors": [
+            "mapping = {\"true\": True, \"1\": True, \"false\": False, \"0\": False}",
+            "Not a valid bool."
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "The process environment is checked before values read from the env file, so the environment variable wins.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "environ",
+              "environment"
+            ],
+            [
+              "before",
+              "first",
+              "precedence",
+              "priority",
+              "override",
+              "wins",
+              "win"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "The configured env_prefix is prepended to the key before any lookup.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "env_prefix",
+              "prefix"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "Boolean casting accepts only 'true'/'1'/'false'/'0' (case-insensitive); anything else raises ValueError('... Not a valid bool.').",
+          "evidence": [
+            "e2"
+          ],
+          "keywords": [
+            [
+              "true"
+            ],
+            [
+              "ValueError",
+              "not a valid"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "A key missing from both sources with no default raises KeyError (\"Config '...' is missing, and has no default.\").",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "KeyError",
+              "is missing"
+            ]
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "starlette/config.py",
+          "qualified_name": "Environ.__setitem__"
+        },
+        {
+          "file": "starlette/config.py",
+          "qualified_name": "Config._read_file"
+        }
+      ]
+    },
+    {
+      "id": "s35ev_starlette_static_path_traversal",
+      "repository": "starlette",
+      "category": "error_handling_security",
+      "secondary_categories": [],
+      "difficulty": "medium",
+      "query": "How does the static-asset serving component stop a request such as /static/../../etc/passwd, or a symbolic link, from exposing files outside its configured folder? And which HTTP status does a client receive for an unsupported method, a permission problem, an overly long file name or a path containing a null byte?",
+      "required_symbols": [
+        {
+          "file": "starlette/staticfiles.py",
+          "qualified_name": "StaticFiles.lookup_path"
+        },
+        {
+          "file": "starlette/staticfiles.py",
+          "qualified_name": "StaticFiles.get_response"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "starlette/staticfiles.py",
+          "start": "def lookup_path",
+          "end": "continue",
+          "anchors": [
+            "if path.startswith((\"/\", \"\\\\\")):",
+            "os.path.realpath(joined_path)",
+            "os.path.commonpath([full_path, directory]) != str(directory)"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "starlette/staticfiles.py",
+          "start": "if scope[\"method\"] not in (\"GET\", \"HEAD\"):",
+          "end": "if stat_result and stat.S_ISREG(stat_result.st_mode):",
+          "anchors": [
+            "status_code=405",
+            "except PermissionError:",
+            "errno.ENAMETOOLONG",
+            "except ValueError:"
+          ]
+        },
+        {
+          "id": "e3",
+          "file": "starlette/staticfiles.py",
+          "start": "def get_path",
+          "end": "return os.path.normpath",
+          "anchors": [
+            "os.path.normpath"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "Each candidate path is resolved with realpath (abspath when follow_symlink is enabled) and skipped if its commonpath with the directory is not the directory itself.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "commonpath",
+              "realpath"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "Paths starting with '/' or '\\' (absolute paths) are rejected outright, and the route path is normalised with normpath first.",
+          "evidence": [
+            "e1",
+            "e3"
+          ],
+          "keywords": [
+            [
+              "absolute",
+              "normpath"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "Methods other than GET and HEAD raise HTTPException 405 with an 'Allow: GET, HEAD' header.",
+          "evidence": [
+            "e2"
+          ],
+          "keywords": [
+            [
+              "405"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "PermissionError becomes 401; a name-too-long OSError (ENAMETOOLONG) and a ValueError (null bytes) become 404.",
+          "evidence": [
+            "e2"
+          ],
+          "keywords": [
+            [
+              "401"
+            ],
+            [
+              "404"
+            ]
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "starlette/responses.py",
+          "qualified_name": "FileResponse.__call__"
+        },
+        {
+          "file": "starlette/staticfiles.py",
+          "qualified_name": "StaticFiles.check_config"
+        }
+      ]
+    },
+    {
+      "id": "s35ev_starlette_permission_guard",
+      "repository": "starlette",
+      "category": "ambiguous_terminology",
+      "secondary_categories": [],
+      "difficulty": "easy",
+      "query": "How can I lock down a view function so that only users holding particular permissions may call it? What does a visitor lacking those permissions get back for an ordinary page, for a page that is configured to send them to a login screen, and for a live socket connection?",
+      "required_symbols": [
+        {
+          "file": "starlette/authentication.py",
+          "qualified_name": "requires"
+        },
+        {
+          "file": "starlette/authentication.py",
+          "qualified_name": "has_required_scope"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "starlette/authentication.py",
+          "start": "def has_required_scope",
+          "end": "return True",
+          "anchors": [
+            "if scope not in conn.auth.scopes:"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "starlette/authentication.py",
+          "start": "if not has_required_scope(request, scopes_list):",
+          "end": "return await func(*args, **kwargs)",
+          "anchors": [
+            "urlencode({\"next\": str(request.url)})",
+            "status_code=303",
+            "raise HTTPException(status_code=status_code)"
+          ]
+        },
+        {
+          "id": "e3",
+          "file": "starlette/authentication.py",
+          "start": "if not has_required_scope(websocket, scopes_list):",
+          "end": "await func(*args, **kwargs)",
+          "anchors": [
+            "await websocket.close()"
+          ]
+        },
+        {
+          "id": "e4",
+          "file": "starlette/authentication.py",
+          "start": "def requires(",
+          "end": "scopes_list = [scopes]",
+          "anchors": [
+            "status_code: int = 403",
+            "redirect: str | None = None"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "Permissions are called scopes; the decorator checks that every requested scope is in conn.auth.scopes (set by authentication middleware).",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "scope"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "Without the scopes an HTTPException with status 403 (configurable status_code) is raised.",
+          "evidence": [
+            "e2",
+            "e4"
+          ],
+          "keywords": [
+            [
+              "403"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "With redirect set, the user gets a 303 redirect to the named route with a 'next' query parameter holding the original URL.",
+          "evidence": [
+            "e2"
+          ],
+          "keywords": [
+            [
+              "303"
+            ],
+            [
+              "next"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "For WebSocket endpoints the connection is simply closed.",
+          "evidence": [
+            "e3"
+          ],
+          "keywords": [
+            [
+              "close"
+            ]
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "starlette/middleware/authentication.py",
+          "qualified_name": "AuthenticationMiddleware.__call__"
+        }
+      ]
+    },
+    {
+      "id": "s35ev_starlette_form_upload_limits",
+      "repository": "starlette",
+      "category": "multi_evidence",
+      "secondary_categories": [],
+      "difficulty": "medium",
+      "query": "When a browser submits a form with file attachments, what limits does the framework enforce on the number of uploaded files, the number of ordinary text inputs and the size of each piece, what are the defaults, and how does breaking one of those limits turn into a response for the client?",
+      "required_symbols": [
+        {
+          "file": "starlette/formparsers.py",
+          "qualified_name": "MultiPartParser.on_part_data"
+        },
+        {
+          "file": "starlette/formparsers.py",
+          "qualified_name": "MultiPartParser.on_headers_finished"
+        },
+        {
+          "file": "starlette/requests.py",
+          "qualified_name": "Request._get_form"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "starlette/formparsers.py",
+          "start": "def on_part_data",
+          "end": "self._file_parts_to_write.append",
+          "anchors": [
+            "self.max_part_size",
+            "Part exceeded maximum size"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "starlette/formparsers.py",
+          "start": "def on_headers_finished",
+          "end": "self._current_part.file = None",
+          "anchors": [
+            "Too many files.",
+            "Too many fields.",
+            "SpooledTemporaryFile(max_size=self.spool_max_size)"
+          ]
+        },
+        {
+          "id": "e3",
+          "file": "starlette/requests.py",
+          "start": "async def _get_form(",
+          "end": "raise HTTPException(status_code=400, detail=exc.message)",
+          "anchors": [
+            "max_files: int | float = 1000",
+            "max_fields: int | float = 1000",
+            "max_part_size: int = 1024 * 1024"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "By default at most 1000 files and 1000 non-file fields are accepted.",
+          "evidence": [
+            "e3"
+          ],
+          "keywords": [
+            [
+              "1000"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "max_part_size (default 1 MB) limits the in-memory data of non-file parts; file parts are written to a SpooledTemporaryFile instead of being size-checked this way.",
+          "evidence": [
+            "e1",
+            "e3"
+          ],
+          "keywords": [
+            [
+              "max_part_size",
+              "1 MB",
+              "1MB",
+              "1024 * 1024",
+              "1 MiB"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "Exceeding a limit raises MultiPartException ('Too many files', 'Too many fields' or 'Part exceeded maximum size').",
+          "evidence": [
+            "e1",
+            "e2"
+          ],
+          "keywords": [
+            [
+              "MultiPartException",
+              "Too many",
+              "exceeded maximum"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "Inside a Starlette application the MultiPartException is converted into an HTTPException with status 400.",
+          "evidence": [
+            "e3"
+          ],
+          "keywords": [
+            [
+              "400"
+            ]
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "starlette/formparsers.py",
+          "qualified_name": "FormParser.on_field_data"
+        }
+      ]
+    },
+    {
+      "id": "s35ev_starlette_asgi_spec_disconnect",
+      "repository": "starlette",
+      "category": "change_impact",
+      "secondary_categories": [],
+      "difficulty": "hard",
+      "query": "If our ASGI server were upgraded and started advertising protocol spec version 2.4 instead of 2.3, what would change in how streamed and file responses behave when the client goes away mid-transfer? Which code makes that decision, which cases skip waiting for a disconnect even on older servers, and what exception surfaces when writing to a closed connection fails?",
+      "required_symbols": [
+        {
+          "file": "starlette/responses.py",
+          "qualified_name": "StreamingResponse.__call__"
+        },
+        {
+          "file": "starlette/responses.py",
+          "qualified_name": "FileResponse.__call__"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "starlette/responses.py",
+          "start": "async def __call__",
+          "end": "await wrap(partial(self.listen_for_disconnect, receive))",
+          "within": "class StreamingResponse(Response):",
+          "anchors": [
+            "scope.get(\"asgi\", {}).get(\"spec_version\", \"2.0\")",
+            "if spec_version >= (2, 4):",
+            "raise ClientDisconnect()",
+            "create_collapsing_task_group()"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "starlette/responses.py",
+          "start": "async def listen_for_disconnect",
+          "end": "break",
+          "anchors": [
+            "if message[\"type\"] == \"http.disconnect\":"
+          ]
+        },
+        {
+          "id": "e3",
+          "file": "starlette/responses.py",
+          "start": "spec_version = tuple(",
+          "end": "break",
+          "within": "class FileResponse(Response):",
+          "anchors": [
+            "if scope_type != \"http\" or send_header_only or send_pathsend or spec_version >= (2, 4):",
+            "task_group.cancel_scope.cancel()"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "The spec version is read from scope['asgi']['spec_version'], defaulting to '2.0', and compared with (2, 4).",
+          "evidence": [
+            "e1",
+            "e3"
+          ],
+          "keywords": [
+            [
+              "spec_version",
+              "spec version"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "At 2.4 or newer, StreamingResponse streams directly without a disconnect listener and turns an OSError during sending into ClientDisconnect.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "ClientDisconnect"
+            ],
+            [
+              "OSError"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "Below 2.4 the response runs streaming and a receive loop waiting for 'http.disconnect' concurrently in a task group and cancels the other task when either finishes.",
+          "evidence": [
+            "e1",
+            "e2",
+            "e3"
+          ],
+          "keywords": [
+            [
+              "http.disconnect",
+              "listen_for_disconnect"
+            ],
+            [
+              "cancel",
+              "task group",
+              "task_group"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "FileResponse also sends directly (no disconnect watcher) for HEAD requests, pathsend transfers and non-HTTP scopes.",
+          "evidence": [
+            "e3"
+          ],
+          "keywords": [
+            [
+              "HEAD",
+              "pathsend",
+              "header only",
+              "send_header_only"
+            ]
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "starlette/middleware/base.py",
+          "qualified_name": "_StreamingResponse.__call__"
+        },
+        {
+          "file": "starlette/requests.py",
+          "qualified_name": "Request.is_disconnected"
+        }
+      ]
+    },
+    {
+      "id": "s35ev_starlette_gzip_passthrough",
+      "repository": "starlette",
+      "category": "large_function",
+      "secondary_categories": [],
+      "difficulty": "hard",
+      "query": "Clients that advertise gzip support sometimes still receive uncompressed bodies from the compression middleware. In the logic that inspects each outgoing message, which cases are deliberately passed through unchanged, what are the default thresholds and excluded media types, and when compression does happen, how are the response headers rewritten for one-shot versus streamed bodies?",
+      "required_symbols": [
+        {
+          "file": "starlette/middleware/gzip.py",
+          "qualified_name": "IdentityResponder.send_with_compression"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "starlette/middleware/gzip.py",
+          "start": "async def send_with_compression",
+          "end": "await self.send(message)",
+          "anchors": [
+            "self.partial_response = message[\"status\"] == 206",
+            "self.content_type_is_excluded = not media_types.isdisjoint(self.exclude_content_types)",
+            "\"content-encoding\" in headers"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "starlette/middleware/gzip.py",
+          "start": "if len(body) < self.minimum_size and not more_body:",
+          "end": "message[\"body\"] = body",
+          "anchors": [
+            "headers.add_vary_header(\"Accept-Encoding\")",
+            "headers[\"Content-Length\"] = str(len(body))"
+          ]
+        },
+        {
+          "id": "e3",
+          "file": "starlette/middleware/gzip.py",
+          "start": "# Initial body in streaming response.",
+          "end": "message[\"body\"] = body",
+          "anchors": [
+            "del headers[\"Content-Length\"]"
+          ]
+        },
+        {
+          "id": "e4",
+          "file": "starlette/middleware/gzip.py",
+          "start": "DEFAULT_EXCLUDED_CONTENT_TYPES = (",
+          "end": "\"video/*\",",
+          "anchors": [
+            "\"text/event-stream\",",
+            "\"image/png\","
+          ]
+        },
+        {
+          "id": "e5",
+          "file": "starlette/middleware/gzip.py",
+          "start": "minimum_size: int = 500",
+          "end": "self.exclude_content_types = _normalize_content_types(exclude_content_types)",
+          "anchors": [
+            "compresslevel: int = 9"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "Responses that already have a Content-Encoding header or have status 206 (partial content) are sent through unchanged.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "content-encoding",
+              "content_encoding"
+            ],
+            [
+              "206",
+              "partial"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "Responses whose media type matches the exclusion list (e.g. images, zip/gzip, text/event-stream, audio/* and video/* wildcards) are not compressed.",
+          "evidence": [
+            "e1",
+            "e4"
+          ],
+          "keywords": [
+            [
+              "exclu"
+            ],
+            [
+              "event-stream",
+              "image/",
+              "audio/*",
+              "video/*",
+              "image"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "A single-message body smaller than minimum_size (default 500 bytes) is sent uncompressed.",
+          "evidence": [
+            "e2",
+            "e5"
+          ],
+          "keywords": [
+            [
+              "minimum_size",
+              "500"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "When compressed, Vary: Accept-Encoding and Content-Encoding are set; Content-Length is updated for one-shot bodies but removed for streamed bodies (or when trailers are used).",
+          "evidence": [
+            "e2",
+            "e3"
+          ],
+          "keywords": [
+            [
+              "Vary"
+            ],
+            [
+              "Content-Length"
+            ]
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "starlette/middleware/gzip.py",
+          "qualified_name": "GZipResponder.apply_compression"
+        },
+        {
+          "file": "starlette/middleware/gzip.py",
+          "qualified_name": "GZipMiddleware.__call__"
+        }
+      ]
+    },
+    {
+      "id": "s35ev_starlette_cors_subdomain_wildcard",
+      "repository": "starlette",
+      "category": "insufficient_evidence",
+      "secondary_categories": [],
+      "difficulty": "medium",
+      "query": "Can I list an allowed origin with a subdomain wildcard such as https://*.example.com in the cross-origin settings so that every subdomain is accepted automatically? If that is not how it works, what exactly does the middleware compare the request's Origin header against, what alternative option exists, and what does a rejected preflight request receive?",
+      "required_symbols": [
+        {
+          "file": "starlette/middleware/cors.py",
+          "qualified_name": "CORSMiddleware.is_allowed_origin"
+        },
+        {
+          "file": "starlette/middleware/cors.py",
+          "qualified_name": "CORSMiddleware.preflight_response"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "starlette/middleware/cors.py",
+          "start": "def is_allowed_origin",
+          "end": "return origin in self.allow_origins",
+          "anchors": [
+            "if self.allow_all_origins:",
+            "self.allow_origin_regex.fullmatch(origin)"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "starlette/middleware/cors.py",
+          "start": "compiled_allow_origin_regex = None",
+          "end": "allow_all_origins = \"*\" in allow_origins",
+          "anchors": [
+            "re.compile(allow_origin_regex)"
+          ]
+        },
+        {
+          "id": "e3",
+          "file": "starlette/middleware/cors.py",
+          "start": "if failures:",
+          "end": "return PlainTextResponse(\"OK\"",
+          "anchors": [
+            "failure_text = \"Disallowed CORS \" + \", \".join(failures)",
+            "status_code=400"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "Glob-style subdomain wildcards in allow_origins are not supported: apart from the literal '*', an origin is accepted only by exact membership in the list.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "not supported",
+              "exact",
+              "literal",
+              "membership",
+              "not a pattern",
+              "no wildcard",
+              "does not support",
+              "doesn't support",
+              "isn't supported",
+              "not interpreted"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "Only a bare '*' entry enables allow_all_origins, accepting any origin.",
+          "evidence": [
+            "e1",
+            "e2"
+          ],
+          "keywords": [
+            [
+              "allow_all_origins",
+              "all origins",
+              "any origin"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "The supported alternative is allow_origin_regex, compiled once and matched with fullmatch against the Origin.",
+          "evidence": [
+            "e1",
+            "e2"
+          ],
+          "keywords": [
+            [
+              "allow_origin_regex"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "A preflight with a disallowed origin gets a 400 plain-text 'Disallowed CORS origin' response.",
+          "evidence": [
+            "e3"
+          ],
+          "keywords": [
+            [
+              "400",
+              "Disallowed CORS"
+            ]
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "starlette/middleware/trustedhost.py",
+          "qualified_name": "TrustedHostMiddleware.__call__"
+        }
+      ]
+    },
+    {
+      "id": "s35ev_starlette_www_host_redirect",
+      "repository": "starlette",
+      "category": "bug_localization",
+      "secondary_categories": [],
+      "difficulty": "medium",
+      "query": "Visitors who type our bare domain get bounced to the www-prefixed address instead of reaching the site, while requests carrying a malformed host value get a plain 400 error. Where is this decided, what configuration leads to the redirect versus the error, and how are wildcard subdomain entries in the list of accepted hosts matched?",
+      "required_symbols": [
+        {
+          "file": "starlette/middleware/trustedhost.py",
+          "qualified_name": "TrustedHostMiddleware.__call__"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "starlette/middleware/trustedhost.py",
+          "start": "parsed_host = parse_host_header(headers.get(\"host\"))",
+          "end": "await response(scope, receive, send)",
+          "anchors": [
+            "\"Invalid host header\", status_code=400",
+            "host.endswith(pattern[1:])",
+            "elif \"www.\" + host == pattern:",
+            "if found_www_redirect and self.www_redirect:"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "starlette/middleware/trustedhost.py",
+          "start": "if allowed_hosts is None:",
+          "end": "self.www_redirect = www_redirect",
+          "anchors": [
+            "assert pattern.startswith(\"*.\"), ENFORCE_DOMAIN_WILDCARD",
+            "self.allow_any = \"*\" in allowed_hosts"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "The redirect happens when the host is not allowed but 'www.' + host is in the allowed list and www_redirect is enabled (the default).",
+          "evidence": [
+            "e1",
+            "e2"
+          ],
+          "keywords": [
+            [
+              "www_redirect"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "Wildcard entries must look like '*.example.com' (asserted at construction) and match by host suffix.",
+          "evidence": [
+            "e1",
+            "e2"
+          ],
+          "keywords": [
+            [
+              "endswith",
+              "suffix",
+              "ends with"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "A missing or unparseable Host header, or a non-allowed host without the www case, gets a 400 'Invalid host header' response.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "Invalid host header"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "Hosts and patterns are compared lower-cased, and the default allowed list ['*'] disables the check entirely.",
+          "evidence": [
+            "e1",
+            "e2"
+          ],
+          "keywords": [
+            [
+              "lower",
+              "case-insensitive",
+              "case insensitive"
+            ]
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "starlette/routing.py",
+          "qualified_name": "Host.matches"
+        },
+        {
+          "file": "starlette/middleware/httpsredirect.py",
+          "qualified_name": "HTTPSRedirectMiddleware.__call__"
+        }
+      ]
+    }
+  ]
+}

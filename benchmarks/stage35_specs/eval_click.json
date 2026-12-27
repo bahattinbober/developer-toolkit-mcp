@@ -1,0 +1,1419 @@
+{
+  "repository": "click",
+  "author_notes": "Twelve tasks authored by reading only the click 8.5.1 corpus (click/*.py) without running it. Evidence ranges are anchored on exact source lines; queries avoid symbol and file names. Topics cover program-name detection, environment variable splitting and auto prefixes, shell completion flow, hidden-input masking, help width, value-source precedence, token normalization, version detection, absence of long-option abbreviation, ANSI stripping and exit codes. Overloaded functions (prompt, Command.main, lookup_default) are referenced only through evidence ranges, not as required symbols, because their qualified names are not unique.",
+  "tasks": [
+    {
+      "id": "s35ev_click_program_name_detection",
+      "repository": "click",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "difficulty": "easy",
+      "query": "When I run my command-line tool through the interpreter's module flag, the usage line in the help output shows something like 'python -m mypkg.cli' instead of a script file name. How does the library work out which program name to display when the application does not pass one explicitly, and how does it tell a run file apart from a run module?",
+      "required_symbols": [
+        {
+          "file": "click/utils.py",
+          "qualified_name": "_detect_program_name"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "click/utils.py",
+          "start": "def _detect_program_name(",
+          "end": "return f\"python -m {py_module.lstrip('.')}\"",
+          "anchors": [
+            "getattr(_main, \"__package__\", None) in {None, \"\"}",
+            "return os.path.basename(path)",
+            "if name != \"__main__\":"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "click/core.py",
+          "start": "if prog_name is None:",
+          "end": "prog_name = _detect_program_name()",
+          "within": "windows_expand_args: Expand glob patterns",
+          "anchors": [
+            "_detect_program_name()"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "The __package__ attribute of the __main__ module decides whether a file or a module was executed.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "__package__"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "When a file was executed, the base name of sys.argv[0] is returned.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "basename",
+              "file name",
+              "filename"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "For module execution it returns 'python -m <package>' and appends the submodule name unless the file is __main__.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "python -m"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "The detection only runs in the command entry point when prog_name is None.",
+          "evidence": [
+            "e2"
+          ],
+          "keywords": [
+            [
+              "prog_name"
+            ]
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "click/testing.py",
+          "qualified_name": "CliRunner.get_default_prog_name"
+        },
+        {
+          "file": "click/core.py",
+          "qualified_name": "Context.command_path"
+        }
+      ]
+    },
+    {
+      "id": "s35ev_click_envvar_multi_value_split",
+      "repository": "click",
+      "category": "bug_localization",
+      "secondary_categories": [],
+      "difficulty": "hard",
+      "query": "I configured an option that accepts several values to also read from an environment variable. Setting the variable to 'a,b' yields one single value 'a,b', 'a b' yields two values, and for file-path options the pieces are separated by a colon instead. Where is the logic that decides how the environment string is broken into separate values, and when is the splitting applied at all?",
+      "required_symbols": [
+        {
+          "file": "click/core.py",
+          "qualified_name": "Option.value_from_envvar"
+        },
+        {
+          "file": "click/types.py",
+          "qualified_name": "ParamType.split_envvar_value"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "click/core.py",
+          "start": "# Split the envvar value if it is allowed to be repeated.",
+          "end": "return multi_rv",
+          "within": "def value_from_envvar(self, ctx: Context) -> t.Any:",
+          "anchors": [
+            "value_depth = (self.nargs != 1) + bool(self.multiple)",
+            "self.type.split_envvar_value(rv)",
+            "batch(multi_rv, self.nargs)"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "click/types.py",
+          "start": "#: if a list of this type is expected",
+          "end": "envvar_list_splitter: t.ClassVar[str | None] = None",
+          "anchors": [
+            "`None`",
+            "os.path.pathsep"
+          ]
+        },
+        {
+          "id": "e3",
+          "file": "click/types.py",
+          "start": "def split_envvar_value(self, rv: str)",
+          "end": "return (rv or \"\").split(self.envvar_list_splitter)",
+          "anchors": [
+            "whitespace splits"
+          ]
+        },
+        {
+          "id": "e4",
+          "file": "click/types.py",
+          "start": "envvar_list_splitter: t.ClassVar[str] = os.path.pathsep",
+          "end": "envvar_list_splitter: t.ClassVar[str] = os.path.pathsep",
+          "within": "class Path(ParamType",
+          "anchors": [
+            "os.path.pathsep"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "Splitting is applied only when the option has nargs != 1 or multiple=True; otherwise the raw string is used.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "multiple",
+              "nargs"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "The default envvar_list_splitter is None, so values are split on whitespace (commas are not separators).",
+          "evidence": [
+            "e2",
+            "e3"
+          ],
+          "keywords": [
+            [
+              "whitespace"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "Path and File types override the splitter with os.path.pathsep (':' on Unix, ';' on Windows).",
+          "evidence": [
+            "e2",
+            "e4"
+          ],
+          "keywords": [
+            [
+              "pathsep",
+              "path separator"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "For multiple options with nargs > 1 the split values are grouped into tuples with batch().",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "batch",
+              "tuples"
+            ]
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "click/core.py",
+          "qualified_name": "Parameter.resolve_envvar_value"
+        },
+        {
+          "file": "click/core.py",
+          "qualified_name": "Context._default_map_has"
+        }
+      ]
+    },
+    {
+      "id": "s35ev_click_completion_request_flow",
+      "repository": "click",
+      "category": "cross_module_trace",
+      "secondary_categories": [],
+      "difficulty": "hard",
+      "query": "When my shell's tab-completion script calls my program, an environment variable tells it to produce candidate words instead of running the command. Trace how that request travels from the command's entry point into the completion module and down to the code that works out which subcommand or parameter supplies the candidates. Also explain how the variable's name is derived from the program name.",
+      "required_symbols": [
+        {
+          "file": "click/core.py",
+          "qualified_name": "Command._main_shell_completion"
+        },
+        {
+          "file": "click/shell_completion.py",
+          "qualified_name": "shell_complete"
+        },
+        {
+          "file": "click/shell_completion.py",
+          "qualified_name": "ShellComplete.get_completions"
+        },
+        {
+          "file": "click/shell_completion.py",
+          "qualified_name": "_resolve_context"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "click/core.py",
+          "start": "if complete_var is None:",
+          "end": "sys.exit(rv)",
+          "within": "def _main_shell_completion(",
+          "anchors": [
+            "f\"_{complete_name}_COMPLETE\".upper()",
+            "os.environ.get(complete_var)"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "click/shell_completion.py",
+          "start": "shell, _, instruction = instruction.partition(\"_\")",
+          "end": "echo(comp.complete().encode())",
+          "anchors": [
+            "get_completion_class(shell)",
+            "if instruction == \"source\":"
+          ]
+        },
+        {
+          "id": "e3",
+          "file": "click/shell_completion.py",
+          "start": "ctx = _resolve_context(self.cli, self.ctx_args, self.prog_name, args)",
+          "end": "return obj.shell_complete(ctx, incomplete)",
+          "anchors": [
+            "_resolve_incomplete(ctx, args, incomplete)"
+          ]
+        },
+        {
+          "id": "e4",
+          "file": "click/shell_completion.py",
+          "start": "ctx_args[\"resilient_parsing\"] = True",
+          "end": "with cli.make_context(prog_name, args.copy(), **ctx_args) as ctx:",
+          "anchors": [
+            "resilient_parsing"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "The variable defaults to _<PROG_NAME>_COMPLETE in upper case, with dashes and dots replaced by underscores.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "_COMPLETE"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "The variable value is split into shell name and instruction; 'source' prints the script and 'complete' prints completions.",
+          "evidence": [
+            "e2"
+          ],
+          "keywords": [
+            [
+              "source"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "Contexts are rebuilt with resilient_parsing=True so parsing does not fail or prompt.",
+          "evidence": [
+            "e4"
+          ],
+          "keywords": [
+            [
+              "resilient_parsing",
+              "resilient"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "get_completions resolves the context, finds the object for the incomplete value and calls its shell_complete method.",
+          "evidence": [
+            "e3"
+          ],
+          "keywords": [
+            [
+              "shell_complete"
+            ]
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "click/core.py",
+          "qualified_name": "Group.shell_complete"
+        },
+        {
+          "file": "click/shell_completion.py",
+          "qualified_name": "BashComplete.get_completion_args"
+        }
+      ]
+    },
+    {
+      "id": "s35ev_click_auto_envvar_prefix_names",
+      "repository": "click",
+      "category": "configuration_runtime",
+      "secondary_categories": [],
+      "difficulty": "medium",
+      "query": "I passed a prefix for automatic environment variables when starting my top-level group, and options of nested subcommands can now be set through variables, but I cannot predict the exact variable names. How are the names built for nested subcommands and their options, what happens to dashes, and does an explicitly configured variable on an option take priority?",
+      "required_symbols": [
+        {
+          "file": "click/core.py",
+          "qualified_name": "Context.__init__"
+        },
+        {
+          "file": "click/core.py",
+          "qualified_name": "Option.resolve_envvar_value"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "click/core.py",
+          "start": "# If there is no envvar prefix yet, but the parent has one and",
+          "end": "self.auto_envvar_prefix = auto_envvar_prefix",
+          "anchors": [
+            "f\"{parent.auto_envvar_prefix}_{self.info_name.upper()}\"",
+            "auto_envvar_prefix.replace(\"-\", \"_\")"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "click/core.py",
+          "start": "rv = super().resolve_envvar_value(ctx)",
+          "end": "return None",
+          "within": "resolves its environment variable the same way",
+          "anchors": [
+            "self.allow_from_autoenv",
+            "f\"{ctx.auto_envvar_prefix}_{self.name.upper()}\""
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "A subcommand's prefix is the parent's prefix plus '_' plus the subcommand's info name in upper case.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "info_name",
+              "subcommand name",
+              "command name"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "Dashes in the prefix are replaced by underscores.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "underscore",
+              "replace"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "The option's explicitly configured envvar is checked first; the automatic name is only a fallback.",
+          "evidence": [
+            "e2"
+          ],
+          "keywords": [
+            [
+              "first",
+              "fallback",
+              "super()"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "The automatic variable is PREFIX_<OPTION NAME UPPER> and is skipped when allow_from_autoenv is False.",
+          "evidence": [
+            "e2"
+          ],
+          "keywords": [
+            [
+              "allow_from_autoenv"
+            ]
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "click/core.py",
+          "qualified_name": "Parameter.resolve_envvar_value"
+        },
+        {
+          "file": "click/core.py",
+          "qualified_name": "Context.find_root"
+        }
+      ]
+    },
+    {
+      "id": "s35ev_click_hidden_input_error_masking",
+      "repository": "click",
+      "category": "error_handling_security",
+      "secondary_categories": [],
+      "difficulty": "medium",
+      "query": "When my tool asks the user for a password with typing hidden and the entered text fails type validation (for example it must be an integer), the printed error must not reveal the secret. How does the interactive input code report such a conversion failure for hidden input, what replaces the secret in the message, and how does it avoid masking unrelated parts of the message?",
+      "required_symbols": [
+        {
+          "file": "click/termui.py",
+          "qualified_name": "_mask_hidden_input"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "click/termui.py",
+          "start": "def _mask_hidden_input(message: str, value: str) -> str:",
+          "end": "return message",
+          "anchors": [
+            "message.replace(repr(value), _HIDDEN_INPUT_MASK)",
+            "(?<!\\w){re.escape(value)}(?!\\w)"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "click/termui.py",
+          "start": "result = value_proc(value)",
+          "end": "continue",
+          "within": "confirmation_prompt = _build_prompt(confirmation_prompt, prompt_suffix)",
+          "anchors": [
+            "except UsageError as e:",
+            "_mask_hidden_input(e.message, value) if hide_input else e.message"
+          ]
+        },
+        {
+          "id": "e3",
+          "file": "click/termui.py",
+          "start": "_HIDDEN_INPUT_MASK = ",
+          "end": "_HIDDEN_INPUT_MASK = ",
+          "anchors": [
+            "'***'"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "A UsageError from the value conversion is caught, an 'Error:' message is echoed and the user is asked again.",
+          "evidence": [
+            "e2"
+          ],
+          "keywords": [
+            [
+              "UsageError"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "The secret is replaced with the fixed mask '***'.",
+          "evidence": [
+            "e1",
+            "e3"
+          ],
+          "keywords": [
+            [
+              "***"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "Both the repr() form and the raw value of the input are masked.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "repr"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "The raw value is matched with word-boundary lookarounds so a value like '1' is not masked inside '10'.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "boundary",
+              "lookaround",
+              "lookbehind",
+              "lookahead"
+            ]
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "click/termui.py",
+          "qualified_name": "confirm"
+        },
+        {
+          "file": "click/termui.py",
+          "qualified_name": "hidden_prompt_func"
+        }
+      ]
+    },
+    {
+      "id": "s35ev_click_help_text_wrap_width",
+      "repository": "click",
+      "category": "ambiguous_terminology",
+      "secondary_categories": [],
+      "difficulty": "medium",
+      "query": "Our help screens wrap lines at a fairly narrow column even when the terminal window is very wide. What decides the line length used when the help page is rendered, what is the default upper limit, and how can an application widen it for all of its subcommands?",
+      "required_symbols": [
+        {
+          "file": "click/formatting.py",
+          "qualified_name": "HelpFormatter.__init__"
+        },
+        {
+          "file": "click/core.py",
+          "qualified_name": "Context.make_formatter"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "click/formatting.py",
+          "start": "if max_width is None:",
+          "end": "self.width = width",
+          "within": "class HelpFormatter:",
+          "anchors": [
+            "max_width = 80",
+            "width = FORCED_WIDTH",
+            "shutil.get_terminal_size().columns"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "click/core.py",
+          "start": "return self.formatter_class(",
+          "end": "width=self.terminal_width, max_width=self.max_content_width",
+          "anchors": [
+            "self.max_content_width"
+          ]
+        },
+        {
+          "id": "e3",
+          "file": "click/core.py",
+          "start": "if max_content_width is None and parent is not None:",
+          "end": "self.max_content_width = max_content_width",
+          "anchors": [
+            "parent.max_content_width"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "The default maximum width is 80 columns.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "80"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "Without an explicit width, the width is min(terminal columns, max width) minus 2, but at least 50.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "get_terminal_size",
+              "terminal size",
+              "columns"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "The context passes terminal_width and max_content_width to the formatter, so raising max_content_width (e.g. via context settings) widens help.",
+          "evidence": [
+            "e2"
+          ],
+          "keywords": [
+            [
+              "max_content_width"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "Child contexts inherit max_content_width from their parent when not set.",
+          "evidence": [
+            "e3"
+          ],
+          "keywords": [
+            [
+              "parent",
+              "inherit"
+            ]
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "click/formatting.py",
+          "qualified_name": "wrap_text"
+        },
+        {
+          "file": "click/core.py",
+          "qualified_name": "Command.format_help"
+        }
+      ]
+    },
+    {
+      "id": "s35ev_click_value_source_precedence",
+      "repository": "click",
+      "category": "multi_evidence",
+      "secondary_categories": [],
+      "difficulty": "hard",
+      "query": "An option can get its value from the command line, from an environment variable, from a defaults mapping attached to the context, or from its own declared default. Which of these wins when several are present, how can my command later find out where the final value came from, and is the deprecation warning for a deprecated option also printed when the value only comes from a default?",
+      "required_symbols": [
+        {
+          "file": "click/core.py",
+          "qualified_name": "Parameter.consume_value"
+        },
+        {
+          "file": "click/core.py",
+          "qualified_name": "ParameterSource"
+        },
+        {
+          "file": "click/core.py",
+          "qualified_name": "Parameter.handle_parse_result"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "click/core.py",
+          "start": "value = opts.get(self.name, UNSET)",
+          "end": "return value, source",
+          "within": "def consume_value(",
+          "anchors": [
+            "ParameterSource.ENVIRONMENT",
+            "ctx.lookup_default(self.name)",
+            "self.get_default(ctx)"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "click/core.py",
+          "start": "PROMPT = enum.auto()",
+          "end": "DEFAULT = enum.auto()",
+          "anchors": [
+            "COMMANDLINE = enum.auto()",
+            "DEFAULT_MAP = enum.auto()"
+          ]
+        },
+        {
+          "id": "e3",
+          "file": "click/core.py",
+          "start": "value, source = self.consume_value(ctx, opts)",
+          "end": "echo(style(message, fg=\"red\"), err=True)",
+          "within": "def handle_parse_result(",
+          "anchors": [
+            "ctx.set_parameter_source(self.name, source)",
+            "source < ParameterSource.DEFAULT_MAP"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "Precedence is command line, then environment variable, then the context default_map, then the parameter default.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "environment",
+              "envvar"
+            ],
+            [
+              "default_map"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "ParameterSource is an IntEnum ordered from most explicit (PROMPT, COMMANDLINE) to least explicit (DEFAULT), so sources can be compared.",
+          "evidence": [
+            "e2"
+          ],
+          "keywords": [
+            [
+              "ParameterSource"
+            ],
+            [
+              "IntEnum",
+              "ordered",
+              "compar"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "The source is recorded with set_parameter_source and can be read with get_parameter_source.",
+          "evidence": [
+            "e3"
+          ],
+          "keywords": [
+            [
+              "get_parameter_source",
+              "set_parameter_source"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "The deprecation warning is only shown when the source is more explicit than DEFAULT_MAP, not for defaults.",
+          "evidence": [
+            "e3"
+          ],
+          "keywords": [
+            [
+              "DEFAULT_MAP"
+            ],
+            [
+              "deprecat"
+            ]
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "click/core.py",
+          "qualified_name": "Option.consume_value"
+        },
+        {
+          "file": "click/core.py",
+          "qualified_name": "Context._default_map_has"
+        }
+      ]
+    },
+    {
+      "id": "s35ev_click_token_normalization_impact",
+      "repository": "click",
+      "category": "change_impact",
+      "secondary_categories": [],
+      "difficulty": "hard",
+      "query": "Suppose I configure a function on the context that rewrites every user-typed token, for example lower-casing it. Which parts of argument handling would change behaviour (option flags, subcommand names, fixed-choice values), in what order are the raw and rewritten forms tried, and would nested subcommands pick up the same function automatically?",
+      "required_symbols": [
+        {
+          "file": "click/parser.py",
+          "qualified_name": "_normalize_opt"
+        },
+        {
+          "file": "click/core.py",
+          "qualified_name": "Group.resolve_command"
+        },
+        {
+          "file": "click/types.py",
+          "qualified_name": "Choice.normalize_choice"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "click/parser.py",
+          "start": "def _normalize_opt(opt: str, ctx: Context | None) -> str:",
+          "end": "return f\"{prefix}{ctx.token_normalize_func(opt)}\"",
+          "anchors": [
+            "prefix, opt = _split_opt(opt)"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "click/core.py",
+          "start": "cmd = self.get_command(ctx, cmd_name)",
+          "end": "raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)",
+          "within": "def resolve_command(",
+          "anchors": [
+            "if cmd is None and ctx.token_normalize_func is not None:"
+          ]
+        },
+        {
+          "id": "e3",
+          "file": "click/types.py",
+          "start": "normed_value = choice.name if isinstance(choice, enum.Enum) else str(choice)",
+          "end": "return normed_value",
+          "anchors": [
+            "ctx.token_normalize_func(normed_value)",
+            "normed_value.casefold()"
+          ]
+        },
+        {
+          "id": "e4",
+          "file": "click/core.py",
+          "start": "if token_normalize_func is None and parent is not None:",
+          "end": "self.token_normalize_func = token_normalize_func",
+          "anchors": [
+            "parent.token_normalize_func"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "For options the prefix (- or --) is split off and the function is applied to the remaining name.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "_normalize_opt",
+              "prefix"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "For subcommands the raw name is looked up first and the normalized name is only tried as a fallback.",
+          "evidence": [
+            "e2"
+          ],
+          "keywords": [
+            [
+              "get_command"
+            ],
+            [
+              "first",
+              "fallback",
+              "exact",
+              "only if"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "Choice values are normalized with the function, then casefolded when case_sensitive is False.",
+          "evidence": [
+            "e3"
+          ],
+          "keywords": [
+            [
+              "casefold",
+              "case_sensitive",
+              "case-insensitive",
+              "case insensitive"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "Child contexts inherit token_normalize_func from their parent.",
+          "evidence": [
+            "e4"
+          ],
+          "keywords": [
+            [
+              "parent",
+              "inherit"
+            ]
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "click/parser.py",
+          "qualified_name": "_split_opt"
+        },
+        {
+          "file": "click/core.py",
+          "qualified_name": "CommandCollection.get_command"
+        }
+      ]
+    },
+    {
+      "id": "s35ev_click_version_flag_detection",
+      "repository": "click",
+      "category": "large_function",
+      "secondary_categories": [],
+      "difficulty": "medium",
+      "query": "My CLI has a flag for printing its version, added through the library's decorator without passing a version string. Running it fails with an error saying the name 'is not installed'. How does the decorator figure out which installed distribution to query, what fallback does it try when the name does not match a distribution, and in which situations does it raise an error instead of printing?",
+      "required_symbols": [
+        {
+          "file": "click/decorators.py",
+          "qualified_name": "version_option"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "click/decorators.py",
+          "start": "if version is None and package_name is None:",
+          "end": "package_name = package_name.partition(\".\")[0]",
+          "within": "def version_option(",
+          "anchors": [
+            "f_globals.get(\"__name__\")",
+            "f_globals.get(\"__package__\")"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "click/decorators.py",
+          "start": "version = importlib.metadata.version(package_name)",
+          "end": "f\"Could not determine the version for {package_name!r} automatically.\"",
+          "within": "if version is None and package_name is not None:",
+          "anchors": [
+            "packages_distributions()",
+            "Pass 'package_name' to disambiguate.",
+            "is not installed. Try passing"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "Without package_name it inspects the caller's stack frame globals (__name__, or __package__ when run as __main__) and keeps the top-level name.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "frame",
+              "stack",
+              "f_globals",
+              "inspect"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "The version is read with importlib.metadata.version for that package name.",
+          "evidence": [
+            "e2"
+          ],
+          "keywords": [
+            [
+              "importlib"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "On PackageNotFoundError it maps the import name to distributions with packages_distributions() and uses the single match.",
+          "evidence": [
+            "e2"
+          ],
+          "keywords": [
+            [
+              "packages_distributions"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "It raises RuntimeError when several distributions match, none match, or no version can be determined.",
+          "evidence": [
+            "e2"
+          ],
+          "keywords": [
+            [
+              "RuntimeError"
+            ]
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "click/decorators.py",
+          "qualified_name": "custom_version_option"
+        },
+        {
+          "file": "click/decorators.py",
+          "qualified_name": "help_option"
+        }
+      ]
+    },
+    {
+      "id": "s35ev_click_long_option_abbreviation",
+      "repository": "click",
+      "category": "insufficient_evidence",
+      "secondary_categories": [],
+      "difficulty": "medium",
+      "query": "Can users of my CLI type a shortened but unambiguous prefix of a long flag, for example the first few letters of the full name, the way some argument parsers accept abbreviations? If that is not possible, what happens when an unrecognised double-dash flag is given, and does the resulting error help the user find the intended flag?",
+      "required_symbols": [
+        {
+          "file": "click/parser.py",
+          "qualified_name": "_OptionParser._match_long_opt"
+        },
+        {
+          "file": "click/exceptions.py",
+          "qualified_name": "NoSuchOption.__init__"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "click/parser.py",
+          "start": "if opt not in self._long_opt:",
+          "end": "raise NoSuchOption(opt, possibilities=self._long_opt, ctx=self.ctx)",
+          "within": "def _match_long_opt(",
+          "anchors": [
+            "self._long_opt"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "click/exceptions.py",
+          "start": "if possibilities:",
+          "end": "self.possibilities = possibilities_",
+          "within": "class NoSuchOption(UsageError):",
+          "anchors": [
+            "get_close_matches(option_name, possibilities)"
+          ]
+        },
+        {
+          "id": "e3",
+          "file": "click/parser.py",
+          "start": "if arg[:2] not in self._opt_prefixes:",
+          "end": "raise",
+          "within": "def _process_opts(",
+          "anchors": [
+            "self._match_short_opt(arg, state)"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "Prefix abbreviation of long options is not supported: the (normalized) name must match exactly in the long-option table.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "not supported",
+              "no prefix",
+              "exact",
+              "does not support",
+              "not possible"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "An unknown long option raises NoSuchOption ('No such option').",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "NoSuchOption",
+              "No such option"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "The error suggests similar names using difflib.get_close_matches ('Did you mean').",
+          "evidence": [
+            "e2"
+          ],
+          "keywords": [
+            [
+              "get_close_matches",
+              "difflib",
+              "Did you mean"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "Only arguments without a two-character prefix like '--' fall back to short-option matching; '--' arguments raise directly unless unknown options are ignored.",
+          "evidence": [
+            "e3"
+          ],
+          "keywords": [
+            [
+              "short"
+            ]
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "click/core.py",
+          "qualified_name": "Group.resolve_command"
+        },
+        {
+          "file": "click/exceptions.py",
+          "qualified_name": "NoSuchCommand.__init__"
+        }
+      ]
+    },
+    {
+      "id": "s35ev_click_ansi_stripped_when_piped",
+      "repository": "click",
+      "category": "bug_localization",
+      "secondary_categories": [],
+      "difficulty": "easy",
+      "query": "Coloured output from my tool looks fine in the terminal, but when I redirect it into a file the colours disappear, while inside a notebook they remain. Where is the decision made to drop the styling escape codes from printed text, which conditions trigger it, and how can I force colours to be kept?",
+      "required_symbols": [
+        {
+          "file": "click/_compat.py",
+          "qualified_name": "should_strip_ansi"
+        },
+        {
+          "file": "click/utils.py",
+          "qualified_name": "echo"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "click/_compat.py",
+          "start": "def should_strip_ansi(",
+          "end": "return not color",
+          "anchors": [
+            "return not isatty(stream) and not _is_jupyter_kernel_output(stream)",
+            "hasattr(stream, \"color\")"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "click/utils.py",
+          "start": "if isinstance(out, (bytes, bytearray)):",
+          "end": "out = strip_ansi(out)",
+          "within": "def echo(",
+          "anchors": [
+            "elif should_strip_ansi(file, resolve_color_default(color)):"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "Codes are stripped when the stream is not an interactive terminal (isatty is False).",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "isatty",
+              "tty"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "Jupyter/ipykernel output streams are exempt from stripping.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "jupyter",
+              "ipykernel"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "Passing color=True (or a context color setting resolved by resolve_color_default) disables stripping.",
+          "evidence": [
+            "e1",
+            "e2"
+          ],
+          "keywords": [
+            [
+              "color=True",
+              "resolve_color_default",
+              "color parameter",
+              "color argument",
+              "color setting"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "Bytes output is written to the binary stream without stripping.",
+          "evidence": [
+            "e2"
+          ],
+          "keywords": [
+            [
+              "bytes",
+              "binary"
+            ]
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "click/termui.py",
+          "qualified_name": "style"
+        },
+        {
+          "file": "click/termui.py",
+          "qualified_name": "unstyle"
+        }
+      ]
+    },
+    {
+      "id": "s35ev_click_exit_code_path",
+      "repository": "click",
+      "category": "cross_module_trace",
+      "secondary_categories": [],
+      "difficulty": "easy",
+      "query": "In my tests with the library's runner, a command that hits a bad-usage error reports exit code 2, while a raised application error gives exit code 1. Trace where these numbers are defined, how standalone execution turns the exception into a process exit, and how the test runner converts that exit into the code stored on its result object.",
+      "required_symbols": [
+        {
+          "file": "click/exceptions.py",
+          "qualified_name": "ClickException"
+        },
+        {
+          "file": "click/exceptions.py",
+          "qualified_name": "UsageError"
+        },
+        {
+          "file": "click/testing.py",
+          "qualified_name": "CliRunner.invoke"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "click/exceptions.py",
+          "start": "exit_code: t.ClassVar[int] = 1",
+          "end": "exit_code: t.ClassVar[int] = 1",
+          "within": "class ClickException(Exception):",
+          "anchors": [
+            "= 1"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "click/exceptions.py",
+          "start": "exit_code: t.ClassVar[int] = 2",
+          "end": "exit_code: t.ClassVar[int] = 2",
+          "within": "class UsageError(ClickException):",
+          "anchors": [
+            "= 2"
+          ]
+        },
+        {
+          "id": "e3",
+          "file": "click/core.py",
+          "start": "except ClickException as e:",
+          "end": "sys.exit(exit_code)",
+          "within": "report: cabc.Callable[[], None] | None = None",
+          "anchors": [
+            "report, exit_code = e.show, e.exit_code",
+            "report()"
+          ]
+        },
+        {
+          "id": "e4",
+          "file": "click/testing.py",
+          "start": "except SystemExit as e:",
+          "end": "exit_code = e_code",
+          "anchors": [
+            "if e_code is None:",
+            "e_code = 1"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "ClickException has exit_code 1 and UsageError overrides it with 2.",
+          "evidence": [
+            "e1",
+            "e2"
+          ],
+          "keywords": [
+            [
+              "exit_code"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "In standalone mode the error is shown via show() and the process ends with sys.exit(exit_code).",
+          "evidence": [
+            "e3"
+          ],
+          "keywords": [
+            [
+              "sys.exit",
+              "SystemExit"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "CliRunner catches SystemExit and treats a None code as 0.",
+          "evidence": [
+            "e4"
+          ],
+          "keywords": [
+            [
+              "SystemExit"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "A non-integer exit code is written to stdout and recorded as exit code 1.",
+          "evidence": [
+            "e4"
+          ],
+          "keywords": [
+            [
+              "int",
+              "integer",
+              "isinstance"
+            ]
+          ]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "hard_negatives": [
+        {
+          "file": "click/exceptions.py",
+          "qualified_name": "Exit"
+        },
+        {
+          "file": "click/exceptions.py",
+          "qualified_name": "Abort"
+        }
+      ]
+    }
+  ]
+}

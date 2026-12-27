@@ -1,0 +1,43 @@
+{
+ "rule": "per repository, file order: the first task of each category is selected; a task whose category already appeared is a spare (not used)",
+ "selected": [
+  "s35ev_httpx_redirect_method_switch",
+  "s35ev_httpx_auth_header_lost_redirect",
+  "s35ev_httpx_env_proxy_routing",
+  "s35ev_httpx_ssl_trust_store_env",
+  "s35ev_httpx_credential_masking",
+  "s35ev_httpx_transparent_decompression",
+  "s35ev_httpx_digest_challenge_flow",
+  "s35ev_httpx_default_timeout_change",
+  "s35ev_httpx_socks_pool_options",
+  "s35ev_httpx_response_size_cap",
+  "s35ev_starlette_trailing_slash_redirect",
+  "s35ev_starlette_session_cookie_reset",
+  "s35ev_starlette_exception_handler_flow",
+  "s35ev_starlette_settings_env_precedence",
+  "s35ev_starlette_static_path_traversal",
+  "s35ev_starlette_permission_guard",
+  "s35ev_starlette_form_upload_limits",
+  "s35ev_starlette_asgi_spec_disconnect",
+  "s35ev_starlette_gzip_passthrough",
+  "s35ev_starlette_cors_subdomain_wildcard",
+  "s35ev_click_program_name_detection",
+  "s35ev_click_envvar_multi_value_split",
+  "s35ev_click_completion_request_flow",
+  "s35ev_click_auto_envvar_prefix_names",
+  "s35ev_click_hidden_input_error_masking",
+  "s35ev_click_help_text_wrap_width",
+  "s35ev_click_value_source_precedence",
+  "s35ev_click_token_normalization_impact",
+  "s35ev_click_version_flag_detection",
+  "s35ev_click_long_option_abbreviation"
+ ],
+ "spares": [
+  "s35ev_httpx_garbled_text_charset",
+  "s35ev_httpx_redirect_cookie_trace",
+  "s35ev_starlette_body_size_limit_layers",
+  "s35ev_starlette_www_host_redirect",
+  "s35ev_click_ansi_stripped_when_piped",
+  "s35ev_click_exit_code_path"
+ ]
+}
