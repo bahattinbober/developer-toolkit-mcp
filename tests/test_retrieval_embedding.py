@@ -12,9 +12,19 @@ from developer_toolkit.retrieval.embedding import (
     EmbeddingConfig,
     EmbeddingError,
     OllamaEmbeddingClient,
+    TransientEmbeddingError,
     cosine_similarity,
     normalize_vector,
 )
+
+
+@pytest.fixture(autouse=True)
+def no_retry_sleep(monkeypatch):
+    sleeps = []
+    monkeypatch.setattr(
+        "developer_toolkit.retrieval.embedding.time.sleep", sleeps.append
+    )
+    return sleeps
 
 
 def test_normalize_vector():
@@ -248,3 +258,97 @@ def test_redirect_blocked():
             {},
             "https://example.com/embed",
         )
+
+
+def test_transient_failure_is_retried(client, monkeypatch, no_retry_sleep):
+    opener = mock_response(monkeypatch, {"embeddings": [[3, 4]]})
+    success = opener.open.return_value
+    opener.open.side_effect = [
+        urllib.error.HTTPError(client.ENDPOINT, 503, "Unavailable", {}, None),
+        TimeoutError("timed out"),
+        success,
+    ]
+
+    assert client.embed_query("example") == pytest.approx([0.6, 0.8])
+    assert opener.open.call_count == 3
+    assert no_retry_sleep == [1.0, 2.0]
+
+
+def test_retries_are_bounded(monkeypatch, no_retry_sleep):
+    client = OllamaEmbeddingClient(
+        EmbeddingConfig(dimensions=2, max_retries=2, retry_backoff=0.5)
+    )
+    opener = Mock()
+    opener.open.side_effect = urllib.error.URLError("Connection refused")
+    monkeypatch.setattr(
+        "urllib.request.build_opener",
+        Mock(return_value=opener),
+    )
+
+    with pytest.raises(TransientEmbeddingError):
+        client.embed_query("example")
+
+    assert opener.open.call_count == 3
+    assert no_retry_sleep == [0.5, 1.0]
+
+
+@pytest.mark.parametrize("code", [401, 404, 413])
+def test_permanent_http_failure_is_not_retried(
+    client, monkeypatch, no_retry_sleep, code
+):
+    opener = Mock()
+    opener.open.side_effect = urllib.error.HTTPError(
+        client.ENDPOINT, code, "Error", {}, None
+    )
+    monkeypatch.setattr(
+        "urllib.request.build_opener",
+        Mock(return_value=opener),
+    )
+
+    with pytest.raises(EmbeddingError, match=str(code)) as caught:
+        client.embed_query("example")
+
+    assert not isinstance(caught.value, TransientEmbeddingError)
+    assert opener.open.call_count == 1
+    assert no_retry_sleep == []
+
+
+def test_invalid_response_is_not_retried(client, monkeypatch, no_retry_sleep):
+    opener = mock_response(monkeypatch, {"embeddings": [[1]]})
+
+    with pytest.raises(EmbeddingError):
+        client.embed_query("example")
+
+    assert opener.open.call_count == 1
+    assert no_retry_sleep == []
+
+
+def test_retry_disabled(monkeypatch, no_retry_sleep):
+    client = OllamaEmbeddingClient(EmbeddingConfig(dimensions=2, max_retries=0))
+    opener = Mock()
+    opener.open.side_effect = urllib.error.URLError("Connection refused")
+    monkeypatch.setattr(
+        "urllib.request.build_opener",
+        Mock(return_value=opener),
+    )
+
+    with pytest.raises(TransientEmbeddingError):
+        client.embed_query("example")
+
+    assert opener.open.call_count == 1
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"max_retries": -1},
+        {"max_retries": 11},
+        {"max_retries": True},
+        {"retry_backoff": -1.0},
+        {"retry_backoff": float("nan")},
+        {"retry_backoff": 61.0},
+    ],
+)
+def test_invalid_retry_config(kwargs):
+    with pytest.raises(ValueError):
+        EmbeddingConfig(**kwargs)

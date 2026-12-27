@@ -41,6 +41,15 @@ def mock_response(monkeypatch, payload):
     return opener
 
 
+@pytest.fixture(autouse=True)
+def no_retry_sleep(monkeypatch):
+    sleeps = []
+    monkeypatch.setattr(
+        "developer_toolkit.retrieval.embedding.time.sleep", sleeps.append
+    )
+    return sleeps
+
+
 def test_valid_identity(monkeypatch, model):
     mock_response(monkeypatch, {"models": [model]})
 
@@ -175,3 +184,38 @@ def test_custom_model(monkeypatch, model):
 
     assert identity.model == "custom:latest"
     assert identity.dimensions == 384
+
+
+def test_transient_identity_failure_is_retried(monkeypatch, model, no_retry_sleep):
+    opener = mock_response(monkeypatch, {"models": [model]})
+    success = opener.open.return_value
+    opener.open.side_effect = [TimeoutError("timed out"), success]
+
+    identity = resolve_model_identity()
+
+    assert identity.digest == model["digest"]
+    assert opener.open.call_count == 2
+    assert no_retry_sleep == [1.0]
+
+
+def test_identity_retries_are_bounded(monkeypatch, no_retry_sleep):
+    opener = Mock()
+    opener.open.side_effect = urllib.error.URLError("Connection refused")
+    monkeypatch.setattr(
+        "urllib.request.build_opener",
+        Mock(return_value=opener),
+    )
+
+    with pytest.raises(EmbeddingError):
+        resolve_model_identity(EmbeddingConfig(max_retries=1))
+
+    assert opener.open.call_count == 2
+
+
+def test_invalid_identity_metadata_is_not_retried(monkeypatch, no_retry_sleep):
+    opener = mock_response(monkeypatch, {"models": "invalid"})
+
+    with pytest.raises(EmbeddingError):
+        resolve_model_identity()
+
+    assert opener.open.call_count == 1

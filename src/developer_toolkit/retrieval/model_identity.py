@@ -1,12 +1,16 @@
 """Resolve the identity of a local Ollama embedding model."""
 
 import json
+import urllib.error
 import urllib.request
 
 from developer_toolkit.retrieval.embedding import (
+    TRANSIENT_HTTP_CODES,
     EmbeddingConfig,
     EmbeddingError,
     NoRedirectHandler,
+    TransientEmbeddingError,
+    call_with_retries,
 )
 from developer_toolkit.retrieval.embedding_cache import CacheIdentity
 
@@ -14,10 +18,21 @@ from developer_toolkit.retrieval.embedding_cache import CacheIdentity
 def resolve_model_identity(
     config: EmbeddingConfig | None = None,
 ) -> CacheIdentity:
-    """Resolve the installed model digest from local Ollama."""
+    """Resolve the installed model digest from local Ollama.
+
+    Transient failures are retried within the configured bound.
+    """
 
     config = config or EmbeddingConfig()
 
+    return call_with_retries(
+        lambda: _resolve_once(config),
+        config.max_retries,
+        config.retry_backoff,
+    )
+
+
+def _resolve_once(config: EmbeddingConfig) -> CacheIdentity:
     opener = urllib.request.build_opener(
         urllib.request.ProxyHandler({}),
         NoRedirectHandler(),
@@ -35,7 +50,20 @@ def resolve_model_identity(
 
         data = json.loads(payload)
 
-    except (OSError, ValueError) as exc:
+    except urllib.error.HTTPError as exc:
+        error = (
+            TransientEmbeddingError
+            if exc.code in TRANSIENT_HTTP_CODES
+            else EmbeddingError
+        )
+        raise error("Unable to resolve local model identity.") from exc
+
+    except OSError as exc:
+        raise TransientEmbeddingError(
+            "Unable to resolve local model identity."
+        ) from exc
+
+    except ValueError as exc:
         raise EmbeddingError("Unable to resolve local model identity.") from exc
 
     if not isinstance(data, dict):

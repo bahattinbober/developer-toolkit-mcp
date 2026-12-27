@@ -2,9 +2,14 @@
 
 import json
 import math
+import time
 import urllib.error
 import urllib.request
+from collections.abc import Callable
 from dataclasses import dataclass
+from typing import TypeVar
+
+T = TypeVar("T")
 
 
 class NoRedirectHandler(urllib.request.HTTPRedirectHandler):
@@ -18,6 +23,40 @@ class NoRedirectHandler(urllib.request.HTTPRedirectHandler):
 
 class EmbeddingError(RuntimeError):
     """Raised when embedding generation fails."""
+
+
+class TransientEmbeddingError(EmbeddingError):
+    """Raised for failures that may succeed when retried.
+
+    Connection errors, timeouts, HTTP 429/5xx and HTTP 400 (observed
+    intermittently from a freshly restarted Ollama) are treated as transient.
+    """
+
+
+TRANSIENT_HTTP_CODES = frozenset({400, 408, 429, 500, 502, 503, 504})
+
+
+def call_with_retries(
+    operation: Callable[[], T],
+    max_retries: int,
+    retry_backoff: float,
+    sleep: Callable[[float], None] | None = None,
+) -> T:
+    """Run operation, retrying only TransientEmbeddingError a bounded number
+    of times with exponential backoff (backoff, 2*backoff, ...)."""
+
+    sleep = sleep or time.sleep
+    attempt = 0
+
+    while True:
+        try:
+            return operation()
+        except TransientEmbeddingError:
+            if attempt >= max_retries:
+                raise
+
+            sleep(retry_backoff * (2**attempt))
+            attempt += 1
 
 
 def normalize_vector(vector: list[float]) -> list[float]:
@@ -66,6 +105,8 @@ class EmbeddingConfig:
     batch_size: int = 32
     timeout: float = 120.0
     max_input_chars: int = 12000
+    max_retries: int = 3
+    retry_backoff: float = 1.0
 
     def __post_init__(self):
         if not self.model.strip():
@@ -83,6 +124,16 @@ class EmbeddingConfig:
         if not 1 <= self.max_input_chars <= 100000:
             raise ValueError("Invalid input character limit.")
 
+        if (
+            isinstance(self.max_retries, bool)
+            or not isinstance(self.max_retries, int)
+            or not 0 <= self.max_retries <= 10
+        ):
+            raise ValueError("Invalid retry count.")
+
+        if not math.isfinite(self.retry_backoff) or not (0 <= self.retry_backoff <= 60):
+            raise ValueError("Invalid retry backoff.")
+
 
 class OllamaEmbeddingClient:
     """Generate normalized embeddings through local Ollama."""
@@ -96,6 +147,16 @@ class OllamaEmbeddingClient:
         self.config = config or EmbeddingConfig()
 
     def _request(
+        self,
+        texts: list[str],
+    ) -> list[list[float]]:
+        return call_with_retries(
+            lambda: self._request_once(texts),
+            self.config.max_retries,
+            self.config.retry_backoff,
+        )
+
+    def _request_once(
         self,
         texts: list[str],
     ) -> list[list[float]]:
@@ -128,9 +189,17 @@ class OllamaEmbeddingClient:
                 result = json.load(response)
 
         except urllib.error.HTTPError as exc:
-            raise EmbeddingError(f"Ollama HTTP error: {exc.code}") from exc
+            error = (
+                TransientEmbeddingError
+                if exc.code in TRANSIENT_HTTP_CODES
+                else EmbeddingError
+            )
+            raise error(f"Ollama HTTP error: {exc.code}") from exc
 
-        except (OSError, ValueError) as exc:
+        except OSError as exc:
+            raise TransientEmbeddingError("Ollama embedding request failed.") from exc
+
+        except ValueError as exc:
             raise EmbeddingError("Ollama embedding request failed.") from exc
 
         if not isinstance(result, dict):
