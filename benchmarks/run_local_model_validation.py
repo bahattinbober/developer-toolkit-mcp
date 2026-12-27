@@ -29,6 +29,7 @@ import argparse
 import dataclasses
 import hashlib
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -61,6 +62,28 @@ DEFAULT_TASKS = (
     ROOT / "benchmarks" / "grounded_tasks_development_supplement.json",
 )
 EMBEDDING_MODEL = "nomic-embed-text:latest"
+
+
+FILE_MENTION = re.compile(r"[A-Za-z0-9_./\-]+\.py")
+LINE_RANGE = re.compile(
+    r"\b[Ll]ines?\s+(\d+)(?:\s*[-–]\s*(\d+))?|\bL(\d+)(?:\s*[-–]\s*L?(\d+))?"
+)
+
+
+def lenient_score(task: dict, answer: str) -> dict:
+    """Secondary scorer: also counts "lines a-b" written apart from the path.
+
+    Each bare line range is attributed to the closest ``*.py`` mention before
+    it. Reported next to the strict scorer, never instead of it.
+    """
+    rewritten = []
+    for match in LINE_RANGE.finditer(answer):
+        before = FILE_MENTION.findall(answer[: match.start()])
+        if before:
+            start = match.group(1) or match.group(3)
+            end = match.group(2) or match.group(4) or start
+            rewritten.append(f"{before[-1]}:{start}-{end}")
+    return score(task, answer + "\n" + "\n".join(rewritten))
 
 
 class CopyRunner(AgentRunner):
@@ -137,7 +160,8 @@ def main() -> int:
 
     def prober(_root: Path, environment):
         # Lists tools with OpenJarvis's own loaders in its checkout (read-only).
-        return probe_tools(OPENJARVIS, environment)
+        native = tuple(t for t in environment.tools if t in NATIVE)
+        return probe_tools(OPENJARVIS, environment, native_tools=native)
 
     log = ResultLog(args.output)
     with tempfile.TemporaryDirectory(prefix="devtoolkit-local-") as scratch:
@@ -200,6 +224,7 @@ def main() -> int:
                         "wall_seconds": round(time.perf_counter() - started, 2),
                         "original_sources_unchanged": unchanged,
                         "score": score(task, answer),
+                        "score_lenient": lenient_score(task, answer),
                         "result": serialize_result(result),
                     }
                     log.write(record)

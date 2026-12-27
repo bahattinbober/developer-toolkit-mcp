@@ -119,3 +119,27 @@ def test_effective_config_mismatch(environment, config):
 def test_malformed_probe(environment):
     with pytest.raises(ToolProbeError, match="Malformed"):
         validate_probe({"openai_tools": [{}]}, environment)
+
+
+def test_declared_native_registry_tools_are_accepted(environment):
+    raw = raw_probe(environment)
+    raw["registry_tools"] = ["extract_source"]
+
+    result = validate_probe(raw, environment, native_tools=("extract_source",))
+
+    assert result.tools == TOOLS
+
+
+def test_undeclared_registry_tool_still_rejected(environment):
+    raw = raw_probe(environment)
+    raw["registry_tools"] = ["extract_source", "search_code"]
+
+    with pytest.raises(ToolProbeError, match="shadow"):
+        validate_probe(raw, environment, native_tools=("extract_source",))
+
+
+def test_declared_native_tool_must_come_from_registry(environment):
+    with pytest.raises(ToolProbeError, match="not from the registry"):
+        validate_probe(
+            raw_probe(environment), environment, native_tools=("search_code",)
+        )

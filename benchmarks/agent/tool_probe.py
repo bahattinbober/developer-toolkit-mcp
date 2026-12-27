@@ -50,7 +50,15 @@ def schema_digest(openai_tools: list[dict[str, Any]]) -> str:
 def validate_probe(
     raw: dict[str, Any],
     environment: IsolatedEnvironment,
+    *,
+    native_tools: tuple[str, ...] = (),
 ) -> ToolProbeResult:
+    """Validate the probe output.
+
+    ``native_tools`` names OpenJarvis registry tools that the experiment
+    requests on purpose (native baseline); they must come from the registry.
+    Any other registry tool is still reported as shadowing an MCP tool.
+    """
     errors: list[str] = []
 
     try:
@@ -72,8 +80,11 @@ def validate_probe(
     if unexpected := sorted(set(names) - expected):
         errors.append(f"unexpected tools: {unexpected}")
 
-    if registry:
-        errors.append(f"OpenJarvis registry tools shadow MCP tools: {registry}")
+    if shadowing := sorted(set(registry) - set(native_tools)):
+        errors.append(f"OpenJarvis registry tools shadow MCP tools: {shadowing}")
+
+    if not_native := sorted(set(native_tools) - set(registry)):
+        errors.append(f"requested native tools not from the registry: {not_native}")
 
     checks = {
         "skills_enabled": False,
@@ -113,6 +124,7 @@ def probe_tools(
     environment: IsolatedEnvironment,
     *,
     timeout: float = 120,
+    native_tools: tuple[str, ...] = (),
 ) -> ToolProbeResult:
     """Run the probe inside OpenJarvis's environment and validate it."""
     output = environment.home / "tool-probe.json"
@@ -155,4 +167,4 @@ def probe_tools(
     except (OSError, json.JSONDecodeError) as exc:
         raise ToolProbeError(f"Tool probe produced no valid output: {exc}") from exc
 
-    return validate_probe(raw, environment)
+    return validate_probe(raw, environment, native_tools=native_tools)
