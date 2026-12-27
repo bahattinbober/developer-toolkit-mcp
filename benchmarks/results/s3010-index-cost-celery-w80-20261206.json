@@ -1,0 +1,58 @@
+{
+  "schema": "index-cost/1",
+  "recorded_at": "2026-12-06T17:12:17Z",
+  "workspace": "~/AI/celery",
+  "revision": "3f4d8d795ad128bd7430cc5dc174a802cded425c",
+  "representation": "window",
+  "window": {
+    "lines": 80,
+    "overlap": 20,
+    "max_chars": 4000
+  },
+  "model": "nomic-embed-text:latest",
+  "model_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+  "cold_build": {
+    "documents": 3617,
+    "chunks": 3704,
+    "scanned_files": 796,
+    "analyzed_files": 414,
+    "skipped_files": 382,
+    "parse_errors": 0,
+    "read_errors": 0,
+    "truncated": false,
+    "cache_hits": 0,
+    "cache_misses": 3704,
+    "api_batches": 232,
+    "matrix_bytes": 11378688,
+    "build_seconds": 106.739104
+  },
+  "warm_build": {
+    "documents": 3617,
+    "chunks": 3704,
+    "scanned_files": 796,
+    "analyzed_files": 414,
+    "skipped_files": 382,
+    "parse_errors": 0,
+    "read_errors": 0,
+    "truncated": false,
+    "cache_hits": 3704,
+    "cache_misses": 0,
+    "api_batches": 0,
+    "matrix_bytes": 11378688,
+    "build_seconds": 2.924326
+  },
+  "rss_kib": {
+    "start": 37076,
+    "after_cold": 126080,
+    "after_warm": 136656
+  },
+  "max_rss_kib": 309260,
+  "cache_file_bytes": 15515648,
+  "query_latency": {
+    "queries": 6,
+    "repeats": 5,
+    "embed_median_seconds": 0.05716,
+    "search_median_seconds": 0.00893,
+    "search_max_seconds": 0.02159
+  }
+}

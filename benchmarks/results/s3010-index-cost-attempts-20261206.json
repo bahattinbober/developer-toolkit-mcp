@@ -1,0 +1,99 @@
+{
+  "schema": "index-cost-attempts/1",
+  "recorded_at": "2026-12-06",
+  "note": "Cold-build measurements per (repository, representation). Each cold build used a new, empty cache file. Files marked pre_restart_transcribed were measured successfully before the machine was shut down; their JSON files were in a temporary directory that the restart deleted, so the values are transcribed from the session output and cannot be re-verified from a file.",
+  "pre_restart_transcribed": {
+    "celery-symbol": {
+      "chunks": 3717,
+      "matrix_bytes": 11418624,
+      "cold_seconds": 103.31,
+      "warm_seconds": 2.71,
+      "rss_kib_after_warm": 129256,
+      "max_rss_kib": 304960,
+      "cache_file_bytes": 15572992,
+      "embed_median_s": 0.05539,
+      "search_median_s": 0.00848
+    },
+    "celery-w40": {
+      "chunks": 3748,
+      "matrix_bytes": 11513856,
+      "cold_seconds": 153.15,
+      "warm_seconds": 3.19,
+      "rss_kib_after_warm": 140292,
+      "max_rss_kib": 312708,
+      "cache_file_bytes": 15695872,
+      "embed_median_s": 0.06731,
+      "search_median_s": 0.01713
+    },
+    "celery-w80": {
+      "chunks": 3704,
+      "matrix_bytes": 11378688,
+      "cold_seconds": 137.24,
+      "warm_seconds": 2.72,
+      "rss_kib_after_warm": 137364,
+      "max_rss_kib": 308824,
+      "cache_file_bytes": 15515648,
+      "embed_median_s": 0.05354,
+      "search_median_s": 0.00735
+    },
+    "openjarvis-symbol": {
+      "chunks": 6679,
+      "matrix_bytes": 20517888,
+      "cold_seconds": 264.93,
+      "warm_seconds": 6.23,
+      "rss_kib_after_warm": 215320,
+      "max_rss_kib": 536644,
+      "cache_file_bytes": 27963392,
+      "embed_median_s": 0.05721,
+      "search_median_s": 0.01211
+    },
+    "openjarvis-w40": {
+      "chunks": 7422,
+      "matrix_bytes": 22800384,
+      "cold_seconds": 252.34,
+      "warm_seconds": 6.49,
+      "rss_kib_after_warm": 254584,
+      "max_rss_kib": 608408,
+      "cache_file_bytes": 31084544,
+      "embed_median_s": 0.05536,
+      "search_median_s": 0.01196,
+      "attempts": "second attempt; first failed with an Ollama identity timeout"
+    },
+    "openjarvis-w80": {
+      "chunks": 6943,
+      "matrix_bytes": 21328896,
+      "cold_seconds": 244.45,
+      "warm_seconds": 6.33,
+      "rss_kib_after_warm": 243616,
+      "max_rss_kib": 577852,
+      "cache_file_bytes": 29097984,
+      "embed_median_s": 0.05625,
+      "search_median_s": 0.01186
+    }
+  },
+  "post_restart_files": {
+    "celery-symbol": "benchmarks/results/s3010-index-cost-celery-symbol-20261206.json",
+    "celery-w40": "benchmarks/results/s3010-index-cost-celery-w40-20261206.json",
+    "celery-w80": "benchmarks/results/s3010-index-cost-celery-w80-20261206.json",
+    "openjarvis-w80": "benchmarks/results/s3010-index-cost-openjarvis-w80-20261206.json"
+  },
+  "post_restart_failures": {
+    "openjarvis-symbol": [
+      "HTTP 400 after 2160 embeddings",
+      "model identity timeout after 432",
+      "HTTP 400 after 848"
+    ],
+    "openjarvis-w40": [
+      "model identity timeout after 416",
+      "model identity timeout after 96",
+      "HTTP 400 after 368"
+    ],
+    "celery-w80": [
+      "HTTP 400 after 1360",
+      "HTTP 400 after 2784",
+      "(third attempt succeeded)"
+    ]
+  },
+  "failure_analysis": "Failure points differ between attempts, and all 406 new Celery window inputs embed individually without error, so the failures are intermittent Ollama errors rather than inputs exceeding the model context. The index builder has no retry: one failed batch aborts the whole build. Partial caches from failed attempts were not used for any reported cold measurement.",
+  "evaluation_builds": "The OpenJarvis symbol index was rebuilt cold without error after the restart inside the ojval-B evaluation run (6679 misses); A0 re-run after that rebuild reproduced the stored OpenJarvis validation A0 rows exactly (36/36)."
+}

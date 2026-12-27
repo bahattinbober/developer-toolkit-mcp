@@ -1,0 +1,5157 @@
+{
+  "schema": "retrieval-diagnosis/1",
+  "stage": "30.3.7",
+  "created": "2026-12-06",
+  "subject": "pilot run 7 (task cross_mcp_tool_loading, group C, get_task_context)",
+  "status": "development diagnostic on the same repository the toolkit was developed against; not held-out validation",
+  "inputs": {
+    "pilot_raw": "benchmarks/results/agent-pilot-20261206T120521Z.jsonl",
+    "stage_dump": "benchmarks/results/diagnosis-run7-20261206.json",
+    "scripts": [
+      "benchmarks/diagnose_context_retrieval.py",
+      "scratchpad diag_supplement.py / diag_windows.py (temporary; results embedded below)"
+    ],
+    "openjarvis_head": "70643a080198bac69313ba14b8c02759a6ba1918 (Python sources unchanged since the pilot)",
+    "embedding_model_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+    "index": {
+      "documents": 6198,
+      "chunks": 6679,
+      "scanned_files": 2212,
+      "analyzed_files": 1448,
+      "skipped_files": 764,
+      "parse_errors": 0,
+      "read_errors": 0,
+      "truncated": false,
+      "cache_hits": 6679,
+      "cache_misses": 0,
+      "api_batches": 0,
+      "matrix_bytes": 20517888,
+      "build_seconds": 6.215369
+    },
+    "embedding_cache_modified": false
+  },
+  "reproduction": {
+    "method": "exact: task text from the recorded tool output, arguments from the toolkit event log",
+    "task": "trace how external MCP server tools reach an agent when jarvis ask is run with explicit tools list, including MCP configuration location/parsing, filters applied to discovered tools in order, and handling of name conflicts between MCP and built-in tools",
+    "arguments": {
+      "task_chars": 253,
+      "max_chars": 12000,
+      "candidate_limit": 50,
+      "max_chunks": 30,
+      "include_dependencies": true,
+      "method": "semantic"
+    },
+    "chunks_identical_to_pilot": true,
+    "related_modules_identical_to_pilot": true,
+    "agent_visible_output_chars": 14945,
+    "openjarvis_trace_result_chars": 10240,
+    "note": "OpenJarvis truncates tool results to 10240 chars only in the TOOL_CALL_END event (tools/_stubs.py:538); the model received the full 14945-char output."
+  },
+  "stages": {
+    "task_analysis": {
+      "task": "trace how external MCP server tools reach an agent when jarvis ask is run with explicit tools list, including MCP configuration location/parsing, filters applied to discovered tools in order, and handling of name conflicts between MCP and built-in tools",
+      "identifiers": [
+        "MCP"
+      ],
+      "file_paths": [],
+      "keywords": [
+        "trace",
+        "external",
+        "mcp",
+        "server",
+        "tools",
+        "reach",
+        "agent",
+        "when",
+        "jarvis",
+        "ask",
+        "run",
+        "explicit",
+        "list",
+        "including",
+        "configuration",
+        "location",
+        "parsing",
+        "filters",
+        "applied",
+        "discovered",
+        "order",
+        "handling",
+        "name",
+        "conflicts",
+        "between",
+        "built"
+      ],
+      "finding": "only 'MCP' detected as identifier; 'jarvis ask' kept as two generic keywords; analysis is NOT used by the semantic path (the raw task is embedded)"
+    },
+    "query_embedding": {
+      "prefix": "search_query: ",
+      "input_chars": 253,
+      "finding": "single embedding of the whole multi-part task"
+    },
+    "vector_search": {
+      "corpus_documents": 6198,
+      "corpus_chunks": 6679,
+      "target_ranks": {
+        "ask._run_agent": {
+          "rank": 43,
+          "score": 0.695589
+        },
+        "loader.load_mcp_tools_from_config": {
+          "rank": 26,
+          "score": 0.709314
+        },
+        "ask.ask": {
+          "rank": 93,
+          "score": 0.674408
+        },
+        "ask._build_tools": {
+          "rank": 192,
+          "score": 0.656968
+        },
+        "config.resolve_mcp_servers": {
+          "rank": 32,
+          "score": 0.703163
+        },
+        "config.resolve_json_or_file": {
+          "rank": 3027,
+          "score": 0.581087
+        },
+        "mcp_adapter.MCPToolProvider.discover": {
+          "rank": 41,
+          "score": 0.696338
+        },
+        "tool_names.resolve_tool_names": {
+          "rank": 956,
+          "score": 0.619786
+        }
+      },
+      "competitor_ranks": {
+        "chat_cmd._load_mcp_tools": {
+          "rank": 5,
+          "score": 0.735638
+        },
+        "agent_manager_routes._get_mcp_tools_locked": {
+          "rank": 2,
+          "score": 0.749614
+        },
+        "builder.SystemBuilder._discover_external_mcp": {
+          "rank": 3,
+          "score": 0.746221
+        },
+        "sdk.Jarvis.ask_full": {
+          "rank": 6,
+          "score": 0.732283
+        }
+      },
+      "score_band": {
+        "rank1": 0.7579536437988281,
+        "rank10": 0.7254441976547241,
+        "rank26": 0.7093137502670288,
+        "rank43": 0.6955889463424683,
+        "rank50": 0.6909699440002441,
+        "rank100": 0.6713041067123413,
+        "rank500": 0.6361977458000183
+      }
+    },
+    "candidate_ranking": {
+      "returned": 50,
+      "score_formula": "1000 - semantic rank (semantic score itself unused)",
+      "targets_in_candidates": {
+        "ask._run_agent": true,
+        "loader.load_mcp_tools_from_config": true
+      },
+      "finding": "both targets are among the 50 candidates (ranks 26 and 43); score=1000-rank discards the similarity gap"
+    },
+    "scope_expansion": {
+      "added": [
+        {
+          "file": "src/openjarvis/system/builder.py",
+          "qualified_name": "SystemBuilder",
+          "lines": [
+            18,
+            753
+          ],
+          "score": 897,
+          "reasons": [
+            "lexical_parent",
+            "scope_depth:1"
+          ]
+        }
+      ],
+      "finding": "one parent (SystemBuilder, 736 lines) at pack order 51; never packed at 12,000; 0-char chunk at 24,000"
+    },
+    "dependency_expansion": {
+      "seed_modules": [
+        {
+          "module": "openjarvis.server.agent_manager_routes",
+          "file": "src/openjarvis/server/agent_manager_routes.py",
+          "score": 999
+        },
+        {
+          "module": "openjarvis.system.builder",
+          "file": "src/openjarvis/system/builder.py",
+          "score": 997
+        },
+        {
+          "module": "openjarvis.cli.chat_cmd",
+          "file": "src/openjarvis/cli/chat_cmd.py",
+          "score": 995
+        }
+      ],
+      "related_modules": [
+        {
+          "module": "openjarvis.agents.deep_research",
+          "file": "src/openjarvis/agents/deep_research.py",
+          "score": 449,
+          "distance": 1,
+          "relationships": [
+            {
+              "seed": "openjarvis.server.agent_manager_routes",
+              "relationship": "dependency",
+              "distance": 1
+            }
+          ]
+        },
+        {
+          "module": "openjarvis.agents.executor",
+          "file": "src/openjarvis/agents/executor.py",
+          "score": 449,
+          "distance": 1,
+          "relationships": [
+            {
+              "seed": "openjarvis.server.agent_manager_routes",
+              "relationship": "dependency",
+              "distance": 1
+            },
+            {
+              "seed": "openjarvis.system.builder",
+              "relationship": "dependency",
+              "distance": 1
+            }
+          ]
+        },
+        {
+          "module": "openjarvis.agents.manager",
+          "file": "src/openjarvis/agents/manager.py",
+          "score": 449,
+          "distance": 1,
+          "relationships": [
+            {
+              "seed": "openjarvis.server.agent_manager_routes",
+              "relationship": "dependency",
+              "distance": 1
+            },
+            {
+              "seed": "openjarvis.system.builder",
+              "relationship": "dependency",
+              "distance": 1
+            }
+          ]
+        },
+        {
+          "module": "openjarvis.agents.tool_resolver",
+          "file": "src/openjarvis/agents/tool_resolver.py",
+          "score": 449,
+          "distance": 1,
+          "relationships": [
+            {
+              "seed": "openjarvis.server.agent_manager_routes",
+              "relationship": "dependency",
+              "distance": 1
+            }
+          ]
+        },
+        {
+          "module": "openjarvis.channels.imessage_daemon",
+          "file": "src/openjarvis/channels/imessage_daemon.py",
+          "score": 449,
+          "distance": 1,
+          "relationships": [
+            {
+              "seed": "openjarvis.server.agent_manager_routes",
+              "relationship": "dependency",
+              "distance": 1
+            }
+          ]
+        },
+        {
+          "module": "openjarvis.channels.sendblue",
+          "file": "src/openjarvis/channels/sendblue.py",
+          "score": 449,
+          "distance": 1,
+          "relationships": [
+            {
+              "seed": "openjarvis.server.agent_manager_routes",
+              "relationship": "dependency",
+              "distance": 1
+            }
+          ]
+        },
+        {
+          "module": "openjarvis.channels.slack_daemon",
+          "file": "src/openjarvis/channels/slack_daemon.py",
+          "score": 449,
+          "distance": 1,
+          "relationships": [
+            {
+              "seed": "openjarvis.server.agent_manager_routes",
+              "relationship": "dependency",
+              "distance": 1
+            },
+            {
+              "seed": "openjarvis.server.agent_manager_routes",
+              "relationship": "dependent",
+              "distance": 1
+            }
+          ]
+        },
+        {
+          "module": "openjarvis.core.config",
+          "file": "src/openjarvis/core/config.py",
+          "score": 449,
+          "distance": 1,
+          "relationships": [
+            {
+              "seed": "openjarvis.server.agent_manager_routes",
+              "relationship": "dependency",
+              "distance": 1
+            },
+            {
+              "seed": "openjarvis.system.builder",
+              "relationship": "dependency",
+              "distance": 1
+            },
+            {
+              "seed": "openjarvis.cli.chat_cmd",
+              "relationship": "dependency",
+              "distance": 1
+            }
+          ]
+        },
+        {
+          "module": "openjarvis.core.events",
+          "file": "src/openjarvis/core/events.py",
+          "score": 449,
+          "distance": 1,
+          "relationships": [
+            {
+              "seed": "openjarvis.server.agent_manager_routes",
+              "relationship": "dependency",
+              "distance": 1
+            },
+            {
+              "seed": "openjarvis.system.builder",
+              "relationship": "dependency",
+              "distance": 1
+            },
+            {
+              "seed": "openjarvis.cli.chat_cmd",
+              "relationship": "dependency",
+              "distance": 1
+            }
+          ]
+        },
+        {
+          "module": "openjarvis.core.paths",
+          "file": "src/openjarvis/core/paths.py",
+          "score": 449,
+          "distance": 1,
+          "relationships": [
+            {
+              "seed": "openjarvis.server.agent_manager_routes",
+              "relationship": "dependency",
+              "distance": 1
+            },
+            {
+              "seed": "openjarvis.system.builder",
+              "relationship": "dependency",
+              "distance": 1
+            }
+          ]
+        },
+        {
+          "module": "openjarvis.core.registry",
+          "file": "src/openjarvis/core/registry.py",
+          "score": 449,
+          "distance": 1,
+          "relationships": [
+            {
+              "seed": "openjarvis.server.agent_manager_routes",
+              "relationship": "dependency",
+              "distance": 1
+            },
+            {
+              "seed": "openjarvis.system.builder",
+              "relationship": "dependency",
+              "distance": 1
+            },
+            {
+              "seed": "openjarvis.cli.chat_cmd",
+              "relationship": "dependency",
+              "distance": 1
+            }
+          ]
+        },
+        {
+          "module": "openjarvis.core.types",
+          "file": "src/openjarvis/core/types.py",
+          "score": 449,
+          "distance": 1,
+          "relationships": [
+            {
+              "seed": "openjarvis.server.agent_manager_routes",
+              "relationship": "dependency",
+              "distance": 1
+            },
+            {
+              "seed": "openjarvis.cli.chat_cmd",
+              "relationship": "dependency",
+              "distance": 1
+            }
+          ]
+        },
+        {
+          "module": "openjarvis.engine._discovery",
+          "file": "src/openjarvis/engine/_discovery.py",
+          "score": 449,
+          "distance": 1,
+          "relationships": [
+            {
+              "seed": "openjarvis.server.agent_manager_routes",
+              "relationship": "dependency",
+              "distance": 1
+            },
+            {
+              "seed": "openjarvis.system.builder",
+              "relationship": "dependency",
+              "distance": 1
+            }
+          ]
+        },
+        {
+          "module": "openjarvis.engine.ollama",
+          "file": "src/openjarvis/engine/ollama.py",
+          "score": 449,
+          "distance": 1,
+          "relationships": [
+            {
+              "seed": "openjarvis.server.agent_manager_routes",
+              "relationship": "dependency",
+              "distance": 1
+            }
+          ]
+        },
+        {
+          "module": "openjarvis.mcp.client",
+          "file": "src/openjarvis/mcp/client.py",
+          "score": 449,
+          "distance": 1,
+          "relationships": [
+            {
+              "seed": "openjarvis.server.agent_manager_routes",
+              "relationship": "dependency",
+              "distance": 1
+            },
+            {
+              "seed": "openjarvis.system.builder",
+              "relationship": "dependency",
+              "distance": 1
+            }
+          ]
+        }
+      ],
+      "target_modules_related": {
+        "openjarvis.mcp.loader": false,
+        "openjarvis.cli.ask": false
+      },
+      "target_modules_are_seeds": {
+        "openjarvis.mcp.loader": false,
+        "openjarvis.cli.ask": false
+      },
+      "graph_edge_ask_to_loader": true,
+      "source_included_in_packing": false,
+      "formatter_shows": "first 5 related modules, file and module name only"
+    },
+    "budget_allocation": {
+      "max_chars": 12000,
+      "used_chars": 11993,
+      "remaining_chars": 7,
+      "budget_utilization": 99.94,
+      "total_chunks": 10,
+      "total_files": 6,
+      "total_lines": 332,
+      "skipped_ranges": 43,
+      "extraction_errors": 0,
+      "limited": true,
+      "cumulative_unique_source_chars_to_rank": {
+        "10": 17708,
+        "20": 37693,
+        "26": 55170,
+        "43": 135469,
+        "50": 152828
+      },
+      "per_file_chars_top50_max": [
+        "src/openjarvis/server/agent_manager_routes.py",
+        41281
+      ]
+    },
+    "source_extraction": {
+      "truncated_chunks_at_12000": 4,
+      "tail_fragments_at_12000": [
+        [
+          "SystemBuilder._resolve_tools",
+          233
+        ],
+        [
+          "MCPServer.__init__",
+          31
+        ],
+        [
+          "Jarvis.ask",
+          26
+        ]
+      ]
+    },
+    "compact_formatting": {
+      "fields_without_relevance_signal": true,
+      "related_modules_shown": [
+        {
+          "module": "openjarvis.agents.deep_research",
+          "file": "src/openjarvis/agents/deep_research.py"
+        },
+        {
+          "module": "openjarvis.agents.executor",
+          "file": "src/openjarvis/agents/executor.py"
+        },
+        {
+          "module": "openjarvis.agents.manager",
+          "file": "src/openjarvis/agents/manager.py"
+        },
+        {
+          "module": "openjarvis.agents.tool_resolver",
+          "file": "src/openjarvis/agents/tool_resolver.py"
+        },
+        {
+          "module": "openjarvis.channels.imessage_daemon",
+          "file": "src/openjarvis/channels/imessage_daemon.py"
+        }
+      ]
+    }
+  },
+  "top50_semantic_candidates": [
+    {
+      "rank": 1,
+      "file": "src/openjarvis/server/agent_manager_routes.py",
+      "qualified_name": "_get_mcp_tools",
+      "kind": "function",
+      "similarity": 0.757954,
+      "lines": [
+        660,
+        668
+      ],
+      "signature": "def _get_mcp_tools(app_state: Any) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]",
+      "actual_source_chars": 408,
+      "indexed_source_chars": 408,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "alternative_entry_path",
+      "packed_at_12000": [
+        [
+          660,
+          668,
+          408
+        ]
+      ],
+      "inclusion_reason": "packed (rank within budget)"
+    },
+    {
+      "rank": 2,
+      "file": "src/openjarvis/server/agent_manager_routes.py",
+      "qualified_name": "_get_mcp_tools_locked",
+      "kind": "function",
+      "similarity": 0.749614,
+      "lines": [
+        671,
+        823
+      ],
+      "signature": "def _get_mcp_tools_locked(app_state: Any) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]",
+      "actual_source_chars": 5529,
+      "indexed_source_chars": 5529,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 2,
+      "best_chunk": 1,
+      "category": "alternative_entry_path",
+      "packed_at_12000": [
+        [
+          671,
+          790,
+          4360
+        ]
+      ],
+      "inclusion_reason": "packed; truncated at max_lines_per_chunk=120 (lines 671-790 of 671-823)"
+    },
+    {
+      "rank": 3,
+      "file": "src/openjarvis/system/builder.py",
+      "qualified_name": "SystemBuilder._discover_external_mcp",
+      "kind": "method",
+      "similarity": 0.746221,
+      "lines": [
+        681,
+        753
+      ],
+      "signature": "def _discover_external_mcp(self, server_cfg) -> List[BaseTool]",
+      "actual_source_chars": 2852,
+      "indexed_source_chars": 2852,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "alternative_entry_path",
+      "packed_at_12000": [
+        [
+          681,
+          753,
+          2852
+        ]
+      ],
+      "inclusion_reason": "packed (rank within budget)"
+    },
+    {
+      "rank": 4,
+      "file": "src/openjarvis/server/agent_manager_routes.py",
+      "qualified_name": "_LightweightSystem.get_managed_agent_mcp_tools",
+      "kind": "method",
+      "similarity": 0.741229,
+      "lines": [
+        261,
+        276
+      ],
+      "signature": "def get_managed_agent_mcp_tools(self) -> tuple[list[Any], list[Any]]",
+      "actual_source_chars": 689,
+      "indexed_source_chars": 689,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "alternative_entry_path",
+      "packed_at_12000": [
+        [
+          261,
+          276,
+          689
+        ]
+      ],
+      "inclusion_reason": "packed (rank within budget)"
+    },
+    {
+      "rank": 5,
+      "file": "src/openjarvis/cli/chat_cmd.py",
+      "qualified_name": "_load_mcp_tools",
+      "kind": "function",
+      "similarity": 0.735638,
+      "lines": [
+        32,
+        60
+      ],
+      "signature": "def _load_mcp_tools(config, tool_names: List[str], existing: list, console: Console) -> tuple[list, list]",
+      "actual_source_chars": 1151,
+      "indexed_source_chars": 1151,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "alternative_entry_path",
+      "packed_at_12000": [
+        [
+          32,
+          60,
+          1151
+        ]
+      ],
+      "inclusion_reason": "packed (rank within budget)"
+    },
+    {
+      "rank": 6,
+      "file": "src/openjarvis/sdk.py",
+      "qualified_name": "Jarvis.ask_full",
+      "kind": "method",
+      "similarity": 0.732283,
+      "lines": [
+        271,
+        336
+      ],
+      "signature": "def ask_full(self, query: str, *, model: Optional[str]=None, agent: Optional[str]=None, tools: Optional[List[str]]=None, temperature: Optional[float]=None, max_tokens: Optional[int]=None, context: bool=True, channel: Optional[Any]=None) -> Dict[str, Any]",
+      "actual_source_chars": 2107,
+      "indexed_source_chars": 2107,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "alternative_entry_path",
+      "packed_at_12000": [
+        [
+          271,
+          336,
+          2107
+        ]
+      ],
+      "inclusion_reason": "packed (rank within budget)"
+    },
+    {
+      "rank": 7,
+      "file": "src/openjarvis/connectors/_stubs.py",
+      "qualified_name": "BaseConnector.mcp_tools",
+      "kind": "method",
+      "similarity": 0.728223,
+      "lines": [
+        113,
+        115
+      ],
+      "signature": "def mcp_tools(self) -> List[ToolSpec]",
+      "actual_source_chars": 136,
+      "indexed_source_chars": 136,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "mcp_infrastructure_not_on_path",
+      "packed_at_12000": [
+        [
+          113,
+          115,
+          136
+        ]
+      ],
+      "inclusion_reason": "packed (rank within budget)"
+    },
+    {
+      "rank": 8,
+      "file": "src/openjarvis/system/builder.py",
+      "qualified_name": "SystemBuilder._resolve_tools",
+      "kind": "method",
+      "similarity": 0.727887,
+      "lines": [
+        464,
+        534
+      ],
+      "signature": "def _resolve_tools(self, config, engine, model, memory_backend, channel_backend=None, *, bus=None, capability_policy=None, rate_limiter=None)",
+      "actual_source_chars": 2716,
+      "indexed_source_chars": 2716,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "alternative_entry_path",
+      "packed_at_12000": [
+        [
+          464,
+          475,
+          233
+        ]
+      ],
+      "inclusion_reason": "packed as a tail fragment: truncated by the remaining character budget"
+    },
+    {
+      "rank": 9,
+      "file": "src/openjarvis/mcp/server.py",
+      "qualified_name": "MCPServer.__init__",
+      "kind": "method",
+      "similarity": 0.726112,
+      "lines": [
+        57,
+        89
+      ],
+      "signature": "def __init__(self, tools: Optional[List[BaseTool]]=None, *, bus: Optional[EventBus]=None, capability_policy: Optional[Any]=None, rate_limiter: Optional[Any]=None, agent_id: str=_MCP_AGENT_ID, allowed_dirs: Optional[List[str]]=None) -> None",
+      "actual_source_chars": 1410,
+      "indexed_source_chars": 1410,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "mcp_infrastructure_not_on_path",
+      "packed_at_12000": [
+        [
+          57,
+          58,
+          31
+        ]
+      ],
+      "inclusion_reason": "packed as a tail fragment: truncated by the remaining character budget"
+    },
+    {
+      "rank": 10,
+      "file": "src/openjarvis/sdk.py",
+      "qualified_name": "Jarvis.ask",
+      "kind": "method",
+      "similarity": 0.725444,
+      "lines": [
+        246,
+        269
+      ],
+      "signature": "def ask(self, query: str, *, model: Optional[str]=None, agent: Optional[str]=None, tools: Optional[List[str]]=None, temperature: Optional[float]=None, max_tokens: Optional[int]=None, context: bool=True, channel: Optional[Any]=None) -> str",
+      "actual_source_chars": 700,
+      "indexed_source_chars": 700,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "alternative_entry_path",
+      "packed_at_12000": [
+        [
+          246,
+          247,
+          26
+        ]
+      ],
+      "inclusion_reason": "packed as a tail fragment: truncated by the remaining character budget"
+    },
+    {
+      "rank": 11,
+      "file": "src/openjarvis/tools/mcp_adapter.py",
+      "qualified_name": "MCPToolAdapter.execute",
+      "kind": "method",
+      "similarity": 0.72502,
+      "lines": [
+        37,
+        55
+      ],
+      "signature": "def execute(self, **params: Any) -> ToolResult",
+      "actual_source_chars": 756,
+      "indexed_source_chars": 756,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "mcp_infrastructure_not_on_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 12,
+      "file": "src/openjarvis/evals/backends/jarvis_agent.py",
+      "qualified_name": "JarvisAgentBackend",
+      "kind": "class",
+      "similarity": 0.722588,
+      "lines": [
+        13,
+        220
+      ],
+      "signature": "class JarvisAgentBackend(InferenceBackend)",
+      "actual_source_chars": 8509,
+      "indexed_source_chars": 6000,
+      "indexed_source_truncated": true,
+      "embedding_chunks": 2,
+      "best_chunk": 1,
+      "category": "alternative_entry_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 13,
+      "file": "src/openjarvis/mcp/client.py",
+      "qualified_name": "MCPClient.list_tools",
+      "kind": "method",
+      "similarity": 0.721823,
+      "lines": [
+        100,
+        118
+      ],
+      "signature": "def list_tools(self) -> List[ToolSpec]",
+      "actual_source_chars": 745,
+      "indexed_source_chars": 745,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "mcp_infrastructure_not_on_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 14,
+      "file": "src/openjarvis/mcp/client.py",
+      "qualified_name": "MCPClient",
+      "kind": "class",
+      "similarity": 0.719738,
+      "lines": [
+        14,
+        151
+      ],
+      "signature": "class MCPClient()",
+      "actual_source_chars": 5098,
+      "indexed_source_chars": 5098,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 2,
+      "best_chunk": 1,
+      "category": "mcp_infrastructure_not_on_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 15,
+      "file": "src/openjarvis/system/core.py",
+      "qualified_name": "JarvisSystem._run_agent",
+      "kind": "method",
+      "similarity": 0.71729,
+      "lines": [
+        169,
+        192
+      ],
+      "signature": "def _run_agent(self, query, messages, agent_name, tool_names, temperature, max_tokens, *, system_prompt=None, operator_id=None, prior_messages=None) -> Dict[str, Any]",
+      "actual_source_chars": 587,
+      "indexed_source_chars": 587,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "alternative_entry_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 16,
+      "file": "src/openjarvis/cli/serve.py",
+      "qualified_name": "_build_serve_tools",
+      "kind": "function",
+      "similarity": 0.715798,
+      "lines": [
+        87,
+        132
+      ],
+      "signature": "def _build_serve_tools(config: object, *, engine: object, model_name: str, memory_backend: object=None, channel_backend: object=None, managed_mcp_tools: list | None=None) -> list",
+      "actual_source_chars": 1519,
+      "indexed_source_chars": 1519,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "alternative_entry_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 17,
+      "file": "src/openjarvis/system/core.py",
+      "qualified_name": "JarvisSystem.ask",
+      "kind": "method",
+      "similarity": 0.714195,
+      "lines": [
+        138,
+        161
+      ],
+      "signature": "def ask(self, query: str, *, context: bool=True, temperature: Optional[float]=None, max_tokens: Optional[int]=None, agent: Optional[str]=None, tools: Optional[List[str]]=None, system_prompt: Optional[str]=None, operator_id: Optional[str]=None, prior_messages: Optional[List[Message]]=None) -> Dict[str, Any]",
+      "actual_source_chars": 769,
+      "indexed_source_chars": 769,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "alternative_entry_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 18,
+      "file": "src/openjarvis/server/agent_manager_routes.py",
+      "qualified_name": "_LightweightSystem",
+      "kind": "class",
+      "similarity": 0.713987,
+      "lines": [
+        228,
+        276
+      ],
+      "signature": "class _LightweightSystem()",
+      "actual_source_chars": 2125,
+      "indexed_source_chars": 2125,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "alternative_entry_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 19,
+      "file": "src/openjarvis/mcp/server.py",
+      "qualified_name": "MCPServer.handle",
+      "kind": "method",
+      "similarity": 0.712897,
+      "lines": [
+        242,
+        255
+      ],
+      "signature": "def handle(self, request: MCPRequest) -> MCPResponse",
+      "actual_source_chars": 597,
+      "indexed_source_chars": 597,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "mcp_infrastructure_not_on_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 20,
+      "file": "src/openjarvis/tools/mcp_adapter.py",
+      "qualified_name": "MCPToolAdapter",
+      "kind": "class",
+      "similarity": 0.711977,
+      "lines": [
+        12,
+        55
+      ],
+      "signature": "class MCPToolAdapter(BaseTool)",
+      "actual_source_chars": 1463,
+      "indexed_source_chars": 1463,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "mcp_infrastructure_not_on_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 21,
+      "file": "src/openjarvis/connectors/imessage.py",
+      "qualified_name": "IMessageConnector.mcp_tools",
+      "kind": "method",
+      "similarity": 0.711006,
+      "lines": [
+        234,
+        286
+      ],
+      "signature": "def mcp_tools(self) -> List[ToolSpec]",
+      "actual_source_chars": 2167,
+      "indexed_source_chars": 2167,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "mcp_infrastructure_not_on_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 22,
+      "file": "src/openjarvis/mcp/server.py",
+      "qualified_name": "MCPServer._handle_tools_call",
+      "kind": "method",
+      "similarity": 0.71096,
+      "lines": [
+        291,
+        333
+      ],
+      "signature": "def _handle_tools_call(self, req: MCPRequest) -> MCPResponse",
+      "actual_source_chars": 1380,
+      "indexed_source_chars": 1380,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "mcp_infrastructure_not_on_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 23,
+      "file": "src/openjarvis/connectors/whatsapp.py",
+      "qualified_name": "WhatsAppConnector.mcp_tools",
+      "kind": "method",
+      "similarity": 0.710833,
+      "lines": [
+        170,
+        222
+      ],
+      "signature": "def mcp_tools(self) -> List[ToolSpec]",
+      "actual_source_chars": 2172,
+      "indexed_source_chars": 2172,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "mcp_infrastructure_not_on_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 24,
+      "file": "src/openjarvis/agents/tool_resolver.py",
+      "qualified_name": "resolve_agent_tools",
+      "kind": "function",
+      "similarity": 0.710046,
+      "lines": [
+        315,
+        470
+      ],
+      "signature": "def resolve_agent_tools(agent_record: Mapping[str, Any], *, engine: Any, model: str, memory_backend: Any=None, channel_backend: Any=None, mcp_tools: Iterable[Any]=(), mcp_clients: Iterable[Any]=(), knowledge_db_path: str | Path | None=None, app_config: Any=None) -> ResolvedAgentTools",
+      "actual_source_chars": 5603,
+      "indexed_source_chars": 5603,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 2,
+      "best_chunk": 1,
+      "category": "other",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 25,
+      "file": "src/openjarvis/server/agent_manager_routes.py",
+      "qualified_name": "create_agent_manager_router.list_tools",
+      "kind": "function",
+      "similarity": 0.709657,
+      "lines": [
+        2383,
+        2402
+      ],
+      "signature": "def list_tools(request: Request)",
+      "actual_source_chars": 742,
+      "indexed_source_chars": 742,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "alternative_entry_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 26,
+      "file": "src/openjarvis/mcp/loader.py",
+      "qualified_name": "load_mcp_tools_from_config",
+      "kind": "function",
+      "similarity": 0.709314,
+      "lines": [
+        34,
+        164
+      ],
+      "signature": "def load_mcp_tools_from_config(mcp_cfg: Any, *, allowed_names: Optional[set[str]]=None, config_dir: Optional[Path]=None) -> tuple[list['BaseTool'], list['MCPClient']]",
+      "actual_source_chars": 5407,
+      "indexed_source_chars": 5407,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 2,
+      "best_chunk": 0,
+      "category": "target_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 27,
+      "file": "src/openjarvis/connectors/obsidian.py",
+      "qualified_name": "ObsidianConnector.mcp_tools",
+      "kind": "method",
+      "similarity": 0.709089,
+      "lines": [
+        209,
+        235
+      ],
+      "signature": "def mcp_tools(self) -> List[ToolSpec]",
+      "actual_source_chars": 1055,
+      "indexed_source_chars": 1055,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "mcp_infrastructure_not_on_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 28,
+      "file": "src/openjarvis/system/core.py",
+      "qualified_name": "JarvisSystem._close_mcp_clients",
+      "kind": "method",
+      "similarity": 0.708514,
+      "lines": [
+        296,
+        302
+      ],
+      "signature": "def _close_mcp_clients(self) -> None",
+      "actual_source_chars": 291,
+      "indexed_source_chars": 291,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "alternative_entry_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 29,
+      "file": "src/openjarvis/server/agent_manager_routes.py",
+      "qualified_name": "_stream_managed_agent",
+      "kind": "function",
+      "similarity": 0.70736,
+      "lines": [
+        868,
+        1640
+      ],
+      "signature": "async def _stream_managed_agent(*, manager: AgentManager, agent_record: Dict[str, Any], user_content: str, message_id: str, engine: Any, bus: Any, app_state: Any=None, on_complete: Optional[Callable[[], None]]=None) -> StreamingResponse",
+      "actual_source_chars": 32472,
+      "indexed_source_chars": 6000,
+      "indexed_source_truncated": true,
+      "embedding_chunks": 2,
+      "best_chunk": 1,
+      "category": "alternative_entry_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 30,
+      "file": "src/openjarvis/mcp/server.py",
+      "qualified_name": "MCPServer.get_tools",
+      "kind": "method",
+      "similarity": 0.707106,
+      "lines": [
+        238,
+        240
+      ],
+      "signature": "def get_tools(self) -> List[BaseTool]",
+      "actual_source_chars": 152,
+      "indexed_source_chars": 152,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "mcp_infrastructure_not_on_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 31,
+      "file": "src/openjarvis/mcp/server.py",
+      "qualified_name": "MCPServer._auto_discover_tools",
+      "kind": "method",
+      "similarity": 0.704118,
+      "lines": [
+        92,
+        236
+      ],
+      "signature": "def _auto_discover_tools(*, allowed_dirs: Optional[List[str]]=None) -> List[BaseTool]",
+      "actual_source_chars": 4589,
+      "indexed_source_chars": 4589,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 2,
+      "best_chunk": 1,
+      "category": "mcp_infrastructure_not_on_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 32,
+      "file": "src/openjarvis/core/config.py",
+      "qualified_name": "resolve_mcp_servers",
+      "kind": "function",
+      "similarity": 0.703163,
+      "lines": [
+        1065,
+        1097
+      ],
+      "signature": "def resolve_mcp_servers(raw: str, config_dir: Path) -> list[dict[str, Any]]",
+      "actual_source_chars": 1230,
+      "indexed_source_chars": 1230,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "target_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 33,
+      "file": "src/openjarvis/cli/agent_cmd.py",
+      "qualified_name": "ask",
+      "kind": "function",
+      "similarity": 0.702387,
+      "lines": [
+        832,
+        863
+      ],
+      "signature": "def ask(agent_id, message, auto_approve)",
+      "actual_source_chars": 1643,
+      "indexed_source_chars": 1643,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "other",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 34,
+      "file": "src/openjarvis/cli/ask.py",
+      "qualified_name": "_resolve_research_model",
+      "kind": "function",
+      "similarity": 0.702198,
+      "lines": [
+        56,
+        70
+      ],
+      "signature": "def _resolve_research_model(model_name: str | None, config: JarvisConfig | None) -> str",
+      "actual_source_chars": 759,
+      "indexed_source_chars": 759,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "other",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 35,
+      "file": "src/openjarvis/agents/executor.py",
+      "qualified_name": "AgentExecutor._invoke_agent_impl",
+      "kind": "method",
+      "similarity": 0.701309,
+      "lines": [
+        367,
+        777
+      ],
+      "signature": "def _invoke_agent_impl(self, agent: dict) -> AgentResult",
+      "actual_source_chars": 17204,
+      "indexed_source_chars": 6000,
+      "indexed_source_truncated": true,
+      "embedding_chunks": 2,
+      "best_chunk": 1,
+      "category": "other",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 36,
+      "file": "src/openjarvis/connectors/gcontacts.py",
+      "qualified_name": "GContactsConnector.mcp_tools",
+      "kind": "method",
+      "similarity": 0.701119,
+      "lines": [
+        308,
+        360
+      ],
+      "signature": "def mcp_tools(self) -> List[ToolSpec]",
+      "actual_source_chars": 2210,
+      "indexed_source_chars": 2210,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "mcp_infrastructure_not_on_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 37,
+      "file": "src/openjarvis/evals/backends/jarvis_agent.py",
+      "qualified_name": "JarvisAgentBackend.generate_full",
+      "kind": "method",
+      "similarity": 0.700768,
+      "lines": [
+        104,
+        211
+      ],
+      "signature": "def generate_full(self, prompt: str, *, model: str, system: str='', temperature: float=0.0, max_tokens: int=2048) -> Dict[str, Any]",
+      "actual_source_chars": 4804,
+      "indexed_source_chars": 4804,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 2,
+      "best_chunk": 0,
+      "category": "alternative_entry_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 38,
+      "file": "src/openjarvis/mcp/server.py",
+      "qualified_name": "MCPServer._handle_tools_list",
+      "kind": "method",
+      "similarity": 0.699255,
+      "lines": [
+        274,
+        289
+      ],
+      "signature": "def _handle_tools_list(self, req: MCPRequest) -> MCPResponse",
+      "actual_source_chars": 707,
+      "indexed_source_chars": 707,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "mcp_infrastructure_not_on_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 39,
+      "file": "src/openjarvis/mcp/server.py",
+      "qualified_name": "MCPServer",
+      "kind": "class",
+      "similarity": 0.698374,
+      "lines": [
+        43,
+        333
+      ],
+      "signature": "class MCPServer()",
+      "actual_source_chars": 9799,
+      "indexed_source_chars": 6000,
+      "indexed_source_truncated": true,
+      "embedding_chunks": 2,
+      "best_chunk": 0,
+      "category": "mcp_infrastructure_not_on_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 40,
+      "file": "src/openjarvis/mcp/server.py",
+      "qualified_name": "MCPServer._handle_initialize",
+      "kind": "method",
+      "similarity": 0.696344,
+      "lines": [
+        257,
+        272
+      ],
+      "signature": "def _handle_initialize(self, req: MCPRequest) -> MCPResponse",
+      "actual_source_chars": 576,
+      "indexed_source_chars": 576,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "mcp_infrastructure_not_on_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 41,
+      "file": "src/openjarvis/tools/mcp_adapter.py",
+      "qualified_name": "MCPToolProvider.discover",
+      "kind": "method",
+      "similarity": 0.696338,
+      "lines": [
+        70,
+        73
+      ],
+      "signature": "def discover(self) -> List[BaseTool]",
+      "actual_source_chars": 224,
+      "indexed_source_chars": 224,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "target_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 42,
+      "file": "src/openjarvis/system/core.py",
+      "qualified_name": "JarvisSystem",
+      "kind": "class",
+      "similarity": 0.695981,
+      "lines": [
+        53,
+        332
+      ],
+      "signature": "class JarvisSystem()",
+      "actual_source_chars": 10281,
+      "indexed_source_chars": 6000,
+      "indexed_source_truncated": true,
+      "embedding_chunks": 2,
+      "best_chunk": 1,
+      "category": "alternative_entry_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 43,
+      "file": "src/openjarvis/cli/ask.py",
+      "qualified_name": "_run_agent",
+      "kind": "function",
+      "similarity": 0.695589,
+      "lines": [
+        367,
+        582
+      ],
+      "signature": "def _run_agent(agent_name: str, query_text: str, engine, model_name: str, tool_names: list[str], config, bus: EventBus, temperature: float, max_tokens: int, capability_policy=None, rate_limiter=None, memory_files_config=None, no_context: bool=False)",
+      "actual_source_chars": 8159,
+      "indexed_source_chars": 6000,
+      "indexed_source_truncated": true,
+      "embedding_chunks": 2,
+      "best_chunk": 0,
+      "category": "target_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 44,
+      "file": "src/openjarvis/agents/tool_resolver.py",
+      "qualified_name": "ResolvedAgentTools.close",
+      "kind": "method",
+      "similarity": 0.695111,
+      "lines": [
+        161,
+        167
+      ],
+      "signature": "def close(self) -> None",
+      "actual_source_chars": 208,
+      "indexed_source_chars": 208,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "other",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 45,
+      "file": "src/openjarvis/security/data_boundary_audit.py",
+      "qualified_name": "_audit_tool_surfaces",
+      "kind": "function",
+      "similarity": 0.694649,
+      "lines": [
+        974,
+        1143
+      ],
+      "signature": "def _audit_tool_surfaces(config: Any, builder: _FindingBuilder) -> None",
+      "actual_source_chars": 7194,
+      "indexed_source_chars": 6000,
+      "indexed_source_truncated": true,
+      "embedding_chunks": 2,
+      "best_chunk": 0,
+      "category": "other",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 46,
+      "file": "src/openjarvis/server/routes.py",
+      "qualified_name": "chat_completions",
+      "kind": "function",
+      "similarity": 0.693389,
+      "lines": [
+        159,
+        371
+      ],
+      "signature": "async def chat_completions(request_body: ChatCompletionRequest, request: Request)",
+      "actual_source_chars": 9134,
+      "indexed_source_chars": 6000,
+      "indexed_source_truncated": true,
+      "embedding_chunks": 2,
+      "best_chunk": 1,
+      "category": "other",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 47,
+      "file": "src/openjarvis/learning/agents/gepa_optimizer.py",
+      "qualified_name": "OpenJarvisGEPAAdapter.load_traces",
+      "kind": "method",
+      "similarity": 0.6925,
+      "lines": [
+        47,
+        52
+      ],
+      "signature": "def load_traces(self) -> None",
+      "actual_source_chars": 263,
+      "indexed_source_chars": 263,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "other",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 48,
+      "file": "src/openjarvis/evals/backends/jarvis_agent.py",
+      "qualified_name": "JarvisAgentBackend.set_task_metadata",
+      "kind": "method",
+      "similarity": 0.691276,
+      "lines": [
+        213,
+        217
+      ],
+      "signature": "def set_task_metadata(self, metadata: dict) -> None",
+      "actual_source_chars": 287,
+      "indexed_source_chars": 287,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "alternative_entry_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 49,
+      "file": "src/openjarvis/mcp/client.py",
+      "qualified_name": "MCPClient.call_tool",
+      "kind": "method",
+      "similarity": 0.691243,
+      "lines": [
+        120,
+        133
+      ],
+      "signature": "def call_tool(self, name: str, arguments: Dict[str, Any] | None=None) -> Dict[str, Any]",
+      "actual_source_chars": 411,
+      "indexed_source_chars": 411,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "mcp_infrastructure_not_on_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    },
+    {
+      "rank": 50,
+      "file": "src/openjarvis/sdk.py",
+      "qualified_name": "Jarvis._resolve_model",
+      "kind": "method",
+      "similarity": 0.69097,
+      "lines": [
+        430,
+        441
+      ],
+      "signature": "def _resolve_model(self, query: str) -> Optional[str]",
+      "actual_source_chars": 555,
+      "indexed_source_chars": 555,
+      "indexed_source_truncated": false,
+      "embedding_chunks": 1,
+      "best_chunk": 0,
+      "category": "alternative_entry_path",
+      "packed_at_12000": [],
+      "inclusion_reason": "excluded: 12,000-char budget exhausted after rank 10 (pack order = semantic rank)"
+    }
+  ],
+  "document_profiles": {
+    "ask._run_agent": {
+      "file": "src/openjarvis/cli/ask.py",
+      "qualified_name": "_run_agent",
+      "signature": "def _run_agent(agent_name: str, query_text: str, engine, model_name: str, tool_names: list[str], config, bus: EventBus, temperature: float, max_tokens: int, capability_policy=None, rate_limiter=None, memory_files_config=None, no_context: bool=False)",
+      "lines": [
+        367,
+        582
+      ],
+      "line_count": 216,
+      "actual_source_chars": 8159,
+      "indexed_source_chars": 6000,
+      "source_truncated_at_index": true,
+      "document_text_chars": 6407,
+      "docstring_chars": 56,
+      "document_id": "7488fdae41c185fcabc75b58f1258f5cbfd04e839e5ab0dd68ba0dc04eb527e5",
+      "indexed_source_contains_load_mcp_call": true,
+      "chunk_scores": [
+        {
+          "chunk_index": 0,
+          "total_chunks": 2,
+          "score": 0.6955889463424683,
+          "offsets": [
+            0,
+            3872
+          ]
+        },
+        {
+          "chunk_index": 1,
+          "total_chunks": 2,
+          "score": 0.6669245362281799,
+          "offsets": [
+            3572,
+            6407
+          ]
+        }
+      ]
+    },
+    "loader.load_mcp_tools_from_config": {
+      "file": "src/openjarvis/mcp/loader.py",
+      "qualified_name": "load_mcp_tools_from_config",
+      "signature": "def load_mcp_tools_from_config(mcp_cfg: Any, *, allowed_names: Optional[set[str]]=None, config_dir: Optional[Path]=None) -> tuple[list['BaseTool'], list['MCPClient']]",
+      "lines": [
+        34,
+        164
+      ],
+      "line_count": 131,
+      "actual_source_chars": 5407,
+      "indexed_source_chars": 5407,
+      "source_truncated_at_index": false,
+      "document_text_chars": 6583,
+      "docstring_chars": 889,
+      "document_id": "3ded5707d79563c1c57e96bfdd738884f6d9c0878a36db78f7ea0137986e2be9",
+      "indexed_source_contains_load_mcp_call": true,
+      "chunk_scores": [
+        {
+          "chunk_index": 0,
+          "total_chunks": 2,
+          "score": 0.7093137502670288,
+          "offsets": [
+            0,
+            3883
+          ]
+        },
+        {
+          "chunk_index": 1,
+          "total_chunks": 2,
+          "score": 0.7068616151809692,
+          "offsets": [
+            3583,
+            6583
+          ]
+        }
+      ]
+    },
+    "ask.ask": {
+      "file": "src/openjarvis/cli/ask.py",
+      "qualified_name": "ask",
+      "signature": "def ask(ctx: click.Context, query: tuple[str, ...], model_name: str | None, engine_key: str | None, temperature: float, max_tokens: int, output_json: bool, no_stream: bool, no_context: bool, agent_name: str | None, tool_names: str | None, enable_profile: bool, research_mode: bool, knowledge_db: str | None, persona_name: str | None, image_paths: tuple[str, ...]=(), capture_screen: bool=False, router_policy: str | None=None) -> None",
+      "lines": [
+        804,
+        1251
+      ],
+      "line_count": 448,
+      "actual_source_chars": 17119,
+      "indexed_source_chars": 6000,
+      "source_truncated_at_index": true,
+      "document_text_chars": 6551,
+      "docstring_chars": 22,
+      "document_id": "53e4338a01466cbdd5ee02dd9ae92560d62743c77b119cbbe7f66e572cacc3bb",
+      "indexed_source_contains_load_mcp_call": false,
+      "chunk_scores": [
+        {
+          "chunk_index": 1,
+          "total_chunks": 2,
+          "score": 0.674407958984375,
+          "offsets": [
+            3607,
+            6551
+          ]
+        },
+        {
+          "chunk_index": 0,
+          "total_chunks": 2,
+          "score": 0.6733231544494629,
+          "offsets": [
+            0,
+            3907
+          ]
+        }
+      ]
+    },
+    "ask._build_tools": {
+      "file": "src/openjarvis/cli/ask.py",
+      "qualified_name": "_build_tools",
+      "signature": "def _build_tools(tool_names: list[str], config, engine, model_name: str, *, channel=None)",
+      "lines": [
+        304,
+        364
+      ],
+      "line_count": 61,
+      "actual_source_chars": 2328,
+      "indexed_source_chars": 2328,
+      "source_truncated_at_index": false,
+      "document_text_chars": 3009,
+      "docstring_chars": 488,
+      "document_id": "1351e5fc0c969fb87d2e1f8d0f1e202a436012b60ddd3941e6b291bef1cd8fbb",
+      "indexed_source_contains_load_mcp_call": false,
+      "chunk_scores": [
+        {
+          "chunk_index": 0,
+          "total_chunks": 1,
+          "score": 0.656968355178833,
+          "offsets": [
+            0,
+            3009
+          ]
+        }
+      ]
+    },
+    "config.resolve_mcp_servers": {
+      "file": "src/openjarvis/core/config.py",
+      "qualified_name": "resolve_mcp_servers",
+      "signature": "def resolve_mcp_servers(raw: str, config_dir: Path) -> list[dict[str, Any]]",
+      "lines": [
+        1065,
+        1097
+      ],
+      "line_count": 33,
+      "actual_source_chars": 1230,
+      "indexed_source_chars": 1230,
+      "source_truncated_at_index": false,
+      "document_text_chars": 1660,
+      "docstring_chars": 240,
+      "document_id": "081e6882cf24b1b21e1644ed6c8571ed47083ae0d256b2a4c4f9b5e970ff3b98",
+      "indexed_source_contains_load_mcp_call": false,
+      "chunk_scores": [
+        {
+          "chunk_index": 0,
+          "total_chunks": 1,
+          "score": 0.7031629085540771,
+          "offsets": [
+            0,
+            1660
+          ]
+        }
+      ]
+    },
+    "config.resolve_json_or_file": {
+      "file": "src/openjarvis/core/config.py",
+      "qualified_name": "resolve_json_or_file",
+      "signature": "def resolve_json_or_file(raw: str, config_dir: Path) -> Any",
+      "lines": [
+        997,
+        1062
+      ],
+      "line_count": 66,
+      "actual_source_chars": 2182,
+      "indexed_source_chars": 2182,
+      "source_truncated_at_index": false,
+      "document_text_chars": 2921,
+      "docstring_chars": 564,
+      "document_id": "1fd5d6a2fd1a46669b392409645fb38d48b4a4c435e8ded006bfaa540df003d6",
+      "indexed_source_contains_load_mcp_call": false,
+      "chunk_scores": [
+        {
+          "chunk_index": 0,
+          "total_chunks": 1,
+          "score": 0.5810874104499817,
+          "offsets": [
+            0,
+            2921
+          ]
+        }
+      ]
+    },
+    "mcp_adapter.MCPToolProvider.discover": {
+      "file": "src/openjarvis/tools/mcp_adapter.py",
+      "qualified_name": "MCPToolProvider.discover",
+      "signature": "def discover(self) -> List[BaseTool]",
+      "lines": [
+        70,
+        73
+      ],
+      "line_count": 4,
+      "actual_source_chars": 224,
+      "indexed_source_chars": 224,
+      "source_truncated_at_index": false,
+      "document_text_chars": 446,
+      "docstring_chars": 62,
+      "document_id": "a6725c3a8bc9e7ae98979c57e63f7ca2c94341942dd240bb610a60fcabeb6a1e",
+      "indexed_source_contains_load_mcp_call": false,
+      "chunk_scores": [
+        {
+          "chunk_index": 0,
+          "total_chunks": 1,
+          "score": 0.6963378190994263,
+          "offsets": [
+            0,
+            446
+          ]
+        }
+      ]
+    },
+    "tool_names.resolve_tool_names": {
+      "file": "src/openjarvis/cli/_tool_names.py",
+      "qualified_name": "resolve_tool_names",
+      "signature": "def resolve_tool_names(cli_value: str | None, *configured_values: Any) -> list[str]",
+      "lines": [
+        26,
+        40
+      ],
+      "line_count": 15,
+      "actual_source_chars": 421,
+      "indexed_source_chars": 421,
+      "source_truncated_at_index": false,
+      "document_text_chars": 695,
+      "docstring_chars": 73,
+      "document_id": "5f79d643bf442db127b2f1adc9db193f46b59cd7be0d90b54673d10aaff5e82f",
+      "indexed_source_contains_load_mcp_call": false,
+      "chunk_scores": [
+        {
+          "chunk_index": 0,
+          "total_chunks": 1,
+          "score": 0.6197855472564697,
+          "offsets": [
+            0,
+            695
+          ]
+        }
+      ]
+    },
+    "chat_cmd._load_mcp_tools": {
+      "file": "src/openjarvis/cli/chat_cmd.py",
+      "qualified_name": "_load_mcp_tools",
+      "signature": "def _load_mcp_tools(config, tool_names: List[str], existing: list, console: Console) -> tuple[list, list]",
+      "lines": [
+        32,
+        60
+      ],
+      "line_count": 29,
+      "actual_source_chars": 1151,
+      "indexed_source_chars": 1151,
+      "source_truncated_at_index": false,
+      "document_text_chars": 1638,
+      "docstring_chars": 270,
+      "document_id": "b872e326f3899251befded9031cfd0f5b74b8fcc1fab87cdc56b69c45a7517a6",
+      "indexed_source_contains_load_mcp_call": true,
+      "chunk_scores": [
+        {
+          "chunk_index": 0,
+          "total_chunks": 1,
+          "score": 0.7356384992599487,
+          "offsets": [
+            0,
+            1638
+          ]
+        }
+      ]
+    },
+    "agent_manager_routes._get_mcp_tools_locked": {
+      "file": "src/openjarvis/server/agent_manager_routes.py",
+      "qualified_name": "_get_mcp_tools_locked",
+      "signature": "def _get_mcp_tools_locked(app_state: Any) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]",
+      "lines": [
+        671,
+        823
+      ],
+      "line_count": 153,
+      "actual_source_chars": 5529,
+      "indexed_source_chars": 5529,
+      "source_truncated_at_index": false,
+      "document_text_chars": 5812,
+      "docstring_chars": 62,
+      "document_id": "fca508cb6eb8f4f1923c8e68e03ee4a31937a609e623da406cea4744f0ff7d05",
+      "indexed_source_contains_load_mcp_call": false,
+      "chunk_scores": [
+        {
+          "chunk_index": 1,
+          "total_chunks": 2,
+          "score": 0.7496141791343689,
+          "offsets": [
+            3500,
+            5812
+          ]
+        },
+        {
+          "chunk_index": 0,
+          "total_chunks": 2,
+          "score": 0.7184278964996338,
+          "offsets": [
+            0,
+            3800
+          ]
+        }
+      ]
+    },
+    "builder.SystemBuilder._discover_external_mcp": {
+      "file": "src/openjarvis/system/builder.py",
+      "qualified_name": "SystemBuilder._discover_external_mcp",
+      "signature": "def _discover_external_mcp(self, server_cfg) -> List[BaseTool]",
+      "lines": [
+        681,
+        753
+      ],
+      "line_count": 73,
+      "actual_source_chars": 2852,
+      "indexed_source_chars": 2852,
+      "source_truncated_at_index": false,
+      "document_text_chars": 3280,
+      "docstring_chars": 233,
+      "document_id": "37f18dae2c6b945bdf69760e4b7a169a63ab69abd76d02e07195b0d436312be5",
+      "indexed_source_contains_load_mcp_call": false,
+      "chunk_scores": [
+        {
+          "chunk_index": 0,
+          "total_chunks": 1,
+          "score": 0.7462209463119507,
+          "offsets": [
+            0,
+            3280
+          ]
+        }
+      ]
+    },
+    "sdk.Jarvis.ask_full": {
+      "file": "src/openjarvis/sdk.py",
+      "qualified_name": "Jarvis.ask_full",
+      "signature": "def ask_full(self, query: str, *, model: Optional[str]=None, agent: Optional[str]=None, tools: Optional[List[str]]=None, temperature: Optional[float]=None, max_tokens: Optional[int]=None, context: bool=True, channel: Optional[Any]=None) -> Dict[str, Any]",
+      "lines": [
+        271,
+        336
+      ],
+      "line_count": 66,
+      "actual_source_chars": 2107,
+      "indexed_source_chars": 2107,
+      "source_truncated_at_index": false,
+      "document_text_chars": 2580,
+      "docstring_chars": 118,
+      "document_id": "e768e857d863028f9bacdf60f9dee281d599d0752ce03877025204f95094265c",
+      "indexed_source_contains_load_mcp_call": false,
+      "chunk_scores": [
+        {
+          "chunk_index": 0,
+          "total_chunks": 1,
+          "score": 0.7322826981544495,
+          "offsets": [
+            0,
+            2580
+          ]
+        }
+      ]
+    }
+  },
+  "embedding_pairwise_max_cosine": {
+    "ask._run_agent~chat_cmd._load_mcp_tools": 0.763654,
+    "ask._run_agent~agent_manager_routes._get_mcp_tools_locked": 0.827083,
+    "ask._run_agent~builder.SystemBuilder._discover_external_mcp": 0.758381,
+    "ask._run_agent~sdk.Jarvis.ask_full": 0.809768,
+    "loader.load_mcp_tools_from_config~chat_cmd._load_mcp_tools": 0.909578,
+    "loader.load_mcp_tools_from_config~agent_manager_routes._get_mcp_tools_locked": 0.868476,
+    "loader.load_mcp_tools_from_config~builder.SystemBuilder._discover_external_mcp": 0.903009,
+    "loader.load_mcp_tools_from_config~sdk.Jarvis.ask_full": 0.693461
+  },
+  "budget_sweep_semantic_production": {
+    "4000": {
+      "used_chars": 3991,
+      "chunks": 3,
+      "files": 2,
+      "truncated_chunks": 2,
+      "relevant_evidence_chars": 0,
+      "irrelevant_share": 1.0,
+      "alternative_path_share": 1.0,
+      "targets_in_context": {
+        "ask._run_agent": false,
+        "loader.load_mcp_tools_from_config": false
+      },
+      "evidence_files_covered": [],
+      "chunk_details": [
+        {
+          "file": "src/openjarvis/server/agent_manager_routes.py",
+          "symbol": "_get_mcp_tools",
+          "lines": [
+            660,
+            668
+          ],
+          "chars": 408,
+          "score": 999,
+          "truncated": false,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": true
+        },
+        {
+          "file": "src/openjarvis/server/agent_manager_routes.py",
+          "symbol": "_get_mcp_tools_locked",
+          "lines": [
+            671,
+            768
+          ],
+          "chars": 3516,
+          "score": 998,
+          "truncated": true,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": true
+        },
+        {
+          "file": "src/openjarvis/system/builder.py",
+          "symbol": "SystemBuilder._discover_external_mcp",
+          "lines": [
+            681,
+            681
+          ],
+          "chars": 67,
+          "score": 997,
+          "truncated": true,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": true
+        }
+      ]
+    },
+    "8000": {
+      "used_chars": 7997,
+      "chunks": 5,
+      "files": 3,
+      "truncated_chunks": 3,
+      "relevant_evidence_chars": 0,
+      "irrelevant_share": 1.0,
+      "alternative_path_share": 1.0,
+      "targets_in_context": {
+        "ask._run_agent": false,
+        "loader.load_mcp_tools_from_config": false
+      },
+      "evidence_files_covered": [],
+      "chunk_details": [
+        {
+          "file": "src/openjarvis/server/agent_manager_routes.py",
+          "symbol": "_get_mcp_tools",
+          "lines": [
+            660,
+            668
+          ],
+          "chars": 408,
+          "score": 999,
+          "truncated": false,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": true
+        },
+        {
+          "file": "src/openjarvis/server/agent_manager_routes.py",
+          "symbol": "_get_mcp_tools_locked",
+          "lines": [
+            671,
+            790
+          ],
+          "chars": 4360,
+          "score": 998,
+          "truncated": true,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": true
+        },
+        {
+          "file": "src/openjarvis/system/builder.py",
+          "symbol": "SystemBuilder._discover_external_mcp",
+          "lines": [
+            681,
+            753
+          ],
+          "chars": 2852,
+          "score": 997,
+          "truncated": false,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": true
+        },
+        {
+          "file": "src/openjarvis/server/agent_manager_routes.py",
+          "symbol": "_LightweightSystem.get_managed_agent_mcp_tools",
+          "lines": [
+            261,
+            269
+          ],
+          "chars": 365,
+          "score": 996,
+          "truncated": true,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": true
+        },
+        {
+          "file": "src/openjarvis/sdk.py",
+          "symbol": "Jarvis.ask",
+          "lines": [
+            246,
+            246
+          ],
+          "chars": 12,
+          "score": 990,
+          "truncated": true,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": true
+        }
+      ]
+    },
+    "12000": {
+      "used_chars": 11993,
+      "chunks": 10,
+      "files": 6,
+      "truncated_chunks": 4,
+      "relevant_evidence_chars": 0,
+      "irrelevant_share": 1.0,
+      "alternative_path_share": 0.9861,
+      "targets_in_context": {
+        "ask._run_agent": false,
+        "loader.load_mcp_tools_from_config": false
+      },
+      "evidence_files_covered": [],
+      "chunk_details": [
+        {
+          "file": "src/openjarvis/server/agent_manager_routes.py",
+          "symbol": "_get_mcp_tools",
+          "lines": [
+            660,
+            668
+          ],
+          "chars": 408,
+          "score": 999,
+          "truncated": false,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": true
+        },
+        {
+          "file": "src/openjarvis/server/agent_manager_routes.py",
+          "symbol": "_get_mcp_tools_locked",
+          "lines": [
+            671,
+            790
+          ],
+          "chars": 4360,
+          "score": 998,
+          "truncated": true,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": true
+        },
+        {
+          "file": "src/openjarvis/system/builder.py",
+          "symbol": "SystemBuilder._discover_external_mcp",
+          "lines": [
+            681,
+            753
+          ],
+          "chars": 2852,
+          "score": 997,
+          "truncated": false,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": true
+        },
+        {
+          "file": "src/openjarvis/server/agent_manager_routes.py",
+          "symbol": "_LightweightSystem.get_managed_agent_mcp_tools",
+          "lines": [
+            261,
+            276
+          ],
+          "chars": 689,
+          "score": 996,
+          "truncated": false,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": true
+        },
+        {
+          "file": "src/openjarvis/cli/chat_cmd.py",
+          "symbol": "_load_mcp_tools",
+          "lines": [
+            32,
+            60
+          ],
+          "chars": 1151,
+          "score": 995,
+          "truncated": false,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": true
+        },
+        {
+          "file": "src/openjarvis/sdk.py",
+          "symbol": "Jarvis.ask_full",
+          "lines": [
+            271,
+            336
+          ],
+          "chars": 2107,
+          "score": 994,
+          "truncated": false,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": true
+        },
+        {
+          "file": "src/openjarvis/connectors/_stubs.py",
+          "symbol": "BaseConnector.mcp_tools",
+          "lines": [
+            113,
+            115
+          ],
+          "chars": 136,
+          "score": 993,
+          "truncated": false,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": false
+        },
+        {
+          "file": "src/openjarvis/system/builder.py",
+          "symbol": "SystemBuilder._resolve_tools",
+          "lines": [
+            464,
+            475
+          ],
+          "chars": 233,
+          "score": 992,
+          "truncated": true,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": true
+        },
+        {
+          "file": "src/openjarvis/mcp/server.py",
+          "symbol": "MCPServer.__init__",
+          "lines": [
+            57,
+            58
+          ],
+          "chars": 31,
+          "score": 991,
+          "truncated": true,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": false
+        },
+        {
+          "file": "src/openjarvis/sdk.py",
+          "symbol": "Jarvis.ask",
+          "lines": [
+            246,
+            247
+          ],
+          "chars": 26,
+          "score": 990,
+          "truncated": true,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": true
+        }
+      ]
+    },
+    "24000": {
+      "used_chars": 23998,
+      "chunks": 18,
+      "files": 10,
+      "truncated_chunks": 7,
+      "relevant_evidence_chars": 0,
+      "irrelevant_share": 1.0,
+      "alternative_path_share": 0.6243,
+      "targets_in_context": {
+        "ask._run_agent": false,
+        "loader.load_mcp_tools_from_config": false
+      },
+      "evidence_files_covered": [],
+      "chunk_details": [
+        {
+          "file": "src/openjarvis/server/agent_manager_routes.py",
+          "symbol": "_get_mcp_tools",
+          "lines": [
+            660,
+            668
+          ],
+          "chars": 408,
+          "score": 999,
+          "truncated": false,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": true
+        },
+        {
+          "file": "src/openjarvis/server/agent_manager_routes.py",
+          "symbol": "_get_mcp_tools_locked",
+          "lines": [
+            671,
+            790
+          ],
+          "chars": 4360,
+          "score": 998,
+          "truncated": true,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": true
+        },
+        {
+          "file": "src/openjarvis/system/builder.py",
+          "symbol": "SystemBuilder._discover_external_mcp",
+          "lines": [
+            681,
+            753
+          ],
+          "chars": 2852,
+          "score": 997,
+          "truncated": false,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": true
+        },
+        {
+          "file": "src/openjarvis/server/agent_manager_routes.py",
+          "symbol": "_LightweightSystem.get_managed_agent_mcp_tools",
+          "lines": [
+            261,
+            276
+          ],
+          "chars": 689,
+          "score": 996,
+          "truncated": false,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": true
+        },
+        {
+          "file": "src/openjarvis/cli/chat_cmd.py",
+          "symbol": "_load_mcp_tools",
+          "lines": [
+            32,
+            60
+          ],
+          "chars": 1151,
+          "score": 995,
+          "truncated": false,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": true
+        },
+        {
+          "file": "src/openjarvis/sdk.py",
+          "symbol": "Jarvis.ask_full",
+          "lines": [
+            271,
+            336
+          ],
+          "chars": 2107,
+          "score": 994,
+          "truncated": false,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": true
+        },
+        {
+          "file": "src/openjarvis/connectors/_stubs.py",
+          "symbol": "BaseConnector.mcp_tools",
+          "lines": [
+            113,
+            115
+          ],
+          "chars": 136,
+          "score": 993,
+          "truncated": false,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": false
+        },
+        {
+          "file": "src/openjarvis/system/builder.py",
+          "symbol": "SystemBuilder._resolve_tools",
+          "lines": [
+            464,
+            534
+          ],
+          "chars": 2716,
+          "score": 992,
+          "truncated": false,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": true
+        },
+        {
+          "file": "src/openjarvis/mcp/server.py",
+          "symbol": "MCPServer.__init__",
+          "lines": [
+            57,
+            89
+          ],
+          "chars": 1410,
+          "score": 991,
+          "truncated": false,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": false
+        },
+        {
+          "file": "src/openjarvis/sdk.py",
+          "symbol": "Jarvis.ask",
+          "lines": [
+            246,
+            269
+          ],
+          "chars": 700,
+          "score": 990,
+          "truncated": false,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": true
+        },
+        {
+          "file": "src/openjarvis/tools/mcp_adapter.py",
+          "symbol": "MCPToolAdapter.execute",
+          "lines": [
+            37,
+            55
+          ],
+          "chars": 756,
+          "score": 989,
+          "truncated": false,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": false
+        },
+        {
+          "file": "src/openjarvis/evals/backends/jarvis_agent.py",
+          "symbol": "JarvisAgentBackend",
+          "lines": [
+            13,
+            132
+          ],
+          "chars": 4329,
+          "score": 988,
+          "truncated": true,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": false
+        },
+        {
+          "file": "src/openjarvis/mcp/client.py",
+          "symbol": "MCPClient.list_tools",
+          "lines": [
+            100,
+            118
+          ],
+          "chars": 745,
+          "score": 987,
+          "truncated": false,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": false
+        },
+        {
+          "file": "src/openjarvis/mcp/client.py",
+          "symbol": "MCPClient",
+          "lines": [
+            14,
+            53
+          ],
+          "chars": 1627,
+          "score": 986,
+          "truncated": true,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": false
+        },
+        {
+          "file": "src/openjarvis/mcp/client.py",
+          "symbol": "MCPClient",
+          "lines": [
+            119,
+            119
+          ],
+          "chars": 0,
+          "score": 986,
+          "truncated": true,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": false
+        },
+        {
+          "file": "src/openjarvis/system/core.py",
+          "symbol": "JarvisSystem.ask",
+          "lines": [
+            138,
+            138
+          ],
+          "chars": 12,
+          "score": 983,
+          "truncated": true,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": false
+        },
+        {
+          "file": "src/openjarvis/mcp/server.py",
+          "symbol": "MCPServer",
+          "lines": [
+            90,
+            90
+          ],
+          "chars": 0,
+          "score": 961,
+          "truncated": true,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": false
+        },
+        {
+          "file": "src/openjarvis/system/builder.py",
+          "symbol": "SystemBuilder",
+          "lines": [
+            535,
+            535
+          ],
+          "chars": 0,
+          "score": 897,
+          "truncated": true,
+          "evidence_lines_covered": 0,
+          "alternative_execution_path": true
+        }
+      ]
+    }
+  },
+  "ranker_comparison": {
+    "semantic": {
+      "ask._run_agent": {
+        "rank": 43,
+        "score": 0.695589
+      },
+      "loader.load_mcp_tools_from_config": {
+        "rank": 26,
+        "score": 0.709314
+      },
+      "ask.ask": {
+        "rank": 93,
+        "score": 0.674408
+      },
+      "ask._build_tools": {
+        "rank": 192,
+        "score": 0.656968
+      },
+      "config.resolve_mcp_servers": {
+        "rank": 32,
+        "score": 0.703163
+      },
+      "config.resolve_json_or_file": {
+        "rank": 3027,
+        "score": 0.581087
+      },
+      "mcp_adapter.MCPToolProvider.discover": {
+        "rank": 41,
+        "score": 0.696338
+      },
+      "tool_names.resolve_tool_names": {
+        "rank": 956,
+        "score": 0.619786
+      },
+      "chat_cmd._load_mcp_tools": {
+        "rank": 5,
+        "score": 0.735638
+      },
+      "agent_manager_routes._get_mcp_tools_locked": {
+        "rank": 2,
+        "score": 0.749614
+      },
+      "builder.SystemBuilder._discover_external_mcp": {
+        "rank": 3,
+        "score": 0.746221
+      },
+      "sdk.Jarvis.ask_full": {
+        "rank": 6,
+        "score": 0.732283
+      }
+    },
+    "bm25": {
+      "ask._run_agent": {
+        "rank": 15,
+        "score": 25.879991
+      },
+      "loader.load_mcp_tools_from_config": {
+        "rank": 4,
+        "score": 37.294725
+      },
+      "ask.ask": {
+        "rank": 103,
+        "score": 17.63356
+      },
+      "ask._build_tools": {
+        "rank": 521,
+        "score": 11.071944
+      },
+      "config.resolve_mcp_servers": {
+        "rank": 10,
+        "score": 27.467328
+      },
+      "config.resolve_json_or_file": {
+        "rank": 1191,
+        "score": 7.865994
+      },
+      "mcp_adapter.MCPToolProvider.discover": {
+        "rank": 303,
+        "score": 13.26725
+      },
+      "tool_names.resolve_tool_names": {
+        "rank": 195,
+        "score": 15.326382
+      },
+      "chat_cmd._load_mcp_tools": {
+        "rank": 5,
+        "score": 36.447398
+      },
+      "agent_manager_routes._get_mcp_tools_locked": {
+        "rank": 9,
+        "score": 28.095193
+      },
+      "builder.SystemBuilder._discover_external_mcp": {
+        "rank": 1,
+        "score": 38.736374
+      },
+      "sdk.Jarvis.ask_full": {
+        "rank": 88,
+        "score": 18.36316
+      }
+    },
+    "lexical_symbol_ranker": {
+      "ask._run_agent": {
+        "rank": 13,
+        "score": 82
+      },
+      "loader.load_mcp_tools_from_config": {
+        "rank": 4,
+        "score": 99
+      },
+      "ask.ask": {
+        "rank": 398,
+        "score": 40
+      },
+      "ask._build_tools": {
+        "rank": 211,
+        "score": 49
+      },
+      "config.resolve_mcp_servers": {
+        "rank": 213,
+        "score": 49
+      },
+      "config.resolve_json_or_file": null,
+      "mcp_adapter.MCPToolProvider.discover": null,
+      "tool_names.resolve_tool_names": null,
+      "chat_cmd._load_mcp_tools": {
+        "rank": 60,
+        "score": 66
+      },
+      "agent_manager_routes._get_mcp_tools_locked": {
+        "rank": 7,
+        "score": 98
+      },
+      "builder.SystemBuilder._discover_external_mcp": {
+        "rank": 102,
+        "score": 66
+      },
+      "sdk.Jarvis.ask_full": {
+        "rank": 126,
+        "score": 53
+      }
+    },
+    "rrf_semantic_bm25_k60_equal": {
+      "ask._run_agent": {
+        "rank": 16,
+        "score": 0.023042
+      },
+      "loader.load_mcp_tools_from_config": {
+        "rank": 8,
+        "score": 0.027253
+      },
+      "ask.ask": {
+        "rank": 73,
+        "score": 0.012671
+      },
+      "ask._build_tools": {
+        "rank": 357,
+        "score": 0.003968
+      },
+      "config.resolve_mcp_servers": {
+        "rank": 12,
+        "score": 0.025155
+      },
+      "config.resolve_json_or_file": null,
+      "mcp_adapter.MCPToolProvider.discover": {
+        "rank": 74,
+        "score": 0.012656
+      },
+      "tool_names.resolve_tool_names": {
+        "rank": 361,
+        "score": 0.003922
+      },
+      "chat_cmd._load_mcp_tools": {
+        "rank": 2,
+        "score": 0.030769
+      },
+      "agent_manager_routes._get_mcp_tools_locked": {
+        "rank": 3,
+        "score": 0.030622
+      },
+      "builder.SystemBuilder._discover_external_mcp": {
+        "rank": 1,
+        "score": 0.032266
+      },
+      "sdk.Jarvis.ask_full": {
+        "rank": 20,
+        "score": 0.021908
+      }
+    },
+    "bm25_top10": [
+      {
+        "rank": 1,
+        "file": "src/openjarvis/system/builder.py",
+        "qualified_name": "SystemBuilder._discover_external_mcp",
+        "score": 38.73637358903281
+      },
+      {
+        "rank": 2,
+        "file": "src/openjarvis/tools/mcp_adapter.py",
+        "qualified_name": "MCPToolAdapter",
+        "score": 37.51342083938219
+      },
+      {
+        "rank": 3,
+        "file": "src/openjarvis/mcp/server.py",
+        "qualified_name": "MCPServer.__init__",
+        "score": 37.412521494961105
+      },
+      {
+        "rank": 4,
+        "file": "src/openjarvis/mcp/loader.py",
+        "qualified_name": "load_mcp_tools_from_config",
+        "score": 37.294724707513225
+      },
+      {
+        "rank": 5,
+        "file": "src/openjarvis/cli/chat_cmd.py",
+        "qualified_name": "_load_mcp_tools",
+        "score": 36.447397728938874
+      },
+      {
+        "rank": 6,
+        "file": "src/openjarvis/system/builder.py",
+        "qualified_name": "SystemBuilder._resolve_tools",
+        "score": 30.59191499107205
+      },
+      {
+        "rank": 7,
+        "file": "src/openjarvis/mcp/server.py",
+        "qualified_name": "MCPServer",
+        "score": 29.968238743207777
+      },
+      {
+        "rank": 8,
+        "file": "src/openjarvis/cli/ask.py",
+        "qualified_name": "_resolve_research_model",
+        "score": 29.15008261654589
+      },
+      {
+        "rank": 9,
+        "file": "src/openjarvis/server/agent_manager_routes.py",
+        "qualified_name": "_get_mcp_tools_locked",
+        "score": 28.09519307053631
+      },
+      {
+        "rank": 10,
+        "file": "src/openjarvis/core/config.py",
+        "qualified_name": "resolve_mcp_servers",
+        "score": 27.467328132862573
+      }
+    ],
+    "lexical_top10": [
+      {
+        "rank": 1,
+        "file": "src/openjarvis/server/agent_manager_routes.py",
+        "qualified_name": "_LightweightSystem.get_managed_agent_mcp_tools",
+        "score": 115,
+        "reasons": [
+          "symbol:mcp",
+          "path:server",
+          "symbol:tools",
+          "symbol:agent",
+          "multi_term_match"
+        ]
+      },
+      {
+        "rank": 2,
+        "file": "src/openjarvis/mcp/server.py",
+        "qualified_name": "MCPServer._handle_tools_list",
+        "score": 106,
+        "reasons": [
+          "scope:mcp",
+          "scope:server",
+          "symbol:tools",
+          "symbol:list",
+          "multi_term_match"
+        ]
+      },
+      {
+        "rank": 3,
+        "file": "src/openjarvis/server/agent_manager_routes.py",
+        "qualified_name": "create_agent_manager_router.list_tools",
+        "score": 102,
+        "reasons": [
+          "path:server",
+          "symbol:tools",
+          "scope:agent",
+          "symbol:list",
+          "multi_term_match"
+        ]
+      },
+      {
+        "rank": 4,
+        "file": "src/openjarvis/mcp/loader.py",
+        "qualified_name": "load_mcp_tools_from_config",
+        "score": 99,
+        "reasons": [
+          "symbol:mcp",
+          "symbol:tools",
+          "symbol:configuration",
+          "multi_term_match"
+        ]
+      },
+      {
+        "rank": 5,
+        "file": "src/openjarvis/server/agent_manager_routes.py",
+        "qualified_name": "build_tools_list",
+        "score": 98,
+        "reasons": [
+          "path:server",
+          "symbol:tools",
+          "path:agent",
+          "symbol:list",
+          "multi_term_match"
+        ]
+      },
+      {
+        "rank": 6,
+        "file": "src/openjarvis/server/agent_manager_routes.py",
+        "qualified_name": "_get_mcp_tools",
+        "score": 98,
+        "reasons": [
+          "symbol:mcp",
+          "path:server",
+          "symbol:tools",
+          "path:agent",
+          "multi_term_match"
+        ]
+      },
+      {
+        "rank": 7,
+        "file": "src/openjarvis/server/agent_manager_routes.py",
+        "qualified_name": "_get_mcp_tools_locked",
+        "score": 98,
+        "reasons": [
+          "symbol:mcp",
+          "path:server",
+          "symbol:tools",
+          "path:agent",
+          "multi_term_match"
+        ]
+      },
+      {
+        "rank": 8,
+        "file": "src/openjarvis/evals/backends/tb_agent.py",
+        "qualified_name": "OpenJarvisTerminalBenchAgent.name",
+        "score": 88,
+        "reasons": [
+          "scope:agent",
+          "scope:jarvis",
+          "name:name",
+          "multi_term_match"
+        ]
+      },
+      {
+        "rank": 9,
+        "file": "src/openjarvis/sdk.py",
+        "qualified_name": "Jarvis._run_agent",
+        "score": 86,
+        "reasons": [
+          "symbol:agent",
+          "scope:jarvis",
+          "symbol:run",
+          "multi_term_match"
+        ]
+      },
+      {
+        "rank": 10,
+        "file": "src/openjarvis/mcp/client.py",
+        "qualified_name": "MCPClient.list_tools",
+        "score": 86,
+        "reasons": [
+          "scope:mcp",
+          "symbol:tools",
+          "symbol:list",
+          "multi_term_match"
+        ]
+      }
+    ],
+    "notes": "RRF uses the existing fusion function with default k=60 and equal weights over the top 500 of each list; diagnostic only."
+  },
+  "packing_by_ranker_same_packer": {
+    "semantic": {
+      "4000": {
+        "used_chars": 3991,
+        "chunks": 3,
+        "files": 2,
+        "truncated_chunks": 2,
+        "relevant_evidence_chars": 0,
+        "irrelevant_share": 1.0,
+        "alternative_path_share": 1.0,
+        "targets_in_context": {
+          "ask._run_agent": false,
+          "loader.load_mcp_tools_from_config": false
+        },
+        "evidence_files_covered": [],
+        "chunk_list": [
+          [
+            "server/agent_manager_routes.py",
+            "_get_mcp_tools",
+            [
+              660,
+              668
+            ],
+            408,
+            false
+          ],
+          [
+            "server/agent_manager_routes.py",
+            "_get_mcp_tools_locked",
+            [
+              671,
+              768
+            ],
+            3516,
+            true
+          ],
+          [
+            "system/builder.py",
+            "SystemBuilder._discover_external_mcp",
+            [
+              681,
+              681
+            ],
+            67,
+            true
+          ]
+        ]
+      },
+      "8000": {
+        "used_chars": 7997,
+        "chunks": 5,
+        "files": 3,
+        "truncated_chunks": 3,
+        "relevant_evidence_chars": 0,
+        "irrelevant_share": 1.0,
+        "alternative_path_share": 1.0,
+        "targets_in_context": {
+          "ask._run_agent": false,
+          "loader.load_mcp_tools_from_config": false
+        },
+        "evidence_files_covered": [],
+        "chunk_list": [
+          [
+            "server/agent_manager_routes.py",
+            "_get_mcp_tools",
+            [
+              660,
+              668
+            ],
+            408,
+            false
+          ],
+          [
+            "server/agent_manager_routes.py",
+            "_get_mcp_tools_locked",
+            [
+              671,
+              790
+            ],
+            4360,
+            true
+          ],
+          [
+            "system/builder.py",
+            "SystemBuilder._discover_external_mcp",
+            [
+              681,
+              753
+            ],
+            2852,
+            false
+          ],
+          [
+            "server/agent_manager_routes.py",
+            "_LightweightSystem.get_managed_agent_mcp_tools",
+            [
+              261,
+              269
+            ],
+            365,
+            true
+          ],
+          [
+            "sdk.py",
+            "Jarvis.ask",
+            [
+              246,
+              246
+            ],
+            12,
+            true
+          ]
+        ]
+      },
+      "12000": {
+        "used_chars": 11993,
+        "chunks": 10,
+        "files": 6,
+        "truncated_chunks": 4,
+        "relevant_evidence_chars": 0,
+        "irrelevant_share": 1.0,
+        "alternative_path_share": 0.9861,
+        "targets_in_context": {
+          "ask._run_agent": false,
+          "loader.load_mcp_tools_from_config": false
+        },
+        "evidence_files_covered": [],
+        "chunk_list": [
+          [
+            "server/agent_manager_routes.py",
+            "_get_mcp_tools",
+            [
+              660,
+              668
+            ],
+            408,
+            false
+          ],
+          [
+            "server/agent_manager_routes.py",
+            "_get_mcp_tools_locked",
+            [
+              671,
+              790
+            ],
+            4360,
+            true
+          ],
+          [
+            "system/builder.py",
+            "SystemBuilder._discover_external_mcp",
+            [
+              681,
+              753
+            ],
+            2852,
+            false
+          ],
+          [
+            "server/agent_manager_routes.py",
+            "_LightweightSystem.get_managed_agent_mcp_tools",
+            [
+              261,
+              276
+            ],
+            689,
+            false
+          ],
+          [
+            "cli/chat_cmd.py",
+            "_load_mcp_tools",
+            [
+              32,
+              60
+            ],
+            1151,
+            false
+          ],
+          [
+            "sdk.py",
+            "Jarvis.ask_full",
+            [
+              271,
+              336
+            ],
+            2107,
+            false
+          ],
+          [
+            "connectors/_stubs.py",
+            "BaseConnector.mcp_tools",
+            [
+              113,
+              115
+            ],
+            136,
+            false
+          ],
+          [
+            "system/builder.py",
+            "SystemBuilder._resolve_tools",
+            [
+              464,
+              475
+            ],
+            233,
+            true
+          ],
+          [
+            "mcp/server.py",
+            "MCPServer.__init__",
+            [
+              57,
+              58
+            ],
+            31,
+            true
+          ],
+          [
+            "sdk.py",
+            "Jarvis.ask",
+            [
+              246,
+              247
+            ],
+            26,
+            true
+          ]
+        ]
+      },
+      "24000": {
+        "used_chars": 23998,
+        "chunks": 17,
+        "files": 10,
+        "truncated_chunks": 6,
+        "relevant_evidence_chars": 0,
+        "irrelevant_share": 1.0,
+        "alternative_path_share": 0.6243,
+        "targets_in_context": {
+          "ask._run_agent": false,
+          "loader.load_mcp_tools_from_config": false
+        },
+        "evidence_files_covered": [],
+        "chunk_list": [
+          [
+            "server/agent_manager_routes.py",
+            "_get_mcp_tools",
+            [
+              660,
+              668
+            ],
+            408,
+            false
+          ],
+          [
+            "server/agent_manager_routes.py",
+            "_get_mcp_tools_locked",
+            [
+              671,
+              790
+            ],
+            4360,
+            true
+          ],
+          [
+            "system/builder.py",
+            "SystemBuilder._discover_external_mcp",
+            [
+              681,
+              753
+            ],
+            2852,
+            false
+          ],
+          [
+            "server/agent_manager_routes.py",
+            "_LightweightSystem.get_managed_agent_mcp_tools",
+            [
+              261,
+              276
+            ],
+            689,
+            false
+          ],
+          [
+            "cli/chat_cmd.py",
+            "_load_mcp_tools",
+            [
+              32,
+              60
+            ],
+            1151,
+            false
+          ],
+          [
+            "sdk.py",
+            "Jarvis.ask_full",
+            [
+              271,
+              336
+            ],
+            2107,
+            false
+          ],
+          [
+            "connectors/_stubs.py",
+            "BaseConnector.mcp_tools",
+            [
+              113,
+              115
+            ],
+            136,
+            false
+          ],
+          [
+            "system/builder.py",
+            "SystemBuilder._resolve_tools",
+            [
+              464,
+              534
+            ],
+            2716,
+            false
+          ],
+          [
+            "mcp/server.py",
+            "MCPServer.__init__",
+            [
+              57,
+              89
+            ],
+            1410,
+            false
+          ],
+          [
+            "sdk.py",
+            "Jarvis.ask",
+            [
+              246,
+              269
+            ],
+            700,
+            false
+          ],
+          [
+            "tools/mcp_adapter.py",
+            "MCPToolAdapter.execute",
+            [
+              37,
+              55
+            ],
+            756,
+            false
+          ],
+          [
+            "evals/backends/jarvis_agent.py",
+            "JarvisAgentBackend",
+            [
+              13,
+              132
+            ],
+            4329,
+            true
+          ],
+          [
+            "mcp/client.py",
+            "MCPClient.list_tools",
+            [
+              100,
+              118
+            ],
+            745,
+            false
+          ],
+          [
+            "mcp/client.py",
+            "MCPClient",
+            [
+              14,
+              53
+            ],
+            1627,
+            true
+          ],
+          [
+            "mcp/client.py",
+            "MCPClient",
+            [
+              119,
+              119
+            ],
+            0,
+            true
+          ],
+          [
+            "system/core.py",
+            "JarvisSystem.ask",
+            [
+              138,
+              138
+            ],
+            12,
+            true
+          ],
+          [
+            "mcp/server.py",
+            "MCPServer",
+            [
+              90,
+              90
+            ],
+            0,
+            true
+          ]
+        ]
+      }
+    },
+    "bm25": {
+      "4000": {
+        "used_chars": 3999,
+        "chunks": 3,
+        "files": 3,
+        "truncated_chunks": 2,
+        "relevant_evidence_chars": 0,
+        "irrelevant_share": 1.0,
+        "alternative_path_share": 0.7132,
+        "targets_in_context": {
+          "ask._run_agent": false,
+          "loader.load_mcp_tools_from_config": false
+        },
+        "evidence_files_covered": [],
+        "chunk_list": [
+          [
+            "system/builder.py",
+            "SystemBuilder._discover_external_mcp",
+            [
+              681,
+              753
+            ],
+            2852,
+            false
+          ],
+          [
+            "tools/mcp_adapter.py",
+            "MCPToolAdapter",
+            [
+              12,
+              45
+            ],
+            1116,
+            true
+          ],
+          [
+            "mcp/server.py",
+            "MCPServer.__init__",
+            [
+              57,
+              58
+            ],
+            31,
+            true
+          ]
+        ]
+      },
+      "8000": {
+        "used_chars": 7998,
+        "chunks": 6,
+        "files": 4,
+        "truncated_chunks": 3,
+        "relevant_evidence_chars": 2257,
+        "irrelevant_share": 0.7178,
+        "alternative_path_share": 0.3566,
+        "targets_in_context": {
+          "ask._run_agent": false,
+          "loader.load_mcp_tools_from_config": true
+        },
+        "evidence_files_covered": [
+          "src/openjarvis/mcp/loader.py"
+        ],
+        "chunk_list": [
+          [
+            "system/builder.py",
+            "SystemBuilder._discover_external_mcp",
+            [
+              681,
+              753
+            ],
+            2852,
+            false
+          ],
+          [
+            "tools/mcp_adapter.py",
+            "MCPToolAdapter",
+            [
+              12,
+              55
+            ],
+            1463,
+            false
+          ],
+          [
+            "mcp/server.py",
+            "MCPServer.__init__",
+            [
+              57,
+              89
+            ],
+            1410,
+            false
+          ],
+          [
+            "mcp/loader.py",
+            "load_mcp_tools_from_config",
+            [
+              34,
+              87
+            ],
+            2257,
+            true
+          ],
+          [
+            "mcp/server.py",
+            "MCPServer",
+            [
+              43,
+              43
+            ],
+            16,
+            true
+          ],
+          [
+            "mcp/server.py",
+            "MCPServer",
+            [
+              90,
+              90
+            ],
+            0,
+            true
+          ]
+        ]
+      },
+      "12000": {
+        "used_chars": 11996,
+        "chunks": 8,
+        "files": 5,
+        "truncated_chunks": 4,
+        "relevant_evidence_chars": 4996,
+        "irrelevant_share": 0.5835,
+        "alternative_path_share": 0.3427,
+        "targets_in_context": {
+          "ask._run_agent": false,
+          "loader.load_mcp_tools_from_config": true
+        },
+        "evidence_files_covered": [
+          "src/openjarvis/mcp/loader.py"
+        ],
+        "chunk_list": [
+          [
+            "system/builder.py",
+            "SystemBuilder._discover_external_mcp",
+            [
+              681,
+              753
+            ],
+            2852,
+            false
+          ],
+          [
+            "tools/mcp_adapter.py",
+            "MCPToolAdapter",
+            [
+              12,
+              55
+            ],
+            1463,
+            false
+          ],
+          [
+            "mcp/server.py",
+            "MCPServer.__init__",
+            [
+              57,
+              89
+            ],
+            1410,
+            false
+          ],
+          [
+            "mcp/loader.py",
+            "load_mcp_tools_from_config",
+            [
+              34,
+              153
+            ],
+            4996,
+            true
+          ],
+          [
+            "cli/chat_cmd.py",
+            "_load_mcp_tools",
+            [
+              32,
+              60
+            ],
+            1151,
+            false
+          ],
+          [
+            "system/builder.py",
+            "SystemBuilder._resolve_tools",
+            [
+              464,
+              469
+            ],
+            108,
+            true
+          ],
+          [
+            "mcp/server.py",
+            "MCPServer",
+            [
+              43,
+              43
+            ],
+            16,
+            true
+          ],
+          [
+            "mcp/server.py",
+            "MCPServer",
+            [
+              90,
+              90
+            ],
+            0,
+            true
+          ]
+        ]
+      },
+      "24000": {
+        "used_chars": 24000,
+        "chunks": 13,
+        "files": 9,
+        "truncated_chunks": 6,
+        "relevant_evidence_chars": 5431,
+        "irrelevant_share": 0.7737,
+        "alternative_path_share": 0.4616,
+        "targets_in_context": {
+          "ask._run_agent": false,
+          "loader.load_mcp_tools_from_config": true
+        },
+        "evidence_files_covered": [
+          "src/openjarvis/core/config.py",
+          "src/openjarvis/mcp/loader.py"
+        ],
+        "chunk_list": [
+          [
+            "system/builder.py",
+            "SystemBuilder._discover_external_mcp",
+            [
+              681,
+              753
+            ],
+            2852,
+            false
+          ],
+          [
+            "tools/mcp_adapter.py",
+            "MCPToolAdapter",
+            [
+              12,
+              55
+            ],
+            1463,
+            false
+          ],
+          [
+            "mcp/server.py",
+            "MCPServer.__init__",
+            [
+              57,
+              89
+            ],
+            1410,
+            false
+          ],
+          [
+            "mcp/loader.py",
+            "load_mcp_tools_from_config",
+            [
+              34,
+              153
+            ],
+            4996,
+            true
+          ],
+          [
+            "cli/chat_cmd.py",
+            "_load_mcp_tools",
+            [
+              32,
+              60
+            ],
+            1151,
+            false
+          ],
+          [
+            "system/builder.py",
+            "SystemBuilder._resolve_tools",
+            [
+              464,
+              534
+            ],
+            2716,
+            false
+          ],
+          [
+            "mcp/server.py",
+            "MCPServer",
+            [
+              43,
+              56
+            ],
+            357,
+            false
+          ],
+          [
+            "mcp/server.py",
+            "MCPServer",
+            [
+              90,
+              209
+            ],
+            3493,
+            true
+          ],
+          [
+            "cli/ask.py",
+            "_resolve_research_model",
+            [
+              56,
+              70
+            ],
+            759,
+            false
+          ],
+          [
+            "server/agent_manager_routes.py",
+            "_get_mcp_tools_locked",
+            [
+              671,
+              790
+            ],
+            4360,
+            true
+          ],
+          [
+            "core/config.py",
+            "resolve_mcp_servers",
+            [
+              1065,
+              1075
+            ],
+            435,
+            true
+          ],
+          [
+            "system/builder.py",
+            "SystemBuilder",
+            [
+              535,
+              535
+            ],
+            0,
+            true
+          ],
+          [
+            "evals/cli.py",
+            "run",
+            [
+              1335,
+              1335
+            ],
+            8,
+            true
+          ]
+        ]
+      }
+    },
+    "lexical": {
+      "4000": {
+        "used_chars": 3993,
+        "chunks": 5,
+        "files": 3,
+        "truncated_chunks": 2,
+        "relevant_evidence_chars": 1808,
+        "irrelevant_share": 0.5472,
+        "alternative_path_share": 0.3701,
+        "targets_in_context": {
+          "ask._run_agent": false,
+          "loader.load_mcp_tools_from_config": true
+        },
+        "evidence_files_covered": [
+          "src/openjarvis/mcp/loader.py"
+        ],
+        "chunk_list": [
+          [
+            "server/agent_manager_routes.py",
+            "_LightweightSystem.get_managed_agent_mcp_tools",
+            [
+              261,
+              276
+            ],
+            689,
+            false
+          ],
+          [
+            "mcp/server.py",
+            "MCPServer._handle_tools_list",
+            [
+              274,
+              289
+            ],
+            707,
+            false
+          ],
+          [
+            "server/agent_manager_routes.py",
+            "create_agent_manager_router.list_tools",
+            [
+              2383,
+              2402
+            ],
+            742,
+            false
+          ],
+          [
+            "mcp/loader.py",
+            "load_mcp_tools_from_config",
+            [
+              34,
+              76
+            ],
+            1808,
+            true
+          ],
+          [
+            "server/agent_manager_routes.py",
+            "build_tools_list",
+            [
+              387,
+              387
+            ],
+            47,
+            true
+          ]
+        ]
+      },
+      "8000": {
+        "used_chars": 7994,
+        "chunks": 6,
+        "files": 3,
+        "truncated_chunks": 3,
+        "relevant_evidence_chars": 4996,
+        "irrelevant_share": 0.375,
+        "alternative_path_share": 0.2866,
+        "targets_in_context": {
+          "ask._run_agent": false,
+          "loader.load_mcp_tools_from_config": true
+        },
+        "evidence_files_covered": [
+          "src/openjarvis/mcp/loader.py"
+        ],
+        "chunk_list": [
+          [
+            "server/agent_manager_routes.py",
+            "_LightweightSystem.get_managed_agent_mcp_tools",
+            [
+              261,
+              276
+            ],
+            689,
+            false
+          ],
+          [
+            "mcp/server.py",
+            "MCPServer._handle_tools_list",
+            [
+              274,
+              289
+            ],
+            707,
+            false
+          ],
+          [
+            "server/agent_manager_routes.py",
+            "create_agent_manager_router.list_tools",
+            [
+              2383,
+              2402
+            ],
+            742,
+            false
+          ],
+          [
+            "mcp/loader.py",
+            "load_mcp_tools_from_config",
+            [
+              34,
+              153
+            ],
+            4996,
+            true
+          ],
+          [
+            "server/agent_manager_routes.py",
+            "build_tools_list",
+            [
+              387,
+              407
+            ],
+            834,
+            true
+          ],
+          [
+            "server/agent_manager_routes.py",
+            "_get_mcp_tools_locked",
+            [
+              671,
+              671
+            ],
+            26,
+            true
+          ]
+        ]
+      },
+      "12000": {
+        "used_chars": 11999,
+        "chunks": 8,
+        "files": 4,
+        "truncated_chunks": 3,
+        "relevant_evidence_chars": 4996,
+        "irrelevant_share": 0.5836,
+        "alternative_path_share": 0.5247,
+        "targets_in_context": {
+          "ask._run_agent": false,
+          "loader.load_mcp_tools_from_config": true
+        },
+        "evidence_files_covered": [
+          "src/openjarvis/mcp/loader.py"
+        ],
+        "chunk_list": [
+          [
+            "server/agent_manager_routes.py",
+            "_LightweightSystem.get_managed_agent_mcp_tools",
+            [
+              261,
+              276
+            ],
+            689,
+            false
+          ],
+          [
+            "mcp/server.py",
+            "MCPServer._handle_tools_list",
+            [
+              274,
+              289
+            ],
+            707,
+            false
+          ],
+          [
+            "server/agent_manager_routes.py",
+            "create_agent_manager_router.list_tools",
+            [
+              2383,
+              2402
+            ],
+            742,
+            false
+          ],
+          [
+            "mcp/loader.py",
+            "load_mcp_tools_from_config",
+            [
+              34,
+              153
+            ],
+            4996,
+            true
+          ],
+          [
+            "server/agent_manager_routes.py",
+            "build_tools_list",
+            [
+              387,
+              480
+            ],
+            3450,
+            false
+          ],
+          [
+            "server/agent_manager_routes.py",
+            "_get_mcp_tools",
+            [
+              660,
+              668
+            ],
+            408,
+            false
+          ],
+          [
+            "server/agent_manager_routes.py",
+            "_get_mcp_tools_locked",
+            [
+              671,
+              698
+            ],
+            988,
+            true
+          ],
+          [
+            "sdk.py",
+            "Jarvis._run_agent",
+            [
+              443,
+              443
+            ],
+            19,
+            true
+          ]
+        ]
+      },
+      "24000": {
+        "used_chars": 23989,
+        "chunks": 13,
+        "files": 9,
+        "truncated_chunks": 4,
+        "relevant_evidence_chars": 6046,
+        "irrelevant_share": 0.748,
+        "alternative_path_share": 0.521,
+        "targets_in_context": {
+          "ask._run_agent": true,
+          "loader.load_mcp_tools_from_config": true
+        },
+        "evidence_files_covered": [
+          "src/openjarvis/cli/ask.py",
+          "src/openjarvis/mcp/loader.py"
+        ],
+        "chunk_list": [
+          [
+            "server/agent_manager_routes.py",
+            "_LightweightSystem.get_managed_agent_mcp_tools",
+            [
+              261,
+              276
+            ],
+            689,
+            false
+          ],
+          [
+            "mcp/server.py",
+            "MCPServer._handle_tools_list",
+            [
+              274,
+              289
+            ],
+            707,
+            false
+          ],
+          [
+            "server/agent_manager_routes.py",
+            "create_agent_manager_router.list_tools",
+            [
+              2383,
+              2402
+            ],
+            742,
+            false
+          ],
+          [
+            "mcp/loader.py",
+            "load_mcp_tools_from_config",
+            [
+              34,
+              153
+            ],
+            4996,
+            true
+          ],
+          [
+            "server/agent_manager_routes.py",
+            "build_tools_list",
+            [
+              387,
+              480
+            ],
+            3450,
+            false
+          ],
+          [
+            "server/agent_manager_routes.py",
+            "_get_mcp_tools",
+            [
+              660,
+              668
+            ],
+            408,
+            false
+          ],
+          [
+            "server/agent_manager_routes.py",
+            "_get_mcp_tools_locked",
+            [
+              671,
+              745
+            ],
+            2694,
+            true
+          ],
+          [
+            "evals/backends/tb_agent.py",
+            "OpenJarvisTerminalBenchAgent.name",
+            [
+              17,
+              18
+            ],
+            50,
+            false
+          ],
+          [
+            "sdk.py",
+            "Jarvis._run_agent",
+            [
+              443,
+              562
+            ],
+            4515,
+            true
+          ],
+          [
+            "mcp/client.py",
+            "MCPClient.list_tools",
+            [
+              100,
+              118
+            ],
+            745,
+            false
+          ],
+          [
+            "system/core.py",
+            "JarvisSystem._run_agent",
+            [
+              169,
+              192
+            ],
+            587,
+            false
+          ],
+          [
+            "cli/agent_cmd.py",
+            "_run_tick_with_live_trace",
+            [
+              366,
+              410
+            ],
+            1815,
+            false
+          ],
+          [
+            "cli/ask.py",
+            "_run_agent",
+            [
+              367,
+              440
+            ],
+            2591,
+            true
+          ]
+        ]
+      }
+    },
+    "rrf_semantic_bm25": {
+      "4000": {
+        "used_chars": 3995,
+        "chunks": 3,
+        "files": 3,
+        "truncated_chunks": 2,
+        "relevant_evidence_chars": 0,
+        "irrelevant_share": 1.0,
+        "alternative_path_share": 1.0,
+        "targets_in_context": {
+          "ask._run_agent": false,
+          "loader.load_mcp_tools_from_config": false
+        },
+        "evidence_files_covered": [],
+        "chunk_list": [
+          [
+            "system/builder.py",
+            "SystemBuilder._discover_external_mcp",
+            [
+              681,
+              753
+            ],
+            2852,
+            false
+          ],
+          [
+            "cli/chat_cmd.py",
+            "_load_mcp_tools",
+            [
+              32,
+              59
+            ],
+            1117,
+            true
+          ],
+          [
+            "server/agent_manager_routes.py",
+            "_get_mcp_tools_locked",
+            [
+              671,
+              671
+            ],
+            26,
+            true
+          ]
+        ]
+      },
+      "8000": {
+        "used_chars": 8000,
+        "chunks": 4,
+        "files": 4,
+        "truncated_chunks": 2,
+        "relevant_evidence_chars": 0,
+        "irrelevant_share": 1.0,
+        "alternative_path_share": 1.0,
+        "targets_in_context": {
+          "ask._run_agent": false,
+          "loader.load_mcp_tools_from_config": false
+        },
+        "evidence_files_covered": [],
+        "chunk_list": [
+          [
+            "system/builder.py",
+            "SystemBuilder._discover_external_mcp",
+            [
+              681,
+              753
+            ],
+            2852,
+            false
+          ],
+          [
+            "cli/chat_cmd.py",
+            "_load_mcp_tools",
+            [
+              32,
+              60
+            ],
+            1151,
+            false
+          ],
+          [
+            "server/agent_manager_routes.py",
+            "_get_mcp_tools_locked",
+            [
+              671,
+              780
+            ],
+            3985,
+            true
+          ],
+          [
+            "sdk.py",
+            "Jarvis.ask",
+            [
+              246,
+              246
+            ],
+            12,
+            true
+          ]
+        ]
+      },
+      "12000": {
+        "used_chars": 11991,
+        "chunks": 8,
+        "files": 6,
+        "truncated_chunks": 5,
+        "relevant_evidence_chars": 31,
+        "irrelevant_share": 0.9974,
+        "alternative_path_share": 0.8772,
+        "targets_in_context": {
+          "ask._run_agent": false,
+          "loader.load_mcp_tools_from_config": true
+        },
+        "evidence_files_covered": [
+          "src/openjarvis/mcp/loader.py"
+        ],
+        "chunk_list": [
+          [
+            "system/builder.py",
+            "SystemBuilder._discover_external_mcp",
+            [
+              681,
+              753
+            ],
+            2852,
+            false
+          ],
+          [
+            "cli/chat_cmd.py",
+            "_load_mcp_tools",
+            [
+              32,
+              60
+            ],
+            1151,
+            false
+          ],
+          [
+            "server/agent_manager_routes.py",
+            "_get_mcp_tools_locked",
+            [
+              671,
+              790
+            ],
+            4360,
+            true
+          ],
+          [
+            "mcp/server.py",
+            "MCPServer.__init__",
+            [
+              57,
+              89
+            ],
+            1410,
+            false
+          ],
+          [
+            "system/builder.py",
+            "SystemBuilder._resolve_tools",
+            [
+              464,
+              522
+            ],
+            2156,
+            true
+          ],
+          [
+            "tools/mcp_adapter.py",
+            "MCPToolAdapter",
+            [
+              12,
+              12
+            ],
+            31,
+            true
+          ],
+          [
+            "mcp/loader.py",
+            "load_mcp_tools_from_config",
+            [
+              34,
+              34
+            ],
+            31,
+            true
+          ],
+          [
+            "mcp/server.py",
+            "MCPServer",
+            [
+              90,
+              90
+            ],
+            0,
+            true
+          ]
+        ]
+      },
+      "24000": {
+        "used_chars": 24000,
+        "chunks": 13,
+        "files": 9,
+        "truncated_chunks": 7,
+        "relevant_evidence_chars": 4996,
+        "irrelevant_share": 0.7918,
+        "alternative_path_share": 0.4791,
+        "targets_in_context": {
+          "ask._run_agent": false,
+          "loader.load_mcp_tools_from_config": true
+        },
+        "evidence_files_covered": [
+          "src/openjarvis/mcp/loader.py"
+        ],
+        "chunk_list": [
+          [
+            "system/builder.py",
+            "SystemBuilder._discover_external_mcp",
+            [
+              681,
+              753
+            ],
+            2852,
+            false
+          ],
+          [
+            "cli/chat_cmd.py",
+            "_load_mcp_tools",
+            [
+              32,
+              60
+            ],
+            1151,
+            false
+          ],
+          [
+            "server/agent_manager_routes.py",
+            "_get_mcp_tools_locked",
+            [
+              671,
+              790
+            ],
+            4360,
+            true
+          ],
+          [
+            "mcp/server.py",
+            "MCPServer.__init__",
+            [
+              57,
+              89
+            ],
+            1410,
+            false
+          ],
+          [
+            "system/builder.py",
+            "SystemBuilder._resolve_tools",
+            [
+              464,
+              534
+            ],
+            2716,
+            false
+          ],
+          [
+            "tools/mcp_adapter.py",
+            "MCPToolAdapter",
+            [
+              12,
+              55
+            ],
+            1463,
+            false
+          ],
+          [
+            "evals/backends/jarvis_agent.py",
+            "JarvisAgentBackend",
+            [
+              13,
+              132
+            ],
+            4329,
+            true
+          ],
+          [
+            "mcp/loader.py",
+            "load_mcp_tools_from_config",
+            [
+              34,
+              153
+            ],
+            4996,
+            true
+          ],
+          [
+            "server/agent_manager_routes.py",
+            "_get_mcp_tools",
+            [
+              660,
+              668
+            ],
+            408,
+            false
+          ],
+          [
+            "cli/ask.py",
+            "_resolve_research_model",
+            [
+              56,
+              60
+            ],
+            303,
+            true
+          ],
+          [
+            "mcp/server.py",
+            "MCPServer",
+            [
+              90,
+              90
+            ],
+            0,
+            true
+          ],
+          [
+            "system/builder.py",
+            "SystemBuilder",
+            [
+              535,
+              535
+            ],
+            0,
+            true
+          ],
+          [
+            "sdk.py",
+            "Jarvis.ask",
+            [
+              246,
+              246
+            ],
+            12,
+            true
+          ]
+        ]
+      }
+    }
+  },
+  "diagnostic_queries": {
+    "decomposed_1": {
+      "query": "trace how external MCP server tools reach an agent when jarvis ask is run with explicit tools list",
+      "oracle_informed": false,
+      "semantic": {
+        "ask._run_agent": {
+          "rank": 34,
+          "score": 0.670765
+        },
+        "loader.load_mcp_tools_from_config": {
+          "rank": 58,
+          "score": 0.658635
+        },
+        "ask.ask": {
+          "rank": 119,
+          "score": 0.641904
+        },
+        "ask._build_tools": {
+          "rank": 436,
+          "score": 0.612086
+        },
+        "config.resolve_mcp_servers": {
+          "rank": 77,
+          "score": 0.652085
+        },
+        "config.resolve_json_or_file": {
+          "rank": 4672,
+          "score": 0.522998
+        },
+        "mcp_adapter.MCPToolProvider.discover": {
+          "rank": 100,
+          "score": 0.646464
+        },
+        "tool_names.resolve_tool_names": {
+          "rank": 2366,
+          "score": 0.558296
+        }
+      },
+      "bm25": {
+        "ask._run_agent": {
+          "rank": 8,
+          "score": 21.739811
+        },
+        "loader.load_mcp_tools_from_config": {
+          "rank": 16,
+          "score": 20.145406
+        },
+        "ask.ask": {
+          "rank": 77,
+          "score": 15.115638
+        },
+        "ask._build_tools": {
+          "rank": 670,
+          "score": 8.012406
+        },
+        "config.resolve_mcp_servers": {
+          "rank": 11,
+          "score": 21.098972
+        },
+        "config.resolve_json_or_file": {
+          "rank": 695,
+          "score": 7.865994
+        },
+        "mcp_adapter.MCPToolProvider.discover": {
+          "rank": 136,
+          "score": 13.26725
+        },
+        "tool_names.resolve_tool_names": {
+          "rank": 190,
+          "score": 12.100857
+        }
+      }
+    },
+    "decomposed_2": {
+      "query": "MCP configuration location/parsing",
+      "oracle_informed": false,
+      "semantic": {
+        "ask._run_agent": {
+          "rank": 2209,
+          "score": 0.475689
+        },
+        "loader.load_mcp_tools_from_config": {
+          "rank": 12,
+          "score": 0.631465
+        },
+        "ask.ask": {
+          "rank": 967,
+          "score": 0.500002
+        },
+        "ask._build_tools": {
+          "rank": 4648,
+          "score": 0.44303
+        },
+        "config.resolve_mcp_servers": {
+          "rank": 2,
+          "score": 0.666553
+        },
+        "config.resolve_json_or_file": {
+          "rank": 715,
+          "score": 0.508507
+        },
+        "mcp_adapter.MCPToolProvider.discover": {
+          "rank": 23,
+          "score": 0.616063
+        },
+        "tool_names.resolve_tool_names": {
+          "rank": 3553,
+          "score": 0.45791
+        }
+      },
+      "bm25": {
+        "ask._run_agent": {
+          "rank": 169,
+          "score": 6.552597
+        },
+        "loader.load_mcp_tools_from_config": {
+          "rank": 69,
+          "score": 8.070991
+        },
+        "ask.ask": null,
+        "ask._build_tools": null,
+        "config.resolve_mcp_servers": {
+          "rank": 3,
+          "score": 13.053721
+        },
+        "config.resolve_json_or_file": {
+          "rank": 307,
+          "score": 2.39744
+        },
+        "mcp_adapter.MCPToolProvider.discover": {
+          "rank": 104,
+          "score": 7.44636
+        },
+        "tool_names.resolve_tool_names": null
+      }
+    },
+    "decomposed_3": {
+      "query": "filters applied to discovered tools in order",
+      "oracle_informed": false,
+      "semantic": {
+        "ask._run_agent": {
+          "rank": 1044,
+          "score": 0.585636
+        },
+        "loader.load_mcp_tools_from_config": {
+          "rank": 381,
+          "score": 0.607983
+        },
+        "ask.ask": {
+          "rank": 318,
+          "score": 0.61159
+        },
+        "ask._build_tools": {
+          "rank": 266,
+          "score": 0.615237
+        },
+        "config.resolve_mcp_servers": {
+          "rank": 2643,
+          "score": 0.555278
+        },
+        "config.resolve_json_or_file": {
+          "rank": 4771,
+          "score": 0.521282
+        },
+        "mcp_adapter.MCPToolProvider.discover": {
+          "rank": 8,
+          "score": 0.677378
+        },
+        "tool_names.resolve_tool_names": {
+          "rank": 121,
+          "score": 0.630933
+        }
+      },
+      "bm25": {
+        "ask._run_agent": {
+          "rank": 202,
+          "score": 4.589607
+        },
+        "loader.load_mcp_tools_from_config": {
+          "rank": 1,
+          "score": 17.706012
+        },
+        "ask.ask": {
+          "rank": 1631,
+          "score": 0.872034
+        },
+        "ask._build_tools": {
+          "rank": 284,
+          "score": 3.437094
+        },
+        "config.resolve_mcp_servers": null,
+        "config.resolve_json_or_file": null,
+        "mcp_adapter.MCPToolProvider.discover": {
+          "rank": 297,
+          "score": 3.409652
+        },
+        "tool_names.resolve_tool_names": {
+          "rank": 509,
+          "score": 3.24377
+        }
+      }
+    },
+    "decomposed_4": {
+      "query": "handling of name conflicts between MCP and built-in tools",
+      "oracle_informed": false,
+      "semantic": {
+        "ask._run_agent": {
+          "rank": 107,
+          "score": 0.605389
+        },
+        "loader.load_mcp_tools_from_config": {
+          "rank": 2,
+          "score": 0.710879
+        },
+        "ask.ask": {
+          "rank": 1635,
+          "score": 0.527572
+        },
+        "ask._build_tools": {
+          "rank": 58,
+          "score": 0.627911
+        },
+        "config.resolve_mcp_servers": {
+          "rank": 30,
+          "score": 0.65926
+        },
+        "config.resolve_json_or_file": {
+          "rank": 2721,
+          "score": 0.510958
+        },
+        "mcp_adapter.MCPToolProvider.discover": {
+          "rank": 44,
+          "score": 0.646601
+        },
+        "tool_names.resolve_tool_names": {
+          "rank": 68,
+          "score": 0.622215
+        }
+      },
+      "bm25": {
+        "ask._run_agent": {
+          "rank": 25,
+          "score": 12.71558
+        },
+        "loader.load_mcp_tools_from_config": {
+          "rank": 16,
+          "score": 13.655278
+        },
+        "ask.ask": {
+          "rank": 833,
+          "score": 3.389956
+        },
+        "ask._build_tools": {
+          "rank": 200,
+          "score": 6.496632
+        },
+        "config.resolve_mcp_servers": {
+          "rank": 93,
+          "score": 9.12572
+        },
+        "config.resolve_json_or_file": {
+          "rank": 1464,
+          "score": 2.39744
+        },
+        "mcp_adapter.MCPToolProvider.discover": {
+          "rank": 60,
+          "score": 10.856013
+        },
+        "tool_names.resolve_tool_names": {
+          "rank": 204,
+          "score": 6.469295
+        }
+      }
+    },
+    "command_only": {
+      "query": "jarvis ask",
+      "oracle_informed": false,
+      "semantic": {
+        "ask._run_agent": {
+          "rank": 1071,
+          "score": 0.475427
+        },
+        "loader.load_mcp_tools_from_config": {
+          "rank": 5487,
+          "score": 0.410837
+        },
+        "ask.ask": {
+          "rank": 8,
+          "score": 0.64033
+        },
+        "ask._build_tools": {
+          "rank": 3589,
+          "score": 0.440076
+        },
+        "config.resolve_mcp_servers": {
+          "rank": 3867,
+          "score": 0.4366
+        },
+        "config.resolve_json_or_file": {
+          "rank": 4269,
+          "score": 0.431252
+        },
+        "mcp_adapter.MCPToolProvider.discover": {
+          "rank": 1545,
+          "score": 0.467312
+        },
+        "tool_names.resolve_tool_names": {
+          "rank": 5229,
+          "score": 0.416215
+        }
+      },
+      "bm25": {
+        "ask._run_agent": {
+          "rank": 419,
+          "score": 2.159052
+        },
+        "loader.load_mcp_tools_from_config": {
+          "rank": 448,
+          "score": 1.715166
+        },
+        "ask.ask": {
+          "rank": 19,
+          "score": 7.406933
+        },
+        "ask._build_tools": {
+          "rank": 393,
+          "score": 2.387544
+        },
+        "config.resolve_mcp_servers": null,
+        "config.resolve_json_or_file": null,
+        "mcp_adapter.MCPToolProvider.discover": null,
+        "tool_names.resolve_tool_names": null
+      }
+    },
+    "oracle_identifiers": {
+      "query": "jarvis ask _run_agent load_mcp_tools_from_config",
+      "oracle_informed": true,
+      "semantic": {
+        "ask._run_agent": {
+          "rank": 12,
+          "score": 0.704361
+        },
+        "loader.load_mcp_tools_from_config": {
+          "rank": 4,
+          "score": 0.726835
+        },
+        "ask.ask": {
+          "rank": 122,
+          "score": 0.646529
+        },
+        "ask._build_tools": {
+          "rank": 361,
+          "score": 0.61731
+        },
+        "config.resolve_mcp_servers": {
+          "rank": 72,
+          "score": 0.659025
+        },
+        "config.resolve_json_or_file": {
+          "rank": 1868,
+          "score": 0.559341
+        },
+        "mcp_adapter.MCPToolProvider.discover": {
+          "rank": 81,
+          "score": 0.656252
+        },
+        "tool_names.resolve_tool_names": {
+          "rank": 1985,
+          "score": 0.55682
+        }
+      },
+      "bm25": {
+        "ask._run_agent": {
+          "rank": 3,
+          "score": 22.260254
+        },
+        "loader.load_mcp_tools_from_config": {
+          "rank": 9,
+          "score": 19.203426
+        },
+        "ask.ask": {
+          "rank": 19,
+          "score": 17.170597
+        },
+        "ask._build_tools": {
+          "rank": 125,
+          "score": 12.022497
+        },
+        "config.resolve_mcp_servers": {
+          "rank": 80,
+          "score": 13.234744
+        },
+        "config.resolve_json_or_file": {
+          "rank": 362,
+          "score": 8.74251
+        },
+        "mcp_adapter.MCPToolProvider.discover": {
+          "rank": 166,
+          "score": 10.856013
+        },
+        "tool_names.resolve_tool_names": {
+          "rank": 835,
+          "score": 6.25026
+        }
+      }
+    },
+    "decomposed_multi_query_rrf": {
+      "query": "RRF over decomposed_1..4 (semantic)",
+      "oracle_informed": false,
+      "semantic": {
+        "ask._run_agent": {
+          "rank": 91,
+          "score": 0.016626
+        },
+        "loader.load_mcp_tools_from_config": {
+          "rank": 12,
+          "score": 0.04076
+        },
+        "ask.ask": {
+          "rank": 297,
+          "score": 0.008232
+        },
+        "ask._build_tools": {
+          "rank": 130,
+          "score": 0.013558
+        },
+        "config.resolve_mcp_servers": {
+          "rank": 24,
+          "score": 0.034539
+        },
+        "config.resolve_json_or_file": null,
+        "mcp_adapter.MCPToolProvider.discover": {
+          "rank": 10,
+          "score": 0.042619
+        },
+        "tool_names.resolve_tool_names": {
+          "rank": 135,
+          "score": 0.013337
+        }
+      }
+    }
+  },
+  "large_function_experiments": {
+    "oracle_window_396_431": {
+      "run_agent_lines_396_431_mcp_block": {
+        "chars": 1811,
+        "cosine": 0.767068,
+        "would_rank": 1
+      },
+      "run_agent_lines_367_431_head_to_mcp": {
+        "chars": 2676,
+        "cosine": 0.706924,
+        "would_rank": 31
+      },
+      "indexed_best_chunk_cosine": 0.695589,
+      "note": "Diagnostic embeddings via the production client; not written to the cache."
+    },
+    "mechanical_40_line_windows": {
+      "src/openjarvis/cli/ask.py::_run_agent": {
+        "windows": 6,
+        "best_window": [
+          407,
+          446
+        ],
+        "best_cosine": 0.742786,
+        "would_rank_vs_current_corpus": 4,
+        "all": [
+          [
+            [
+              367,
+              406
+            ],
+            0.7065
+          ],
+          [
+            [
+              407,
+              446
+            ],
+            0.7428
+          ],
+          [
+            [
+              447,
+              486
+            ],
+            0.6635
+          ],
+          [
+            [
+              487,
+              526
+            ],
+            0.6532
+          ],
+          [
+            [
+              527,
+              566
+            ],
+            0.7308
+          ],
+          [
+            [
+              567,
+              582
+            ],
+            0.7081
+          ]
+        ]
+      },
+      "src/openjarvis/cli/ask.py::ask": {
+        "windows": 12,
+        "best_window": [
+          1124,
+          1163
+        ],
+        "best_cosine": 0.702069,
+        "would_rank_vs_current_corpus": 35,
+        "all": [
+          [
+            [
+              804,
+              843
+            ],
+            0.6514
+          ],
+          [
+            [
+              844,
+              883
+            ],
+            0.6743
+          ],
+          [
+            [
+              884,
+              923
+            ],
+            0.6614
+          ],
+          [
+            [
+              924,
+              963
+            ],
+            0.6717
+          ],
+          [
+            [
+              964,
+              1003
+            ],
+            0.6487
+          ],
+          [
+            [
+              1004,
+              1043
+            ],
+            0.661
+          ],
+          [
+            [
+              1044,
+              1083
+            ],
+            0.6635
+          ],
+          [
+            [
+              1084,
+              1123
+            ],
+            0.6975
+          ],
+          [
+            [
+              1124,
+              1163
+            ],
+            0.7021
+          ],
+          [
+            [
+              1164,
+              1203
+            ],
+            0.6411
+          ],
+          [
+            [
+              1204,
+              1243
+            ],
+            0.6719
+          ],
+          [
+            [
+              1244,
+              1251
+            ],
+            0.676
+          ]
+        ]
+      },
+      "src/openjarvis/server/agent_manager_routes.py::_get_mcp_tools_locked": {
+        "windows": 4,
+        "best_window": [
+          751,
+          790
+        ],
+        "best_cosine": 0.733585,
+        "would_rank_vs_current_corpus": 6,
+        "all": [
+          [
+            [
+              671,
+              710
+            ],
+            0.7226
+          ],
+          [
+            [
+              711,
+              750
+            ],
+            0.7269
+          ],
+          [
+            [
+              751,
+              790
+            ],
+            0.7336
+          ],
+          [
+            [
+              791,
+              823
+            ],
+            0.7204
+          ]
+        ]
+      },
+      "src/openjarvis/system/builder.py::SystemBuilder._discover_external_mcp": {
+        "windows": 2,
+        "best_window": [
+          721,
+          753
+        ],
+        "best_cosine": 0.740152,
+        "would_rank_vs_current_corpus": 5,
+        "all": [
+          [
+            [
+              681,
+              720
+            ],
+            0.7327
+          ],
+          [
+            [
+              721,
+              753
+            ],
+            0.7402
+          ]
+        ]
+      },
+      "src/openjarvis/mcp/loader.py::load_mcp_tools_from_config": {
+        "windows": 4,
+        "best_window": [
+          34,
+          73
+        ],
+        "best_cosine": 0.725586,
+        "would_rank_vs_current_corpus": 10,
+        "all": [
+          [
+            [
+              34,
+              73
+            ],
+            0.7256
+          ],
+          [
+            [
+              74,
+              113
+            ],
+            0.6941
+          ],
+          [
+            [
+              114,
+              153
+            ],
+            0.6988
+          ],
+          [
+            [
+              154,
+              164
+            ],
+            0.723
+          ]
+        ]
+      }
+    },
+    "caveat": "would_rank compares a new window against the unchanged corpus; windowing every document would also change competitors' scores. The 396-431 window is oracle-chosen."
+  },
+  "agent_answer_observations": {
+    "acknowledged_missing_evidence": "answer states load_mcp_tools_from_config is 'not shown in context, but imported'",
+    "follow_up_calls": 0,
+    "misattribution": "presents cli/chat_cmd.py::_load_mcp_tools as the `jarvis ask` entry point; its docstring says it loads tools 'the same way ``ask``/``serve`` do'",
+    "invented": "YAML config path ~/.config/jarvis/config.yaml"
+  }
+}

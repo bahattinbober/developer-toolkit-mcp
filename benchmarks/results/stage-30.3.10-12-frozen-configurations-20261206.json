@@ -1,0 +1,95 @@
+{
+  "schema": "frozen-experiment-configurations/1",
+  "frozen_at": "2026-12-06T14:17:05Z",
+  "protocol": "benchmarks/results/stage-30.3.10-12-protocol-20261206.md",
+  "selected_on": [
+    "grounded_tasks_development.json",
+    "grounded_tasks_development_supplement.json",
+    "grounded_tasks_celery_development.json"
+  ],
+  "validation_results_viewed_before_freeze": false,
+  "src_sha256": "bb3905e61a75a3d013a2ea9f6620794d01e157cf3689968045be9c454686b124",
+  "selection": {
+    "window": {
+      "lines": 40,
+      "overlap": 10,
+      "max_chars": 4000,
+      "criterion_value": {
+        "w40": 0.6061,
+        "w80": 0.5144
+      },
+      "criterion": "mean A2 evidence line coverage over 8k and 12k, all development tasks"
+    },
+    "diversity": {
+      "file_penalty": 1.0,
+      "family_penalty": 1.0,
+      "residue_penalty": 10.0,
+      "criterion_value": {
+        "1-1-10": 0.4722,
+        "3-3-10": 0.4542,
+        "6-6-10": 0.4105,
+        "A0_reference": 0.4835
+      },
+      "criterion": "mean B evidence line coverage over all budgets, all development tasks",
+      "note": "Every diversity setting was below A0 on development; selected only to evaluate the experiment as pre-registered, not because it helped."
+    }
+  },
+  "configurations": {
+    "A0": {
+      "representation": "symbol",
+      "packing": "rank",
+      "match_windows": false
+    },
+    "A1": {
+      "representation": "window",
+      "window": [
+        40,
+        10
+      ],
+      "packing": "rank",
+      "match_windows": false
+    },
+    "A2": {
+      "representation": "window",
+      "window": [
+        40,
+        10
+      ],
+      "packing": "rank",
+      "match_windows": true
+    },
+    "B": {
+      "representation": "symbol",
+      "packing": "diverse",
+      "diversity": [
+        1,
+        1,
+        10
+      ],
+      "match_windows": false
+    },
+    "A2B": {
+      "representation": "window",
+      "window": [
+        40,
+        10
+      ],
+      "packing": "diverse",
+      "diversity": [
+        1,
+        1,
+        10
+      ],
+      "match_windows": true
+    },
+    "C": {
+      "availability_report": true,
+      "max_omitted": 10,
+      "applied_to": "all runs (reported separately; does not change packing)"
+    }
+  },
+  "validation_datasets": {
+    "benchmarks/grounded_tasks_validation.json": "d42d1d21485601d913376f1f5492497a9dc3555565dd4f7c4f93b954b6040aca",
+    "benchmarks/grounded_tasks_celery_validation.json": "e055dfa239a5dff324c1965e2ded79e54bc74f49e89b8963d4df24b4073814f5"
+  }
+}

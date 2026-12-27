@@ -1,0 +1,6821 @@
+{
+  "schema": "grounded-evaluation/2",
+  "label": "celval-A2B",
+  "recorded_at": "2026-12-06T14:21:06Z",
+  "python": "3.12.3",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "dataset": {
+    "path": "benchmarks/grounded_tasks_celery_validation.json",
+    "split": "validation",
+    "sha256": "e055dfa239a5dff324c1965e2ded79e54bc74f49e89b8963d4df24b4073814f5",
+    "tasks": 9
+  },
+  "repositories": {
+    "celery": {
+      "path": "~/AI/celery",
+      "head": "3f4d8d795ad128bd7430cc5dc174a802cded425c"
+    },
+    "toolkit": {
+      "head": "f4998f7905595e0568fa83730eb7f7cbf24653c0",
+      "dirty_entries": 101,
+      "src_sha256": "bb3905e61a75a3d013a2ea9f6620794d01e157cf3689968045be9c454686b124"
+    }
+  },
+  "configuration": {
+    "methods": [
+      "semantic"
+    ],
+    "budgets": [
+      4000,
+      8000,
+      12000,
+      24000
+    ],
+    "candidate_limit": 50,
+    "diagnostic_depth": 500,
+    "max_chunks": 20,
+    "max_lines_per_chunk": 120,
+    "max_chars_per_file": "min(8000, budget)",
+    "scope_expansion": {
+      "max_seeds": 3,
+      "max_parents": 2
+    },
+    "dependency_expansion": {
+      "max_depth": 1,
+      "max_seeds": 3,
+      "limit": 15,
+      "source_root": "src",
+      "status": "source_root_missing"
+    },
+    "candidate_score": "1000 - rank for every method",
+    "document_max_source_chars": 6000,
+    "chunk_max_chars": 4000,
+    "chunk_overlap_chars": 300,
+    "include_tests_in_index": false,
+    "representation": "window",
+    "window": {
+      "lines": 40,
+      "overlap": 10,
+      "max_chars": 4000
+    },
+    "packing": {
+      "strategy": "diverse",
+      "match_windows": true,
+      "diversity": {
+        "file_penalty": 1.0,
+        "family_penalty": 1.0,
+        "residue_penalty": 10.0
+      }
+    },
+    "availability_report": {
+      "max_omitted": 10
+    },
+    "rrf": {
+      "k": 60,
+      "weights": "equal",
+      "inputs": [
+        "semantic top 500",
+        "bm25 top 500"
+      ]
+    },
+    "short_chunk_reporting_threshold_chars": 40,
+    "embedding_model": "nomic-embed-text:latest",
+    "embedding_model_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+    "latency_repeats": 3
+  },
+  "index": {
+    "documents": 3617,
+    "chunks": 3748,
+    "scanned_files": 796,
+    "analyzed_files": 414,
+    "skipped_files": 382,
+    "parse_errors": 0,
+    "read_errors": 0,
+    "truncated": false,
+    "cache_hits": 3748,
+    "cache_misses": 0,
+    "api_batches": 0,
+    "matrix_bytes": 11513856,
+    "build_seconds": 2.777276,
+    "bm25_build_seconds": 0.2084,
+    "dependency_graph_seconds": 0.0,
+    "rss_kib_before_index": 42996,
+    "rss_kib_after_index": 110096
+  },
+  "scope_notes": [
+    "Semantic, BM25 and RRF rank the same non-test semantic documents.",
+    "Lexical ranks symbols from a separate file scan; test-file candidates and symbols without a semantic document are dropped so all methods share one scope."
+  ],
+  "parity_checks": [
+    {
+      "task_id": "cel_val_large_trace_encode_error",
+      "chunks_identical": true
+    },
+    {
+      "task_id": "cel_val_large_send_task_parent_trail",
+      "chunks_identical": true
+    },
+    {
+      "task_id": "cel_val_retry_max_retries",
+      "chunks_identical": true
+    },
+    {
+      "task_id": "cel_val_acks_late_failure",
+      "chunks_identical": true
+    },
+    {
+      "task_id": "cel_val_cross_worker_execution",
+      "chunks_identical": true
+    },
+    {
+      "task_id": "cel_val_security_setup",
+      "chunks_identical": true
+    },
+    {
+      "task_id": "cel_val_similar_schedule_is_due",
+      "chunks_identical": true
+    },
+    {
+      "task_id": "cel_val_nl_result_get_in_task",
+      "chunks_identical": true
+    },
+    {
+      "task_id": "cel_val_exact_fast_trace_task",
+      "chunks_identical": true
+    }
+  ],
+  "availability_problems": [],
+  "results": [
+    {
+      "task_id": "cel_val_large_trace_encode_error",
+      "category": "large_function",
+      "secondary_categories": [
+        "error_handling_security"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 4000,
+      "target_ranks": {
+        "celery/app/trace.py::build_tracer.trace_task": 1
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [
+        2
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 3991,
+      "chunks": 7,
+      "unique_files": 4,
+      "limited": true,
+      "skipped_ranges": 43,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 2,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "celery/app/trace.py::build_tracer.trace_task": 0.195
+      },
+      "evidence_line_coverage": 0.5385,
+      "evidence_coverage_per_item": {
+        "e1": 0.5385
+      },
+      "annotated_evidence_char_ratio": 0.1058,
+      "hard_negative_char_ratio": 0.1351,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/app/trace.py",
+          "build_tracer.trace_task",
+          625,
+          664,
+          1984
+        ],
+        [
+          "celery/app/trace.py",
+          "trace_task",
+          689,
+          700,
+          539
+        ],
+        [
+          "celery/result.py",
+          "AsyncResult.traceback",
+          472,
+          474,
+          128
+        ],
+        [
+          "celery/app/task.py",
+          "Task.on_success",
+          1069,
+          1082,
+          519
+        ],
+        [
+          "celery/app/trace.py",
+          "build_tracer",
+          686,
+          686,
+          21
+        ],
+        [
+          "celery/result.py",
+          "EagerResult.traceback",
+          1064,
+          1066,
+          103
+        ],
+        [
+          "celery/backends/rpc.py",
+          "RPCBackend.store_result",
+          254,
+          267,
+          697
+        ]
+      ],
+      "serialized_chars": 5391,
+      "retrieval_seconds": 0.1345,
+      "packing_seconds": 0.0242,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/app/trace.py::build_tracer.trace_task": {
+          "match_lines": [
+            625,
+            664
+          ],
+          "match_window": [
+            6,
+            7
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 2828,
+      "report_seconds": 0.00011,
+      "omitted_total": 43,
+      "unpacked_targets": 0,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_large_trace_encode_error",
+      "category": "large_function",
+      "secondary_categories": [
+        "error_handling_security"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 8000,
+      "target_ranks": {
+        "celery/app/trace.py::build_tracer.trace_task": 1
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [
+        2
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 8000,
+      "chunks": 16,
+      "unique_files": 9,
+      "limited": true,
+      "skipped_ranges": 0,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 3,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "celery/app/trace.py::build_tracer.trace_task": 0.195
+      },
+      "evidence_line_coverage": 0.5385,
+      "evidence_coverage_per_item": {
+        "e1": 0.5385
+      },
+      "annotated_evidence_char_ratio": 0.0528,
+      "hard_negative_char_ratio": 0.0674,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/app/trace.py",
+          "build_tracer.trace_task",
+          625,
+          664,
+          1984
+        ],
+        [
+          "celery/app/trace.py",
+          "trace_task",
+          689,
+          700,
+          539
+        ],
+        [
+          "celery/result.py",
+          "AsyncResult.traceback",
+          472,
+          474,
+          128
+        ],
+        [
+          "celery/app/task.py",
+          "Task.on_success",
+          1069,
+          1082,
+          519
+        ],
+        [
+          "celery/app/trace.py",
+          "build_tracer",
+          686,
+          686,
+          21
+        ],
+        [
+          "celery/result.py",
+          "EagerResult.traceback",
+          1064,
+          1066,
+          103
+        ],
+        [
+          "celery/backends/rpc.py",
+          "RPCBackend.store_result",
+          254,
+          271,
+          839
+        ],
+        [
+          "celery/app/trace.py",
+          "trace_task_ret",
+          735,
+          754,
+          797
+        ],
+        [
+          "celery/worker/request.py",
+          "Request.on_success",
+          550,
+          565,
+          658
+        ],
+        [
+          "celery/bin/result.py",
+          "result",
+          21,
+          30,
+          354
+        ],
+        [
+          "celery/app/trace.py",
+          "fast_trace_task",
+          757,
+          776,
+          707
+        ],
+        [
+          "celery/result.py",
+          "AsyncResult.result",
+          460,
+          468,
+          296
+        ],
+        [
+          "celery/backends/database/__init__.py",
+          "DatabaseBackend._store_result",
+          151,
+          165,
+          684
+        ],
+        [
+          "celery/exceptions.py",
+          "TaskRevokedError",
+          251,
+          252,
+          95
+        ],
+        [
+          "celery/app/task.py",
+          "Task",
+          213,
+          219,
+          226
+        ],
+        [
+          "celery/backends/base.py",
+          "Backend.store_result",
+          612,
+          612,
+          50
+        ]
+      ],
+      "serialized_chars": 10487,
+      "retrieval_seconds": 0.1345,
+      "packing_seconds": 0.0136,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/app/trace.py::build_tracer.trace_task": {
+          "match_lines": [
+            625,
+            664
+          ],
+          "match_window": [
+            6,
+            7
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 4077,
+      "report_seconds": 0.00012,
+      "omitted_total": 34,
+      "unpacked_targets": 0,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_large_trace_encode_error",
+      "category": "large_function",
+      "secondary_categories": [
+        "error_handling_security"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 12000,
+      "target_ranks": {
+        "celery/app/trace.py::build_tracer.trace_task": 1
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [
+        2
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 11979,
+      "chunks": 20,
+      "unique_files": 10,
+      "limited": true,
+      "skipped_ranges": 2,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 2,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 3,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "celery/app/trace.py::build_tracer.trace_task": 0.195
+      },
+      "evidence_line_coverage": 0.5385,
+      "evidence_coverage_per_item": {
+        "e1": 0.5385
+      },
+      "annotated_evidence_char_ratio": 0.0353,
+      "hard_negative_char_ratio": 0.045,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/app/trace.py",
+          "build_tracer.trace_task",
+          625,
+          664,
+          1984
+        ],
+        [
+          "celery/app/trace.py",
+          "trace_task",
+          689,
+          700,
+          539
+        ],
+        [
+          "celery/result.py",
+          "AsyncResult.traceback",
+          472,
+          474,
+          128
+        ],
+        [
+          "celery/app/task.py",
+          "Task.on_success",
+          1069,
+          1082,
+          519
+        ],
+        [
+          "celery/app/trace.py",
+          "build_tracer",
+          686,
+          686,
+          21
+        ],
+        [
+          "celery/result.py",
+          "EagerResult.traceback",
+          1064,
+          1066,
+          103
+        ],
+        [
+          "celery/backends/rpc.py",
+          "RPCBackend.store_result",
+          254,
+          271,
+          839
+        ],
+        [
+          "celery/app/trace.py",
+          "trace_task_ret",
+          735,
+          754,
+          797
+        ],
+        [
+          "celery/worker/request.py",
+          "Request.on_success",
+          550,
+          565,
+          658
+        ],
+        [
+          "celery/bin/result.py",
+          "result",
+          21,
+          30,
+          354
+        ],
+        [
+          "celery/app/trace.py",
+          "fast_trace_task",
+          757,
+          776,
+          707
+        ],
+        [
+          "celery/result.py",
+          "AsyncResult.result",
+          460,
+          468,
+          296
+        ],
+        [
+          "celery/backends/database/__init__.py",
+          "DatabaseBackend._store_result",
+          151,
+          165,
+          684
+        ],
+        [
+          "celery/exceptions.py",
+          "TaskRevokedError",
+          251,
+          252,
+          95
+        ],
+        [
+          "celery/app/task.py",
+          "Task",
+          213,
+          252,
+          1577
+        ],
+        [
+          "celery/backends/base.py",
+          "Backend.store_result",
+          612,
+          650,
+          1822
+        ],
+        [
+          "celery/app/task.py",
+          "Task.after_return",
+          1116,
+          1129,
+          588
+        ],
+        [
+          "celery/backends/base.py",
+          "Backend.get_traceback",
+          665,
+          667,
+          148
+        ],
+        [
+          "t/integration/tasks.py",
+          "retry",
+          214,
+          216,
+          77
+        ],
+        [
+          "celery/app/trace.py",
+          "TraceInfo.handle_error_state",
+          188,
+          188,
+          43
+        ]
+      ],
+      "serialized_chars": 15016,
+      "retrieval_seconds": 0.1345,
+      "packing_seconds": 0.0159,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/app/trace.py::build_tracer.trace_task": {
+          "match_lines": [
+            625,
+            664
+          ],
+          "match_window": [
+            6,
+            7
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 4584,
+      "report_seconds": 0.0001,
+      "omitted_total": 30,
+      "unpacked_targets": 0,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_large_trace_encode_error",
+      "category": "large_function",
+      "secondary_categories": [
+        "error_handling_security"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 24000,
+      "target_ranks": {
+        "celery/app/trace.py::build_tracer.trace_task": 1
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [
+        2
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 15943,
+      "chunks": 20,
+      "unique_files": 10,
+      "limited": true,
+      "skipped_ranges": 0,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 0,
+      "partial_symbol_chunks": 3,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "celery/app/trace.py::build_tracer.trace_task": 0.195
+      },
+      "evidence_line_coverage": 0.5385,
+      "evidence_coverage_per_item": {
+        "e1": 0.5385
+      },
+      "annotated_evidence_char_ratio": 0.0265,
+      "hard_negative_char_ratio": 0.0338,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/app/trace.py",
+          "build_tracer.trace_task",
+          625,
+          664,
+          1984
+        ],
+        [
+          "celery/app/trace.py",
+          "trace_task",
+          689,
+          700,
+          539
+        ],
+        [
+          "celery/result.py",
+          "AsyncResult.traceback",
+          472,
+          474,
+          128
+        ],
+        [
+          "celery/app/task.py",
+          "Task.on_success",
+          1069,
+          1082,
+          519
+        ],
+        [
+          "celery/app/trace.py",
+          "build_tracer",
+          686,
+          686,
+          21
+        ],
+        [
+          "celery/result.py",
+          "EagerResult.traceback",
+          1064,
+          1066,
+          103
+        ],
+        [
+          "celery/backends/rpc.py",
+          "RPCBackend.store_result",
+          254,
+          271,
+          839
+        ],
+        [
+          "celery/app/trace.py",
+          "trace_task_ret",
+          735,
+          754,
+          797
+        ],
+        [
+          "celery/worker/request.py",
+          "Request.on_success",
+          550,
+          565,
+          658
+        ],
+        [
+          "celery/bin/result.py",
+          "result",
+          21,
+          30,
+          354
+        ],
+        [
+          "celery/app/trace.py",
+          "fast_trace_task",
+          757,
+          776,
+          707
+        ],
+        [
+          "celery/result.py",
+          "AsyncResult.result",
+          460,
+          468,
+          296
+        ],
+        [
+          "celery/backends/database/__init__.py",
+          "DatabaseBackend._store_result",
+          151,
+          165,
+          684
+        ],
+        [
+          "celery/exceptions.py",
+          "TaskRevokedError",
+          251,
+          252,
+          95
+        ],
+        [
+          "celery/app/task.py",
+          "Task",
+          213,
+          252,
+          1577
+        ],
+        [
+          "celery/backends/base.py",
+          "Backend.store_result",
+          612,
+          650,
+          1822
+        ],
+        [
+          "celery/app/task.py",
+          "Task.after_return",
+          1116,
+          1129,
+          588
+        ],
+        [
+          "celery/backends/base.py",
+          "Backend.get_traceback",
+          665,
+          667,
+          148
+        ],
+        [
+          "t/integration/tasks.py",
+          "retry",
+          214,
+          228,
+          477
+        ],
+        [
+          "celery/worker/request.py",
+          "Request.on_failure",
+          576,
+          660,
+          3607
+        ]
+      ],
+      "serialized_chars": 19082,
+      "retrieval_seconds": 0.1345,
+      "packing_seconds": 0.0155,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/app/trace.py::build_tracer.trace_task": {
+          "match_lines": [
+            625,
+            664
+          ],
+          "match_window": [
+            6,
+            7
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 4588,
+      "report_seconds": 0.00011,
+      "omitted_total": 30,
+      "unpacked_targets": 0,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_large_send_task_parent_trail",
+      "category": "large_function",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 4000,
+      "target_ranks": {
+        "celery/app/base.py::Celery.send_task": 1
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [
+        20
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 3999,
+      "chunks": 5,
+      "unique_files": 4,
+      "limited": true,
+      "skipped_ranges": 47,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 3,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "celery/app/base.py::Celery.send_task": 0.281
+      },
+      "evidence_line_coverage": 0.5833,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0749,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/app/base.py",
+          "Celery.send_task",
+          932,
+          971,
+          1696
+        ],
+        [
+          "celery/app/task.py",
+          "Task",
+          243,
+          282,
+          1459
+        ],
+        [
+          "celery/beat.py",
+          "Scheduler.send_task",
+          420,
+          421,
+          92
+        ],
+        [
+          "celery/app/trace.py",
+          "build_tracer.trace_task",
+          505,
+          522,
+          738
+        ],
+        [
+          "celery/app/task.py",
+          "Context",
+          71,
+          71,
+          14
+        ]
+      ],
+      "serialized_chars": 5164,
+      "retrieval_seconds": 0.1432,
+      "packing_seconds": 0.0366,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/app/base.py::Celery.send_task": {
+          "match_lines": [
+            932,
+            971
+          ],
+          "match_window": [
+            4,
+            5
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 2550,
+      "report_seconds": 9e-05,
+      "omitted_total": 45,
+      "unpacked_targets": 0,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_large_send_task_parent_trail",
+      "category": "large_function",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 8000,
+      "target_ranks": {
+        "celery/app/base.py::Celery.send_task": 1
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [
+        20
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 7998,
+      "chunks": 9,
+      "unique_files": 6,
+      "limited": true,
+      "skipped_ranges": 44,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 3,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "celery/app/base.py::Celery.send_task": 0.281
+      },
+      "evidence_line_coverage": 0.5833,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0375,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/app/base.py",
+          "Celery.send_task",
+          932,
+          971,
+          1696
+        ],
+        [
+          "celery/app/task.py",
+          "Task",
+          243,
+          282,
+          1459
+        ],
+        [
+          "celery/beat.py",
+          "Scheduler.send_task",
+          420,
+          421,
+          92
+        ],
+        [
+          "celery/app/trace.py",
+          "build_tracer.trace_task",
+          505,
+          544,
+          2163
+        ],
+        [
+          "celery/app/task.py",
+          "Task.send_event",
+          923,
+          947,
+          1105
+        ],
+        [
+          "celery/events/state.py",
+          "Task.parent",
+          382,
+          387,
+          217
+        ],
+        [
+          "celery/backends/base.py",
+          "Backend.reload_task_result",
+          747,
+          749,
+          188
+        ],
+        [
+          "celery/app/task.py",
+          "Task.apply",
+          793,
+          819,
+          1033
+        ],
+        [
+          "celery/app/base.py",
+          "Celery.register_task",
+          631,
+          631,
+          45
+        ]
+      ],
+      "serialized_chars": 9701,
+      "retrieval_seconds": 0.1432,
+      "packing_seconds": 0.0338,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/app/base.py::Celery.send_task": {
+          "match_lines": [
+            932,
+            971
+          ],
+          "match_window": [
+            4,
+            5
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 3064,
+      "report_seconds": 6e-05,
+      "omitted_total": 41,
+      "unpacked_targets": 0,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_large_send_task_parent_trail",
+      "category": "large_function",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 12000,
+      "target_ranks": {
+        "celery/app/base.py::Celery.send_task": 1
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [
+        20
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 12000,
+      "chunks": 12,
+      "unique_files": 6,
+      "limited": true,
+      "skipped_ranges": 38,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 3,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "celery/app/base.py::Celery.send_task": 0.281
+      },
+      "evidence_line_coverage": 0.5833,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.025,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/app/base.py",
+          "Celery.send_task",
+          932,
+          971,
+          1696
+        ],
+        [
+          "celery/app/task.py",
+          "Task",
+          243,
+          282,
+          1459
+        ],
+        [
+          "celery/beat.py",
+          "Scheduler.send_task",
+          420,
+          421,
+          92
+        ],
+        [
+          "celery/app/trace.py",
+          "build_tracer.trace_task",
+          505,
+          544,
+          2163
+        ],
+        [
+          "celery/app/task.py",
+          "Task.send_event",
+          923,
+          947,
+          1105
+        ],
+        [
+          "celery/events/state.py",
+          "Task.parent",
+          382,
+          387,
+          217
+        ],
+        [
+          "celery/backends/base.py",
+          "Backend.reload_task_result",
+          747,
+          749,
+          188
+        ],
+        [
+          "celery/app/task.py",
+          "Task.apply",
+          793,
+          871,
+          3096
+        ],
+        [
+          "celery/app/base.py",
+          "Celery.register_task",
+          631,
+          648,
+          655
+        ],
+        [
+          "celery/app/trace.py",
+          "trace_task",
+          689,
+          700,
+          539
+        ],
+        [
+          "celery/app/base.py",
+          "Celery.task.inner_create_task_cls",
+          550,
+          567,
+          777
+        ],
+        [
+          "celery/app/base.py",
+          "Celery",
+          248,
+          248,
+          13
+        ]
+      ],
+      "serialized_chars": 14128,
+      "retrieval_seconds": 0.1432,
+      "packing_seconds": 0.0244,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/app/base.py::Celery.send_task": {
+          "match_lines": [
+            932,
+            971
+          ],
+          "match_window": [
+            4,
+            5
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 3430,
+      "report_seconds": 7e-05,
+      "omitted_total": 39,
+      "unpacked_targets": 0,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_large_send_task_parent_trail",
+      "category": "large_function",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 24000,
+      "target_ranks": {
+        "celery/app/base.py::Celery.send_task": 1
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [
+        20
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 16816,
+      "chunks": 20,
+      "unique_files": 10,
+      "limited": true,
+      "skipped_ranges": 0,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 6,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "celery/app/base.py::Celery.send_task": 0.281
+      },
+      "evidence_line_coverage": 0.5833,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0178,
+      "hard_negative_char_ratio": 0.0631,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/app/base.py",
+          "Celery.send_task",
+          932,
+          971,
+          1696
+        ],
+        [
+          "celery/app/task.py",
+          "Task",
+          243,
+          282,
+          1459
+        ],
+        [
+          "celery/beat.py",
+          "Scheduler.send_task",
+          420,
+          421,
+          92
+        ],
+        [
+          "celery/app/trace.py",
+          "build_tracer.trace_task",
+          505,
+          544,
+          2163
+        ],
+        [
+          "celery/app/task.py",
+          "Task.send_event",
+          923,
+          947,
+          1105
+        ],
+        [
+          "celery/events/state.py",
+          "Task.parent",
+          382,
+          387,
+          217
+        ],
+        [
+          "celery/backends/base.py",
+          "Backend.reload_task_result",
+          747,
+          749,
+          188
+        ],
+        [
+          "celery/app/task.py",
+          "Task.apply",
+          793,
+          871,
+          3096
+        ],
+        [
+          "celery/app/base.py",
+          "Celery.register_task",
+          631,
+          648,
+          655
+        ],
+        [
+          "celery/app/trace.py",
+          "trace_task",
+          689,
+          700,
+          539
+        ],
+        [
+          "celery/app/base.py",
+          "Celery.task.inner_create_task_cls",
+          550,
+          571,
+          879
+        ],
+        [
+          "celery/contrib/migrate.py",
+          "task_id_in",
+          231,
+          233,
+          120
+        ],
+        [
+          "celery/events/state.py",
+          "Task",
+          273,
+          284,
+          383
+        ],
+        [
+          "celery/result.py",
+          "AsyncResult.task_id",
+          514,
+          515,
+          47
+        ],
+        [
+          "celery/app/base.py",
+          "Celery.tasks",
+          1514,
+          1521,
+          206
+        ],
+        [
+          "celery/backends/rpc.py",
+          "RPCBackend._get_message_task_id",
+          343,
+          350,
+          365
+        ],
+        [
+          "celery/events/state.py",
+          "Task.root",
+          390,
+          395,
+          211
+        ],
+        [
+          "celery/app/amqp.py",
+          "AMQP.as_task_v2",
+          380,
+          412,
+          1061
+        ],
+        [
+          "celery/app/task.py",
+          "Task.apply_async",
+          555,
+          594,
+          1833
+        ],
+        [
+          "celery/app/task.py",
+          "Context",
+          71,
+          94,
+          501
+        ]
+      ],
+      "serialized_chars": 19935,
+      "retrieval_seconds": 0.1432,
+      "packing_seconds": 0.0265,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/app/base.py::Celery.send_task": {
+          "match_lines": [
+            932,
+            971
+          ],
+          "match_window": [
+            4,
+            5
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 4586,
+      "report_seconds": 8e-05,
+      "omitted_total": 29,
+      "unpacked_targets": 0,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_retry_max_retries",
+      "category": "error_handling_security",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 4000,
+      "target_ranks": {
+        "celery/app/task.py::Task.retry": 3
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "hard_negative_ranks": [
+        12
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 3994,
+      "chunks": 5,
+      "unique_files": 3,
+      "limited": true,
+      "skipped_ranges": 45,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 1,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "celery/app/task.py::Task.retry": 0.3711
+      },
+      "evidence_line_coverage": 0.25,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 0.0,
+        "e3": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0513,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "t/integration/tasks.py",
+          "retry_once",
+          238,
+          244,
+          336
+        ],
+        [
+          "t/integration/tasks.py",
+          "retry",
+          214,
+          228,
+          477
+        ],
+        [
+          "celery/app/task.py",
+          "Task.retry",
+          710,
+          749,
+          2108
+        ],
+        [
+          "t/integration/tasks.py",
+          "retry_once_headers",
+          258,
+          264,
+          301
+        ],
+        [
+          "celery/exceptions.py",
+          "Retry",
+          145,
+          167,
+          772
+        ]
+      ],
+      "serialized_chars": 5167,
+      "retrieval_seconds": 0.1409,
+      "packing_seconds": 0.0234,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/app/task.py::Task.retry": {
+          "match_lines": [
+            710,
+            749
+          ],
+          "match_window": [
+            2,
+            4
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 2555,
+      "report_seconds": 9e-05,
+      "omitted_total": 45,
+      "unpacked_targets": 0,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_retry_max_retries",
+      "category": "error_handling_security",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 8000,
+      "target_ranks": {
+        "celery/app/task.py::Task.retry": 3
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "hard_negative_ranks": [
+        12
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 7988,
+      "chunks": 13,
+      "unique_files": 7,
+      "limited": true,
+      "skipped_ranges": 37,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 1,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "celery/app/task.py::Task.retry": 0.3711
+      },
+      "evidence_line_coverage": 0.25,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 0.0,
+        "e3": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0256,
+      "hard_negative_char_ratio": 0.0414,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "t/integration/tasks.py",
+          "retry_once",
+          238,
+          244,
+          336
+        ],
+        [
+          "t/integration/tasks.py",
+          "retry",
+          214,
+          228,
+          477
+        ],
+        [
+          "celery/app/task.py",
+          "Task.retry",
+          710,
+          749,
+          2108
+        ],
+        [
+          "t/integration/tasks.py",
+          "retry_once_headers",
+          258,
+          264,
+          301
+        ],
+        [
+          "celery/exceptions.py",
+          "Retry",
+          145,
+          184,
+          1291
+        ],
+        [
+          "t/integration/tasks.py",
+          "retry_once_priority",
+          248,
+          254,
+          340
+        ],
+        [
+          "celery/backends/base.py",
+          "Backend.mark_as_retry",
+          299,
+          307,
+          375
+        ],
+        [
+          "celery/backends/database/__init__.py",
+          "retry",
+          46,
+          72,
+          1020
+        ],
+        [
+          "t/integration/tasks.py",
+          "ClassBasedAutoRetryTask",
+          388,
+          397,
+          288
+        ],
+        [
+          "celery/worker/request.py",
+          "Request.on_retry",
+          567,
+          574,
+          330
+        ],
+        [
+          "celery/app/task.py",
+          "Task.on_retry",
+          1084,
+          1098,
+          605
+        ],
+        [
+          "t/integration/tasks.py",
+          "retry_unpickleable",
+          232,
+          234,
+          203
+        ],
+        [
+          "celery/app/trace.py",
+          "TraceInfo.handle_retry",
+          212,
+          218,
+          314
+        ]
+      ],
+      "serialized_chars": 10177,
+      "retrieval_seconds": 0.1409,
+      "packing_seconds": 0.0227,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/app/task.py::Task.retry": {
+          "match_lines": [
+            710,
+            749
+          ],
+          "match_window": [
+            2,
+            4
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 3734,
+      "report_seconds": 0.00012,
+      "omitted_total": 34,
+      "unpacked_targets": 0,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_retry_max_retries",
+      "category": "error_handling_security",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 12000,
+      "target_ranks": {
+        "celery/app/task.py::Task.retry": 3
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "hard_negative_ranks": [
+        12
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 11989,
+      "chunks": 15,
+      "unique_files": 8,
+      "limited": true,
+      "skipped_ranges": 35,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 1,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "celery/app/task.py::Task.retry": 0.3711
+      },
+      "evidence_line_coverage": 0.25,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 0.0,
+        "e3": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0171,
+      "hard_negative_char_ratio": 0.0276,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "t/integration/tasks.py",
+          "retry_once",
+          238,
+          244,
+          336
+        ],
+        [
+          "t/integration/tasks.py",
+          "retry",
+          214,
+          228,
+          477
+        ],
+        [
+          "celery/app/task.py",
+          "Task.retry",
+          710,
+          749,
+          2108
+        ],
+        [
+          "t/integration/tasks.py",
+          "retry_once_headers",
+          258,
+          264,
+          301
+        ],
+        [
+          "celery/exceptions.py",
+          "Retry",
+          145,
+          184,
+          1291
+        ],
+        [
+          "t/integration/tasks.py",
+          "retry_once_priority",
+          248,
+          254,
+          340
+        ],
+        [
+          "celery/backends/base.py",
+          "Backend.mark_as_retry",
+          299,
+          307,
+          375
+        ],
+        [
+          "celery/backends/database/__init__.py",
+          "retry",
+          46,
+          72,
+          1020
+        ],
+        [
+          "t/integration/tasks.py",
+          "ClassBasedAutoRetryTask",
+          388,
+          397,
+          288
+        ],
+        [
+          "celery/worker/request.py",
+          "Request.on_retry",
+          567,
+          574,
+          330
+        ],
+        [
+          "celery/app/task.py",
+          "Task.on_retry",
+          1084,
+          1098,
+          605
+        ],
+        [
+          "t/integration/tasks.py",
+          "retry_unpickleable",
+          232,
+          234,
+          203
+        ],
+        [
+          "celery/app/trace.py",
+          "TraceInfo.handle_retry",
+          212,
+          240,
+          1326
+        ],
+        [
+          "celery/app/autoretry.py",
+          "add_autoretry_behaviour",
+          8,
+          66,
+          2328
+        ],
+        [
+          "celery/backends/base.py",
+          "Backend.store_result",
+          612,
+          628,
+          661
+        ]
+      ],
+      "serialized_chars": 14515,
+      "retrieval_seconds": 0.1409,
+      "packing_seconds": 0.0213,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/app/task.py::Task.retry": {
+          "match_lines": [
+            710,
+            749
+          ],
+          "match_window": [
+            2,
+            4
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 3992,
+      "report_seconds": 7e-05,
+      "omitted_total": 31,
+      "unpacked_targets": 0,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_retry_max_retries",
+      "category": "error_handling_security",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 24000,
+      "target_ranks": {
+        "celery/app/task.py::Task.retry": 3
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "hard_negative_ranks": [
+        12
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 15466,
+      "chunks": 20,
+      "unique_files": 12,
+      "limited": true,
+      "skipped_ranges": 1,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 0,
+      "partial_symbol_chunks": 1,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "celery/app/task.py::Task.retry": 0.3711
+      },
+      "evidence_line_coverage": 0.25,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 0.0,
+        "e3": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0132,
+      "hard_negative_char_ratio": 0.0214,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "t/integration/tasks.py",
+          "retry_once",
+          238,
+          244,
+          336
+        ],
+        [
+          "t/integration/tasks.py",
+          "retry",
+          214,
+          228,
+          477
+        ],
+        [
+          "celery/app/task.py",
+          "Task.retry",
+          710,
+          749,
+          2108
+        ],
+        [
+          "t/integration/tasks.py",
+          "retry_once_headers",
+          258,
+          264,
+          301
+        ],
+        [
+          "celery/exceptions.py",
+          "Retry",
+          145,
+          184,
+          1291
+        ],
+        [
+          "t/integration/tasks.py",
+          "retry_once_priority",
+          248,
+          254,
+          340
+        ],
+        [
+          "celery/backends/base.py",
+          "Backend.mark_as_retry",
+          299,
+          307,
+          375
+        ],
+        [
+          "celery/backends/database/__init__.py",
+          "retry",
+          46,
+          72,
+          1020
+        ],
+        [
+          "t/integration/tasks.py",
+          "ClassBasedAutoRetryTask",
+          388,
+          397,
+          288
+        ],
+        [
+          "celery/worker/request.py",
+          "Request.on_retry",
+          567,
+          574,
+          330
+        ],
+        [
+          "celery/app/task.py",
+          "Task.on_retry",
+          1084,
+          1098,
+          605
+        ],
+        [
+          "t/integration/tasks.py",
+          "retry_unpickleable",
+          232,
+          234,
+          203
+        ],
+        [
+          "celery/app/trace.py",
+          "TraceInfo.handle_retry",
+          212,
+          240,
+          1326
+        ],
+        [
+          "celery/app/autoretry.py",
+          "add_autoretry_behaviour",
+          8,
+          66,
+          2328
+        ],
+        [
+          "celery/backends/base.py",
+          "Backend.store_result",
+          612,
+          650,
+          1822
+        ],
+        [
+          "celery/utils/dispatch/signal.py",
+          "Signal.connect._handle_options._connect_signal._retry_receiver",
+          152,
+          166,
+          718
+        ],
+        [
+          "celery/app/task.py",
+          "Task.send_event",
+          923,
+          947,
+          1105
+        ],
+        [
+          "celery/contrib/testing/manager.py",
+          "ManagerMixin.retry_over_time",
+          106,
+          107,
+          95
+        ],
+        [
+          "celery/backends/redis.py",
+          "RedisBackend.ensure",
+          410,
+          416,
+          324
+        ],
+        [
+          "celery/result.py",
+          "AsyncResult.retries",
+          542,
+          543,
+          74
+        ]
+      ],
+      "serialized_chars": 18689,
+      "retrieval_seconds": 0.1409,
+      "packing_seconds": 0.0165,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/app/task.py::Task.retry": {
+          "match_lines": [
+            710,
+            749
+          ],
+          "match_window": [
+            2,
+            4
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 4658,
+      "report_seconds": 0.00011,
+      "omitted_total": 24,
+      "unpacked_targets": 0,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_acks_late_failure",
+      "category": "error_handling_security",
+      "secondary_categories": [
+        "configuration_runtime"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 4000,
+      "target_ranks": {
+        "celery/worker/request.py::Request.on_failure": 3
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "hard_negative_ranks": [
+        5
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 3996,
+      "chunks": 4,
+      "unique_files": 4,
+      "limited": true,
+      "skipped_ranges": 47,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 1,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "celery/worker/request.py::Request.on_failure": 0.4737
+      },
+      "evidence_line_coverage": 0.2174,
+      "evidence_coverage_per_item": {
+        "e1": 0.2778,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0515,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/app/task.py",
+          "Task",
+          273,
+          312,
+          1516
+        ],
+        [
+          "celery/worker/consumer/consumer.py",
+          "Consumer.cancel_active_requests.should_cancel",
+          751,
+          764,
+          712
+        ],
+        [
+          "celery/worker/request.py",
+          "Request.on_failure",
+          576,
+          615,
+          1747
+        ],
+        [
+          "celery/result.py",
+          "AsyncResult.failed",
+          355,
+          355,
+          21
+        ]
+      ],
+      "serialized_chars": 5117,
+      "retrieval_seconds": 0.1358,
+      "packing_seconds": 0.0334,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/worker/request.py::Request.on_failure": {
+          "match_lines": [
+            576,
+            660
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 2524,
+      "report_seconds": 9e-05,
+      "omitted_total": 46,
+      "unpacked_targets": 0,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_acks_late_failure",
+      "category": "error_handling_security",
+      "secondary_categories": [
+        "configuration_runtime"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 8000,
+      "target_ranks": {
+        "celery/worker/request.py::Request.on_failure": 3
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "hard_negative_ranks": [
+        5
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 7999,
+      "chunks": 6,
+      "unique_files": 5,
+      "limited": true,
+      "skipped_ranges": 45,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 1,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "celery/worker/request.py::Request.on_failure": 1.0
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.1302,
+      "hard_negative_char_ratio": 0.0823,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/app/task.py",
+          "Task",
+          273,
+          312,
+          1516
+        ],
+        [
+          "celery/worker/consumer/consumer.py",
+          "Consumer.cancel_active_requests.should_cancel",
+          751,
+          764,
+          712
+        ],
+        [
+          "celery/worker/request.py",
+          "Request.on_failure",
+          576,
+          660,
+          3607
+        ],
+        [
+          "celery/worker/request.py",
+          "Request.on_success",
+          550,
+          565,
+          658
+        ],
+        [
+          "celery/worker/strategy.py",
+          "default.task_message_handler",
+          132,
+          166,
+          1490
+        ],
+        [
+          "t/integration/tasks.py",
+          "fail",
+          360,
+          360,
+          16
+        ]
+      ],
+      "serialized_chars": 9447,
+      "retrieval_seconds": 0.1358,
+      "packing_seconds": 0.0309,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/worker/request.py::Request.on_failure": {
+          "match_lines": [
+            576,
+            660
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 2773,
+      "report_seconds": 8e-05,
+      "omitted_total": 44,
+      "unpacked_targets": 0,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_acks_late_failure",
+      "category": "error_handling_security",
+      "secondary_categories": [
+        "configuration_runtime"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 12000,
+      "target_ranks": {
+        "celery/worker/request.py::Request.on_failure": 3
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "hard_negative_ranks": [
+        5
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 11991,
+      "chunks": 12,
+      "unique_files": 7,
+      "limited": true,
+      "skipped_ranges": 40,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 2,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "celery/worker/request.py::Request.on_failure": 1.0
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.0868,
+      "hard_negative_char_ratio": 0.0549,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/app/task.py",
+          "Task",
+          273,
+          312,
+          1516
+        ],
+        [
+          "celery/worker/consumer/consumer.py",
+          "Consumer.cancel_active_requests.should_cancel",
+          751,
+          764,
+          712
+        ],
+        [
+          "celery/worker/request.py",
+          "Request.on_failure",
+          576,
+          660,
+          3607
+        ],
+        [
+          "celery/worker/request.py",
+          "Request.on_success",
+          550,
+          565,
+          658
+        ],
+        [
+          "celery/worker/strategy.py",
+          "default.task_message_handler",
+          132,
+          208,
+          3042
+        ],
+        [
+          "celery/exceptions.py",
+          "Reject",
+          194,
+          203,
+          347
+        ],
+        [
+          "celery/worker/request.py",
+          "Request.reject",
+          668,
+          672,
+          239
+        ],
+        [
+          "celery/worker/consumer/consumer.py",
+          "Consumer.cancel_active_requests",
+          742,
+          750,
+          330
+        ],
+        [
+          "celery/worker/consumer/consumer.py",
+          "Consumer.cancel_active_requests",
+          765,
+          773,
+          444
+        ],
+        [
+          "celery/worker/request.py",
+          "create_request_cls.Request.on_success",
+          787,
+          804,
+          697
+        ],
+        [
+          "celery/result.py",
+          "AsyncResult.get",
+          250,
+          261,
+          363
+        ],
+        [
+          "t/integration/tasks.py",
+          "store_success_then_reject",
+          526,
+          526,
+          36
+        ]
+      ],
+      "serialized_chars": 14282,
+      "retrieval_seconds": 0.1358,
+      "packing_seconds": 0.024,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/worker/request.py::Request.on_failure": {
+          "match_lines": [
+            576,
+            660
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 3613,
+      "report_seconds": 7e-05,
+      "omitted_total": 39,
+      "unpacked_targets": 0,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_acks_late_failure",
+      "category": "error_handling_security",
+      "secondary_categories": [
+        "configuration_runtime"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 24000,
+      "target_ranks": {
+        "celery/worker/request.py::Request.on_failure": 3
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "hard_negative_ranks": [
+        5
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 15739,
+      "chunks": 20,
+      "unique_files": 8,
+      "limited": true,
+      "skipped_ranges": 0,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 0,
+      "partial_symbol_chunks": 2,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "celery/worker/request.py::Request.on_failure": 1.0
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.0661,
+      "hard_negative_char_ratio": 0.0418,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/app/task.py",
+          "Task",
+          273,
+          312,
+          1516
+        ],
+        [
+          "celery/worker/consumer/consumer.py",
+          "Consumer.cancel_active_requests.should_cancel",
+          751,
+          764,
+          712
+        ],
+        [
+          "celery/worker/request.py",
+          "Request.on_failure",
+          576,
+          660,
+          3607
+        ],
+        [
+          "celery/worker/request.py",
+          "Request.on_success",
+          550,
+          565,
+          658
+        ],
+        [
+          "celery/worker/strategy.py",
+          "default.task_message_handler",
+          132,
+          208,
+          3042
+        ],
+        [
+          "celery/exceptions.py",
+          "Reject",
+          194,
+          203,
+          347
+        ],
+        [
+          "celery/worker/request.py",
+          "Request.reject",
+          668,
+          672,
+          239
+        ],
+        [
+          "celery/worker/consumer/consumer.py",
+          "Consumer.cancel_active_requests",
+          742,
+          750,
+          330
+        ],
+        [
+          "celery/worker/consumer/consumer.py",
+          "Consumer.cancel_active_requests",
+          765,
+          773,
+          444
+        ],
+        [
+          "celery/worker/request.py",
+          "create_request_cls.Request.on_success",
+          787,
+          804,
+          697
+        ],
+        [
+          "celery/result.py",
+          "AsyncResult.get",
+          250,
+          261,
+          363
+        ],
+        [
+          "celery/app/task.py",
+          "Task.on_failure",
+          1100,
+          1114,
+          600
+        ],
+        [
+          "t/integration/tasks.py",
+          "store_success_then_reject",
+          526,
+          535,
+          561
+        ],
+        [
+          "celery/worker/request.py",
+          "Request.on_retry",
+          567,
+          574,
+          330
+        ],
+        [
+          "celery/worker/request.py",
+          "Request.on_timeout",
+          529,
+          548,
+          865
+        ],
+        [
+          "celery/result.py",
+          "AsyncResult.failed",
+          355,
+          357,
+          120
+        ],
+        [
+          "t/integration/tasks.py",
+          "reject_then_succeed",
+          539,
+          543,
+          231
+        ],
+        [
+          "celery/worker/state.py",
+          "task_ready",
+          118,
+          129,
+          458
+        ],
+        [
+          "t/integration/tasks.py",
+          "retry_once",
+          238,
+          244,
+          336
+        ],
+        [
+          "celery/worker/consumer/consumer.py",
+          "Consumer.on_invalid_task",
+          629,
+          633,
+          283
+        ]
+      ],
+      "serialized_chars": 19029,
+      "retrieval_seconds": 0.1358,
+      "packing_seconds": 0.022,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/worker/request.py::Request.on_failure": {
+          "match_lines": [
+            576,
+            660
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 4759,
+      "report_seconds": 0.00011,
+      "omitted_total": 31,
+      "unpacked_targets": 0,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_cross_worker_execution",
+      "category": "cross_module_trace",
+      "secondary_categories": [],
+      "single_file_task": false,
+      "method": "semantic",
+      "budget": 4000,
+      "target_ranks": {
+        "celery/worker/strategy.py::default.task_message_handler": 8,
+        "celery/worker/worker.py::WorkController._process_task": 1,
+        "celery/worker/request.py::Request.execute_using_pool": 5
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [
+        6
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 3986,
+      "chunks": 4,
+      "unique_files": 3,
+      "limited": true,
+      "skipped_ranges": 47,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 1,
+      "target_symbol_coverage": 0.6666666666666666,
+      "target_line_coverage": {
+        "celery/worker/strategy.py::default.task_message_handler": 0.0,
+        "celery/worker/worker.py::WorkController._process_task": 1.0,
+        "celery/worker/request.py::Request.execute_using_pool": 0.7931
+      },
+      "evidence_line_coverage": 0.5862,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.0,
+        "e3": 0.0,
+        "e4": 1.0,
+        "e5": 0.8667
+      },
+      "annotated_evidence_char_ratio": 0.1997,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/worker/worker.py",
+          "WorkController._process_task",
+          223,
+          231,
+          315
+        ],
+        [
+          "celery/app/trace.py",
+          "build_tracer.trace_task",
+          475,
+          514,
+          1821
+        ],
+        [
+          "celery/app/trace.py",
+          "trace_task_ret",
+          735,
+          754,
+          797
+        ],
+        [
+          "celery/worker/request.py",
+          "Request.execute_using_pool",
+          341,
+          366,
+          1053
+        ]
+      ],
+      "serialized_chars": 5067,
+      "retrieval_seconds": 0.1188,
+      "packing_seconds": 0.0279,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/worker/strategy.py::default.task_message_handler": {
+          "match_lines": [
+            132,
+            208
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "celery/worker/worker.py::WorkController._process_task": {
+          "match_lines": [
+            223,
+            231
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "celery/worker/request.py::Request.execute_using_pool": {
+          "match_lines": [
+            341,
+            372
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 2496,
+      "report_seconds": 9e-05,
+      "omitted_total": 46,
+      "unpacked_targets": 1,
+      "unpacked_targets_listed_as_omitted": 1
+    },
+    {
+      "task_id": "cel_val_cross_worker_execution",
+      "category": "cross_module_trace",
+      "secondary_categories": [],
+      "single_file_task": false,
+      "method": "semantic",
+      "budget": 8000,
+      "target_ranks": {
+        "celery/worker/strategy.py::default.task_message_handler": 8,
+        "celery/worker/worker.py::WorkController._process_task": 1,
+        "celery/worker/request.py::Request.execute_using_pool": 5
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [
+        6
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 7985,
+      "chunks": 7,
+      "unique_files": 4,
+      "limited": true,
+      "skipped_ranges": 44,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 1,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "celery/worker/strategy.py::default.task_message_handler": 0.7,
+        "celery/worker/worker.py::WorkController._process_task": 1.0,
+        "celery/worker/request.py::Request.execute_using_pool": 1.0
+      },
+      "evidence_line_coverage": 0.8276,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 1.0,
+        "e3": 0.0,
+        "e4": 1.0,
+        "e5": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.1423,
+      "hard_negative_char_ratio": 0.1414,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/worker/worker.py",
+          "WorkController._process_task",
+          223,
+          231,
+          315
+        ],
+        [
+          "celery/app/trace.py",
+          "build_tracer.trace_task",
+          475,
+          514,
+          1821
+        ],
+        [
+          "celery/app/trace.py",
+          "trace_task_ret",
+          735,
+          754,
+          797
+        ],
+        [
+          "celery/worker/request.py",
+          "Request.execute_using_pool",
+          341,
+          372,
+          1260
+        ],
+        [
+          "celery/app/trace.py",
+          "trace_task",
+          689,
+          700,
+          539
+        ],
+        [
+          "celery/worker/request.py",
+          "Request.execute",
+          374,
+          406,
+          1129
+        ],
+        [
+          "celery/worker/strategy.py",
+          "default.task_message_handler",
+          132,
+          184,
+          2124
+        ]
+      ],
+      "serialized_chars": 9510,
+      "retrieval_seconds": 0.1188,
+      "packing_seconds": 0.0276,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/worker/strategy.py::default.task_message_handler": {
+          "match_lines": [
+            132,
+            208
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "celery/worker/worker.py::WorkController._process_task": {
+          "match_lines": [
+            223,
+            231
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "celery/worker/request.py::Request.execute_using_pool": {
+          "match_lines": [
+            341,
+            372
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 2884,
+      "report_seconds": 8e-05,
+      "omitted_total": 43,
+      "unpacked_targets": 0,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_cross_worker_execution",
+      "category": "cross_module_trace",
+      "secondary_categories": [],
+      "single_file_task": false,
+      "method": "semantic",
+      "budget": 12000,
+      "target_ranks": {
+        "celery/worker/strategy.py::default.task_message_handler": 8,
+        "celery/worker/worker.py::WorkController._process_task": 1,
+        "celery/worker/request.py::Request.execute_using_pool": 5
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [
+        6
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 11995,
+      "chunks": 13,
+      "unique_files": 7,
+      "limited": true,
+      "skipped_ranges": 38,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 2,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "celery/worker/strategy.py::default.task_message_handler": 1.0,
+        "celery/worker/worker.py::WorkController._process_task": 1.0,
+        "celery/worker/request.py::Request.execute_using_pool": 1.0
+      },
+      "evidence_line_coverage": 0.9655,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 1.0,
+        "e3": 1.0,
+        "e4": 1.0,
+        "e5": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.1049,
+      "hard_negative_char_ratio": 0.0941,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/worker/worker.py",
+          "WorkController._process_task",
+          223,
+          231,
+          315
+        ],
+        [
+          "celery/app/trace.py",
+          "build_tracer.trace_task",
+          475,
+          514,
+          1821
+        ],
+        [
+          "celery/app/trace.py",
+          "trace_task_ret",
+          735,
+          754,
+          797
+        ],
+        [
+          "celery/worker/request.py",
+          "Request.execute_using_pool",
+          341,
+          372,
+          1260
+        ],
+        [
+          "celery/app/trace.py",
+          "trace_task",
+          689,
+          700,
+          539
+        ],
+        [
+          "celery/worker/request.py",
+          "Request.execute",
+          374,
+          406,
+          1129
+        ],
+        [
+          "celery/worker/strategy.py",
+          "default.task_message_handler",
+          132,
+          208,
+          3042
+        ],
+        [
+          "celery/app/trace.py",
+          "fast_trace_task",
+          757,
+          776,
+          707
+        ],
+        [
+          "celery/worker/worker.py",
+          "WorkController._process_task_sem",
+          220,
+          221,
+          97
+        ],
+        [
+          "celery/events/state.py",
+          "State._tasks_by_worker",
+          691,
+          700,
+          378
+        ],
+        [
+          "celery/worker/request.py",
+          "create_request_cls.Request.execute_using_pool",
+          764,
+          785,
+          979
+        ],
+        [
+          "celery/app/task.py",
+          "Task",
+          303,
+          329,
+          901
+        ],
+        [
+          "celery/_state.py",
+          "get_current_worker_task",
+          126,
+          126,
+          30
+        ]
+      ],
+      "serialized_chars": 14312,
+      "retrieval_seconds": 0.1188,
+      "packing_seconds": 0.0221,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/worker/strategy.py::default.task_message_handler": {
+          "match_lines": [
+            132,
+            208
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "celery/worker/worker.py::WorkController._process_task": {
+          "match_lines": [
+            223,
+            231
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "celery/worker/request.py::Request.execute_using_pool": {
+          "match_lines": [
+            341,
+            372
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 3746,
+      "report_seconds": 7e-05,
+      "omitted_total": 37,
+      "unpacked_targets": 0,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_cross_worker_execution",
+      "category": "cross_module_trace",
+      "secondary_categories": [],
+      "single_file_task": false,
+      "method": "semantic",
+      "budget": 24000,
+      "target_ranks": {
+        "celery/worker/strategy.py::default.task_message_handler": 8,
+        "celery/worker/worker.py::WorkController._process_task": 1,
+        "celery/worker/request.py::Request.execute_using_pool": 5
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [
+        6
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 14049,
+      "chunks": 20,
+      "unique_files": 13,
+      "limited": true,
+      "skipped_ranges": 0,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 0,
+      "partial_symbol_chunks": 3,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "celery/worker/strategy.py::default.task_message_handler": 1.0,
+        "celery/worker/worker.py::WorkController._process_task": 1.0,
+        "celery/worker/request.py::Request.execute_using_pool": 1.0
+      },
+      "evidence_line_coverage": 0.9655,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 1.0,
+        "e3": 1.0,
+        "e4": 1.0,
+        "e5": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.0896,
+      "hard_negative_char_ratio": 0.0803,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/worker/worker.py",
+          "WorkController._process_task",
+          223,
+          231,
+          315
+        ],
+        [
+          "celery/app/trace.py",
+          "build_tracer.trace_task",
+          475,
+          514,
+          1821
+        ],
+        [
+          "celery/app/trace.py",
+          "trace_task_ret",
+          735,
+          754,
+          797
+        ],
+        [
+          "celery/worker/request.py",
+          "Request.execute_using_pool",
+          341,
+          372,
+          1260
+        ],
+        [
+          "celery/app/trace.py",
+          "trace_task",
+          689,
+          700,
+          539
+        ],
+        [
+          "celery/worker/request.py",
+          "Request.execute",
+          374,
+          406,
+          1129
+        ],
+        [
+          "celery/worker/strategy.py",
+          "default.task_message_handler",
+          132,
+          208,
+          3042
+        ],
+        [
+          "celery/app/trace.py",
+          "fast_trace_task",
+          757,
+          776,
+          707
+        ],
+        [
+          "celery/worker/worker.py",
+          "WorkController._process_task_sem",
+          220,
+          221,
+          97
+        ],
+        [
+          "celery/events/state.py",
+          "State._tasks_by_worker",
+          691,
+          700,
+          378
+        ],
+        [
+          "celery/worker/request.py",
+          "create_request_cls.Request.execute_using_pool",
+          764,
+          785,
+          979
+        ],
+        [
+          "celery/app/task.py",
+          "Task",
+          303,
+          342,
+          1281
+        ],
+        [
+          "celery/_state.py",
+          "get_current_worker_task",
+          126,
+          135,
+          394
+        ],
+        [
+          "celery/worker/state.py",
+          "task_ready",
+          174,
+          189,
+          593
+        ],
+        [
+          "celery/concurrency/prefork.py",
+          "TaskPool.num_processes",
+          215,
+          216,
+          65
+        ],
+        [
+          "celery/concurrency/asynpool.py",
+          "Worker",
+          243,
+          250,
+          305
+        ],
+        [
+          "celery/concurrency/gevent.py",
+          "TaskPool.num_processes",
+          144,
+          145,
+          59
+        ],
+        [
+          "celery/bin/logtool.py",
+          "Audit.task_received",
+          62,
+          65,
+          164
+        ],
+        [
+          "celery/app/trace.py",
+          "build_tracer",
+          686,
+          686,
+          21
+        ],
+        [
+          "celery/result.py",
+          "EagerResult.traceback",
+          1064,
+          1066,
+          103
+        ]
+      ],
+      "serialized_chars": 17211,
+      "retrieval_seconds": 0.1188,
+      "packing_seconds": 0.0188,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/worker/strategy.py::default.task_message_handler": {
+          "match_lines": [
+            132,
+            208
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "celery/worker/worker.py::WorkController._process_task": {
+          "match_lines": [
+            223,
+            231
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "celery/worker/request.py::Request.execute_using_pool": {
+          "match_lines": [
+            341,
+            372
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 4718,
+      "report_seconds": 0.00011,
+      "omitted_total": 30,
+      "unpacked_targets": 0,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_security_setup",
+      "category": "error_handling_security",
+      "secondary_categories": [
+        "configuration_runtime"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 4000,
+      "target_ranks": {
+        "celery/security/__init__.py::setup_security": 114
+      },
+      "recall_at_10": 0.0,
+      "recall_at_50": 0.0,
+      "reciprocal_rank": 0.0,
+      "hard_negative_ranks": [
+        null
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 3983,
+      "chunks": 5,
+      "unique_files": 5,
+      "limited": true,
+      "skipped_ranges": 46,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 1,
+      "target_symbol_coverage": 0.0,
+      "target_line_coverage": {
+        "celery/security/__init__.py::setup_security": 0.0
+      },
+      "evidence_line_coverage": 0.0,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.0,
+        "e3": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/exceptions.py",
+          "NotConfigured",
+          129,
+          130,
+          112
+        ],
+        [
+          "celery/loaders/default.py",
+          "Loader.read_configuration",
+          25,
+          42,
+          865
+        ],
+        [
+          "celery/worker/consumer/delayed_delivery.py",
+          "DelayedDelivery._validate_configuration",
+          213,
+          226,
+          469
+        ],
+        [
+          "celery/bin/celery.py",
+          "celery",
+          113,
+          163,
+          1898
+        ],
+        [
+          "celery/app/base.py",
+          "Celery.__init__",
+          399,
+          416,
+          639
+        ]
+      ],
+      "serialized_chars": 5206,
+      "retrieval_seconds": 0.1247,
+      "packing_seconds": 0.0192,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/security/__init__.py::setup_security": {
+          "match_lines": [
+            44,
+            70
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 2596,
+      "report_seconds": 9e-05,
+      "omitted_total": 45,
+      "unpacked_targets": 1,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_security_setup",
+      "category": "error_handling_security",
+      "secondary_categories": [
+        "configuration_runtime"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 8000,
+      "target_ranks": {
+        "celery/security/__init__.py::setup_security": 114
+      },
+      "recall_at_10": 0.0,
+      "recall_at_50": 0.0,
+      "reciprocal_rank": 0.0,
+      "hard_negative_ranks": [
+        null
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 7993,
+      "chunks": 15,
+      "unique_files": 10,
+      "limited": true,
+      "skipped_ranges": 36,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 2,
+      "target_symbol_coverage": 0.0,
+      "target_line_coverage": {
+        "celery/security/__init__.py::setup_security": 0.0
+      },
+      "evidence_line_coverage": 0.0,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.0,
+        "e3": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/exceptions.py",
+          "NotConfigured",
+          129,
+          130,
+          112
+        ],
+        [
+          "celery/loaders/default.py",
+          "Loader.read_configuration",
+          25,
+          42,
+          865
+        ],
+        [
+          "celery/worker/consumer/delayed_delivery.py",
+          "DelayedDelivery._validate_configuration",
+          213,
+          226,
+          469
+        ],
+        [
+          "celery/bin/celery.py",
+          "celery",
+          113,
+          163,
+          1898
+        ],
+        [
+          "celery/app/base.py",
+          "Celery.__init__",
+          399,
+          430,
+          1222
+        ],
+        [
+          "celery/bin/base.py",
+          "CLIContext.error",
+          75,
+          81,
+          234
+        ],
+        [
+          "celery/app/base.py",
+          "Celery.prepare_config",
+          1107,
+          1109,
+          150
+        ],
+        [
+          "celery/contrib/pytest.py",
+          "celery_enable_logging",
+          109,
+          112,
+          127
+        ],
+        [
+          "t/integration/conftest.py",
+          "celery_enable_logging",
+          85,
+          86,
+          44
+        ],
+        [
+          "celery/app/utils.py",
+          "Settings.finalize",
+          172,
+          179,
+          240
+        ],
+        [
+          "celery/app/base.py",
+          "Celery",
+          308,
+          337,
+          1047
+        ],
+        [
+          "celery/app/base.py",
+          "PendingConfiguration.update",
+          225,
+          226,
+          81
+        ],
+        [
+          "celery/exceptions.py",
+          "FixupWarning",
+          125,
+          126,
+          67
+        ],
+        [
+          "celery/apps/worker.py",
+          "Worker.on_start",
+          128,
+          166,
+          1417
+        ],
+        [
+          "celery/app/base.py",
+          "Celery.tasks",
+          1514,
+          1514,
+          20
+        ]
+      ],
+      "serialized_chars": 10409,
+      "retrieval_seconds": 0.1247,
+      "packing_seconds": 0.0182,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/security/__init__.py::setup_security": {
+          "match_lines": [
+            44,
+            70
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 3967,
+      "report_seconds": 9e-05,
+      "omitted_total": 35,
+      "unpacked_targets": 1,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_security_setup",
+      "category": "error_handling_security",
+      "secondary_categories": [
+        "configuration_runtime"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 12000,
+      "target_ranks": {
+        "celery/security/__init__.py::setup_security": 114
+      },
+      "recall_at_10": 0.0,
+      "recall_at_50": 0.0,
+      "reciprocal_rank": 0.0,
+      "hard_negative_ranks": [
+        null
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 11795,
+      "chunks": 20,
+      "unique_files": 13,
+      "limited": true,
+      "skipped_ranges": 0,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 0,
+      "partial_symbol_chunks": 2,
+      "target_symbol_coverage": 0.0,
+      "target_line_coverage": {
+        "celery/security/__init__.py::setup_security": 0.0
+      },
+      "evidence_line_coverage": 0.0,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.0,
+        "e3": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/exceptions.py",
+          "NotConfigured",
+          129,
+          130,
+          112
+        ],
+        [
+          "celery/loaders/default.py",
+          "Loader.read_configuration",
+          25,
+          42,
+          865
+        ],
+        [
+          "celery/worker/consumer/delayed_delivery.py",
+          "DelayedDelivery._validate_configuration",
+          213,
+          226,
+          469
+        ],
+        [
+          "celery/bin/celery.py",
+          "celery",
+          113,
+          163,
+          1898
+        ],
+        [
+          "celery/app/base.py",
+          "Celery.__init__",
+          399,
+          430,
+          1222
+        ],
+        [
+          "celery/bin/base.py",
+          "CLIContext.error",
+          75,
+          81,
+          234
+        ],
+        [
+          "celery/app/base.py",
+          "Celery.prepare_config",
+          1107,
+          1109,
+          150
+        ],
+        [
+          "celery/contrib/pytest.py",
+          "celery_enable_logging",
+          109,
+          112,
+          127
+        ],
+        [
+          "t/integration/conftest.py",
+          "celery_enable_logging",
+          85,
+          86,
+          44
+        ],
+        [
+          "celery/app/utils.py",
+          "Settings.finalize",
+          172,
+          179,
+          240
+        ],
+        [
+          "celery/app/base.py",
+          "Celery",
+          308,
+          337,
+          1047
+        ],
+        [
+          "celery/app/base.py",
+          "PendingConfiguration.update",
+          225,
+          226,
+          81
+        ],
+        [
+          "celery/exceptions.py",
+          "FixupWarning",
+          125,
+          126,
+          67
+        ],
+        [
+          "celery/apps/worker.py",
+          "Worker.on_start",
+          128,
+          166,
+          1417
+        ],
+        [
+          "celery/loaders/base.py",
+          "BaseLoader.read_configuration",
+          208,
+          216,
+          318
+        ],
+        [
+          "celery/app/base.py",
+          "Celery.tasks",
+          1514,
+          1521,
+          206
+        ],
+        [
+          "celery/worker/consumer/consumer.py",
+          "Consumer.ensure_connected",
+          488,
+          541,
+          2542
+        ],
+        [
+          "celery/app/log.py",
+          "Logging.already_setup",
+          243,
+          244,
+          55
+        ],
+        [
+          "celery/exceptions.py",
+          "ImproperlyConfigured",
+          206,
+          207,
+          91
+        ],
+        [
+          "celery/app/base.py",
+          "Celery._finalize_pending_conf",
+          1144,
+          1159,
+          610
+        ]
+      ],
+      "serialized_chars": 14917,
+      "retrieval_seconds": 0.1247,
+      "packing_seconds": 0.0097,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/security/__init__.py::setup_security": {
+          "match_lines": [
+            44,
+            70
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 4589,
+      "report_seconds": 0.0001,
+      "omitted_total": 30,
+      "unpacked_targets": 1,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_security_setup",
+      "category": "error_handling_security",
+      "secondary_categories": [
+        "configuration_runtime"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 24000,
+      "target_ranks": {
+        "celery/security/__init__.py::setup_security": 114
+      },
+      "recall_at_10": 0.0,
+      "recall_at_50": 0.0,
+      "reciprocal_rank": 0.0,
+      "hard_negative_ranks": [
+        null
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 11795,
+      "chunks": 20,
+      "unique_files": 13,
+      "limited": true,
+      "skipped_ranges": 0,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 0,
+      "partial_symbol_chunks": 2,
+      "target_symbol_coverage": 0.0,
+      "target_line_coverage": {
+        "celery/security/__init__.py::setup_security": 0.0
+      },
+      "evidence_line_coverage": 0.0,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.0,
+        "e3": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/exceptions.py",
+          "NotConfigured",
+          129,
+          130,
+          112
+        ],
+        [
+          "celery/loaders/default.py",
+          "Loader.read_configuration",
+          25,
+          42,
+          865
+        ],
+        [
+          "celery/worker/consumer/delayed_delivery.py",
+          "DelayedDelivery._validate_configuration",
+          213,
+          226,
+          469
+        ],
+        [
+          "celery/bin/celery.py",
+          "celery",
+          113,
+          163,
+          1898
+        ],
+        [
+          "celery/app/base.py",
+          "Celery.__init__",
+          399,
+          430,
+          1222
+        ],
+        [
+          "celery/bin/base.py",
+          "CLIContext.error",
+          75,
+          81,
+          234
+        ],
+        [
+          "celery/app/base.py",
+          "Celery.prepare_config",
+          1107,
+          1109,
+          150
+        ],
+        [
+          "celery/contrib/pytest.py",
+          "celery_enable_logging",
+          109,
+          112,
+          127
+        ],
+        [
+          "t/integration/conftest.py",
+          "celery_enable_logging",
+          85,
+          86,
+          44
+        ],
+        [
+          "celery/app/utils.py",
+          "Settings.finalize",
+          172,
+          179,
+          240
+        ],
+        [
+          "celery/app/base.py",
+          "Celery",
+          308,
+          337,
+          1047
+        ],
+        [
+          "celery/app/base.py",
+          "PendingConfiguration.update",
+          225,
+          226,
+          81
+        ],
+        [
+          "celery/exceptions.py",
+          "FixupWarning",
+          125,
+          126,
+          67
+        ],
+        [
+          "celery/apps/worker.py",
+          "Worker.on_start",
+          128,
+          166,
+          1417
+        ],
+        [
+          "celery/loaders/base.py",
+          "BaseLoader.read_configuration",
+          208,
+          216,
+          318
+        ],
+        [
+          "celery/app/base.py",
+          "Celery.tasks",
+          1514,
+          1521,
+          206
+        ],
+        [
+          "celery/worker/consumer/consumer.py",
+          "Consumer.ensure_connected",
+          488,
+          541,
+          2542
+        ],
+        [
+          "celery/app/log.py",
+          "Logging.already_setup",
+          243,
+          244,
+          55
+        ],
+        [
+          "celery/exceptions.py",
+          "ImproperlyConfigured",
+          206,
+          207,
+          91
+        ],
+        [
+          "celery/app/base.py",
+          "Celery._finalize_pending_conf",
+          1144,
+          1159,
+          610
+        ]
+      ],
+      "serialized_chars": 14917,
+      "retrieval_seconds": 0.1247,
+      "packing_seconds": 0.0108,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/security/__init__.py::setup_security": {
+          "match_lines": [
+            44,
+            70
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 4591,
+      "report_seconds": 0.00011,
+      "omitted_total": 30,
+      "unpacked_targets": 1,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_similar_schedule_is_due",
+      "category": "similar_implementations",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 4000,
+      "target_ranks": {
+        "celery/schedules.py::schedule.is_due": 3,
+        "celery/schedules.py::crontab.is_due": 2
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5,
+      "hard_negative_ranks": [
+        48
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 4000,
+      "chunks": 4,
+      "unique_files": 1,
+      "limited": true,
+      "skipped_ranges": 5,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 2,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "celery/schedules.py::schedule.is_due": 0.1,
+        "celery/schedules.py::crontab.is_due": 1.0
+      },
+      "evidence_line_coverage": 0.8333,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.3699,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/schedules.py",
+          "crontab",
+          323,
+          362,
+          1763
+        ],
+        [
+          "celery/schedules.py",
+          "crontab.is_due",
+          641,
+          688,
+          2070
+        ],
+        [
+          "celery/schedules.py",
+          "schedule.is_due",
+          138,
+          141,
+          146
+        ],
+        [
+          "celery/schedules.py",
+          "crontab_parser",
+          196,
+          196,
+          21
+        ]
+      ],
+      "serialized_chars": 5027,
+      "retrieval_seconds": 0.1287,
+      "packing_seconds": 0.0133,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/schedules.py::schedule.is_due": {
+          "match_lines": [
+            138,
+            173
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "celery/schedules.py::crontab.is_due": {
+          "match_lines": [
+            641,
+            688
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 2431,
+      "report_seconds": 0.0001,
+      "omitted_total": 46,
+      "unpacked_targets": 0,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_similar_schedule_is_due",
+      "category": "similar_implementations",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 8000,
+      "target_ranks": {
+        "celery/schedules.py::schedule.is_due": 3,
+        "celery/schedules.py::crontab.is_due": 2
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5,
+      "hard_negative_ranks": [
+        48
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 7997,
+      "chunks": 8,
+      "unique_files": 2,
+      "limited": true,
+      "skipped_ranges": 43,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 3,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "celery/schedules.py::schedule.is_due": 1.0,
+        "celery/schedules.py::crontab.is_due": 1.0
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.2249,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/schedules.py",
+          "crontab",
+          323,
+          362,
+          1763
+        ],
+        [
+          "celery/schedules.py",
+          "crontab.is_due",
+          641,
+          688,
+          2070
+        ],
+        [
+          "celery/schedules.py",
+          "schedule.is_due",
+          138,
+          173,
+          1754
+        ],
+        [
+          "celery/schedules.py",
+          "crontab.__eq__",
+          690,
+          700,
+          455
+        ],
+        [
+          "celery/schedules.py",
+          "crontab.remaining_estimate",
+          630,
+          639,
+          399
+        ],
+        [
+          "celery/beat.py",
+          "Scheduler",
+          219,
+          250,
+          927
+        ],
+        [
+          "celery/schedules.py",
+          "crontab_parser",
+          196,
+          214,
+          557
+        ],
+        [
+          "celery/schedules.py",
+          "crontab._delta_to_next.is_before_last_run",
+          502,
+          502,
+          72
+        ]
+      ],
+      "serialized_chars": 9583,
+      "retrieval_seconds": 0.1287,
+      "packing_seconds": 0.0261,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/schedules.py::schedule.is_due": {
+          "match_lines": [
+            138,
+            173
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "celery/schedules.py::crontab.is_due": {
+          "match_lines": [
+            641,
+            688
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 2984,
+      "report_seconds": 0.00011,
+      "omitted_total": 42,
+      "unpacked_targets": 0,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_similar_schedule_is_due",
+      "category": "similar_implementations",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 12000,
+      "target_ranks": {
+        "celery/schedules.py::schedule.is_due": 3,
+        "celery/schedules.py::crontab.is_due": 2
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5,
+      "hard_negative_ranks": [
+        48
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 11997,
+      "chunks": 16,
+      "unique_files": 5,
+      "limited": true,
+      "skipped_ranges": 34,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 4,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "celery/schedules.py::schedule.is_due": 1.0,
+        "celery/schedules.py::crontab.is_due": 1.0
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.1498,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/schedules.py",
+          "crontab",
+          323,
+          362,
+          1763
+        ],
+        [
+          "celery/schedules.py",
+          "crontab.is_due",
+          641,
+          688,
+          2070
+        ],
+        [
+          "celery/schedules.py",
+          "schedule.is_due",
+          138,
+          173,
+          1754
+        ],
+        [
+          "celery/schedules.py",
+          "crontab.__eq__",
+          690,
+          700,
+          455
+        ],
+        [
+          "celery/schedules.py",
+          "crontab.remaining_estimate",
+          630,
+          639,
+          399
+        ],
+        [
+          "celery/beat.py",
+          "Scheduler",
+          219,
+          250,
+          927
+        ],
+        [
+          "celery/schedules.py",
+          "crontab_parser",
+          196,
+          235,
+          1310
+        ],
+        [
+          "celery/schedules.py",
+          "crontab._delta_to_next.is_before_last_run",
+          502,
+          505,
+          232
+        ],
+        [
+          "celery/beat.py",
+          "Scheduler._when",
+          300,
+          308,
+          358
+        ],
+        [
+          "celery/beat.py",
+          "ScheduleEntry.is_due",
+          161,
+          163,
+          136
+        ],
+        [
+          "celery/app/control.py",
+          "Inspect.scheduled",
+          151,
+          166,
+          594
+        ],
+        [
+          "celery/app/base.py",
+          "Celery._add_periodic_task",
+          1240,
+          1247,
+          377
+        ],
+        [
+          "celery/beat.py",
+          "Scheduler.schedules_equal",
+          366,
+          379,
+          560
+        ],
+        [
+          "celery/contrib/testing/manager.py",
+          "ManagerMixin.wait_for.on_error",
+          71,
+          79,
+          362
+        ],
+        [
+          "celery/beat.py",
+          "ScheduleEntry",
+          82,
+          104,
+          686
+        ],
+        [
+          "celery/beat.py",
+          "Service",
+          612,
+          612,
+          14
+        ]
+      ],
+      "serialized_chars": 14565,
+      "retrieval_seconds": 0.1287,
+      "packing_seconds": 0.0258,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/schedules.py::schedule.is_due": {
+          "match_lines": [
+            138,
+            173
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "celery/schedules.py::crontab.is_due": {
+          "match_lines": [
+            641,
+            688
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 4022,
+      "report_seconds": 0.0001,
+      "omitted_total": 34,
+      "unpacked_targets": 0,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_similar_schedule_is_due",
+      "category": "similar_implementations",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 24000,
+      "target_ranks": {
+        "celery/schedules.py::schedule.is_due": 3,
+        "celery/schedules.py::crontab.is_due": 2
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5,
+      "hard_negative_ranks": [
+        48
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 15980,
+      "chunks": 20,
+      "unique_files": 7,
+      "limited": true,
+      "skipped_ranges": 17,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 0,
+      "partial_symbol_chunks": 4,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "celery/schedules.py::schedule.is_due": 1.0,
+        "celery/schedules.py::crontab.is_due": 1.0
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.1125,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/schedules.py",
+          "crontab",
+          323,
+          362,
+          1763
+        ],
+        [
+          "celery/schedules.py",
+          "crontab.is_due",
+          641,
+          688,
+          2070
+        ],
+        [
+          "celery/schedules.py",
+          "schedule.is_due",
+          138,
+          173,
+          1754
+        ],
+        [
+          "celery/schedules.py",
+          "crontab.__eq__",
+          690,
+          700,
+          455
+        ],
+        [
+          "celery/schedules.py",
+          "crontab.remaining_estimate",
+          630,
+          639,
+          399
+        ],
+        [
+          "celery/beat.py",
+          "Scheduler",
+          219,
+          250,
+          927
+        ],
+        [
+          "celery/schedules.py",
+          "crontab_parser",
+          196,
+          235,
+          1310
+        ],
+        [
+          "celery/schedules.py",
+          "crontab._delta_to_next.is_before_last_run",
+          502,
+          505,
+          232
+        ],
+        [
+          "celery/beat.py",
+          "Scheduler._when",
+          300,
+          308,
+          358
+        ],
+        [
+          "celery/beat.py",
+          "ScheduleEntry.is_due",
+          161,
+          163,
+          136
+        ],
+        [
+          "celery/app/control.py",
+          "Inspect.scheduled",
+          151,
+          166,
+          594
+        ],
+        [
+          "celery/app/base.py",
+          "Celery._add_periodic_task",
+          1240,
+          1247,
+          377
+        ],
+        [
+          "celery/beat.py",
+          "Scheduler.schedules_equal",
+          366,
+          379,
+          560
+        ],
+        [
+          "celery/contrib/testing/manager.py",
+          "ManagerMixin.wait_for.on_error",
+          71,
+          79,
+          362
+        ],
+        [
+          "celery/beat.py",
+          "ScheduleEntry",
+          82,
+          115,
+          961
+        ],
+        [
+          "examples/periodic-tasks/myapp.py",
+          "setup_periodic_tasks",
+          51,
+          53,
+          158
+        ],
+        [
+          "celery/beat.py",
+          "Scheduler.should_sync",
+          381,
+          387,
+          262
+        ],
+        [
+          "celery/beat.py",
+          "Service",
+          612,
+          679,
+          2440
+        ],
+        [
+          "celery/app/base.py",
+          "Celery.add_periodic_task",
+          1209,
+          1224,
+          709
+        ],
+        [
+          "celery/worker/control.py",
+          "scheduled",
+          407,
+          409,
+          153
+        ]
+      ],
+      "serialized_chars": 19115,
+      "retrieval_seconds": 0.1287,
+      "packing_seconds": 0.0215,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/schedules.py::schedule.is_due": {
+          "match_lines": [
+            138,
+            173
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "celery/schedules.py::crontab.is_due": {
+          "match_lines": [
+            641,
+            688
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 4547,
+      "report_seconds": 0.00015,
+      "omitted_total": 30,
+      "unpacked_targets": 0,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_nl_result_get_in_task",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 4000,
+      "target_ranks": {
+        "celery/result.py::AsyncResult.get": 11,
+        "celery/result.py::assert_will_not_block": 273,
+        "celery/result.py::denied_join_result": 325
+      },
+      "recall_at_10": 0.0,
+      "recall_at_50": 0.3333333333333333,
+      "reciprocal_rank": 0.09090909090909091,
+      "hard_negative_ranks": [
+        106
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 3997,
+      "chunks": 9,
+      "unique_files": 7,
+      "limited": true,
+      "skipped_ranges": 44,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 1,
+      "target_symbol_coverage": 0.0,
+      "target_line_coverage": {
+        "celery/result.py::AsyncResult.get": 0.0,
+        "celery/result.py::assert_will_not_block": 0.0,
+        "celery/result.py::denied_join_result": 0.0
+      },
+      "evidence_line_coverage": 0.0,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.0,
+        "e3": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/backends/base.py",
+          "SyncBackendMixin.wait_for",
+          880,
+          906,
+          961
+        ],
+        [
+          "celery/backends/base.py",
+          "Backend._ensure_not_eager",
+          680,
+          686,
+          372
+        ],
+        [
+          "celery/contrib/testing/manager.py",
+          "ManagerMixin.wait_for.on_error",
+          71,
+          79,
+          362
+        ],
+        [
+          "celery/worker/state.py",
+          "task_reserved",
+          162,
+          172,
+          338
+        ],
+        [
+          "examples/eventlet/bulk_task_producer.py",
+          "Receipt.wait",
+          21,
+          23,
+          101
+        ],
+        [
+          "celery/exceptions.py",
+          "TaskRevokedError",
+          251,
+          252,
+          95
+        ],
+        [
+          "celery/app/task.py",
+          "Task",
+          273,
+          312,
+          1516
+        ],
+        [
+          "examples/stamping/tasks.py",
+          "waitfor",
+          93,
+          98,
+          226
+        ],
+        [
+          "celery/worker/state.py",
+          "task_reserved",
+          96,
+          96,
+          26
+        ]
+      ],
+      "serialized_chars": 5634,
+      "retrieval_seconds": 0.1202,
+      "packing_seconds": 0.0313,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/result.py::AsyncResult.get": {
+          "match_lines": [
+            250,
+            261
+          ],
+          "match_window": [
+            3,
+            3
+          ],
+          "overlaps_evidence": false
+        },
+        "celery/result.py::assert_will_not_block": {
+          "match_lines": [
+            36,
+            38
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "celery/result.py::denied_join_result": {
+          "match_lines": [
+            52,
+            58
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 3200,
+      "report_seconds": 9e-05,
+      "omitted_total": 41,
+      "unpacked_targets": 3,
+      "unpacked_targets_listed_as_omitted": 1
+    },
+    {
+      "task_id": "cel_val_nl_result_get_in_task",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 8000,
+      "target_ranks": {
+        "celery/result.py::AsyncResult.get": 11,
+        "celery/result.py::assert_will_not_block": 273,
+        "celery/result.py::denied_join_result": 325
+      },
+      "recall_at_10": 0.0,
+      "recall_at_50": 0.3333333333333333,
+      "reciprocal_rank": 0.09090909090909091,
+      "hard_negative_ranks": [
+        106
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 7603,
+      "chunks": 20,
+      "unique_files": 11,
+      "limited": true,
+      "skipped_ranges": 0,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 0,
+      "partial_symbol_chunks": 2,
+      "target_symbol_coverage": 0.3333333333333333,
+      "target_line_coverage": {
+        "celery/result.py::AsyncResult.get": 0.1692,
+        "celery/result.py::assert_will_not_block": 0.0,
+        "celery/result.py::denied_join_result": 0.0
+      },
+      "evidence_line_coverage": 0.0,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.0,
+        "e3": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/backends/base.py",
+          "SyncBackendMixin.wait_for",
+          880,
+          906,
+          961
+        ],
+        [
+          "celery/backends/base.py",
+          "Backend._ensure_not_eager",
+          680,
+          686,
+          372
+        ],
+        [
+          "celery/contrib/testing/manager.py",
+          "ManagerMixin.wait_for.on_error",
+          71,
+          79,
+          362
+        ],
+        [
+          "celery/worker/state.py",
+          "task_reserved",
+          162,
+          172,
+          338
+        ],
+        [
+          "examples/eventlet/bulk_task_producer.py",
+          "Receipt.wait",
+          21,
+          23,
+          101
+        ],
+        [
+          "celery/exceptions.py",
+          "TaskRevokedError",
+          251,
+          252,
+          95
+        ],
+        [
+          "celery/app/task.py",
+          "Task",
+          273,
+          312,
+          1516
+        ],
+        [
+          "examples/stamping/tasks.py",
+          "waitfor",
+          93,
+          98,
+          226
+        ],
+        [
+          "celery/contrib/testing/manager.py",
+          "ManagerMixin.wait_until_idle",
+          211,
+          231,
+          817
+        ],
+        [
+          "examples/stamping/tasks.py",
+          "wait_for_revoke",
+          102,
+          104,
+          179
+        ],
+        [
+          "celery/result.py",
+          "AsyncResult.get",
+          250,
+          261,
+          363
+        ],
+        [
+          "celery/backends/asynchronous.py",
+          "BaseResultConsumer.on_wait_for_pending",
+          407,
+          408,
+          79
+        ],
+        [
+          "celery/beat.py",
+          "SchedulingError",
+          46,
+          47,
+          86
+        ],
+        [
+          "celery/worker/state.py",
+          "task_reserved",
+          96,
+          101,
+          273
+        ],
+        [
+          "celery/backends/asynchronous.py",
+          "BaseResultConsumer._wait_for_pending",
+          391,
+          405,
+          637
+        ],
+        [
+          "celery/exceptions.py",
+          "InvalidTaskError",
+          255,
+          256,
+          101
+        ],
+        [
+          "celery/loaders/base.py",
+          "BaseLoader.on_task_init",
+          68,
+          69,
+          90
+        ],
+        [
+          "celery/backends/asynchronous.py",
+          "greenletDrainer.wait_for",
+          175,
+          180,
+          194
+        ],
+        [
+          "celery/exceptions.py",
+          "QueueNotFound",
+          218,
+          219,
+          98
+        ],
+        [
+          "celery/contrib/testing/manager.py",
+          "ManagerMixin.wait_for",
+          48,
+          70,
+          715
+        ]
+      ],
+      "serialized_chars": 10657,
+      "retrieval_seconds": 0.1202,
+      "packing_seconds": 0.0207,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/result.py::AsyncResult.get": {
+          "match_lines": [
+            250,
+            261
+          ],
+          "match_window": [
+            3,
+            3
+          ],
+          "overlaps_evidence": false
+        },
+        "celery/result.py::assert_will_not_block": {
+          "match_lines": [
+            36,
+            38
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "celery/result.py::denied_join_result": {
+          "match_lines": [
+            52,
+            58
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 4699,
+      "report_seconds": 0.0001,
+      "omitted_total": 30,
+      "unpacked_targets": 2,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_nl_result_get_in_task",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 12000,
+      "target_ranks": {
+        "celery/result.py::AsyncResult.get": 11,
+        "celery/result.py::assert_will_not_block": 273,
+        "celery/result.py::denied_join_result": 325
+      },
+      "recall_at_10": 0.0,
+      "recall_at_50": 0.3333333333333333,
+      "reciprocal_rank": 0.09090909090909091,
+      "hard_negative_ranks": [
+        106
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 7603,
+      "chunks": 20,
+      "unique_files": 11,
+      "limited": true,
+      "skipped_ranges": 0,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 0,
+      "partial_symbol_chunks": 2,
+      "target_symbol_coverage": 0.3333333333333333,
+      "target_line_coverage": {
+        "celery/result.py::AsyncResult.get": 0.1692,
+        "celery/result.py::assert_will_not_block": 0.0,
+        "celery/result.py::denied_join_result": 0.0
+      },
+      "evidence_line_coverage": 0.0,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.0,
+        "e3": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/backends/base.py",
+          "SyncBackendMixin.wait_for",
+          880,
+          906,
+          961
+        ],
+        [
+          "celery/backends/base.py",
+          "Backend._ensure_not_eager",
+          680,
+          686,
+          372
+        ],
+        [
+          "celery/contrib/testing/manager.py",
+          "ManagerMixin.wait_for.on_error",
+          71,
+          79,
+          362
+        ],
+        [
+          "celery/worker/state.py",
+          "task_reserved",
+          162,
+          172,
+          338
+        ],
+        [
+          "examples/eventlet/bulk_task_producer.py",
+          "Receipt.wait",
+          21,
+          23,
+          101
+        ],
+        [
+          "celery/exceptions.py",
+          "TaskRevokedError",
+          251,
+          252,
+          95
+        ],
+        [
+          "celery/app/task.py",
+          "Task",
+          273,
+          312,
+          1516
+        ],
+        [
+          "examples/stamping/tasks.py",
+          "waitfor",
+          93,
+          98,
+          226
+        ],
+        [
+          "celery/contrib/testing/manager.py",
+          "ManagerMixin.wait_until_idle",
+          211,
+          231,
+          817
+        ],
+        [
+          "examples/stamping/tasks.py",
+          "wait_for_revoke",
+          102,
+          104,
+          179
+        ],
+        [
+          "celery/result.py",
+          "AsyncResult.get",
+          250,
+          261,
+          363
+        ],
+        [
+          "celery/backends/asynchronous.py",
+          "BaseResultConsumer.on_wait_for_pending",
+          407,
+          408,
+          79
+        ],
+        [
+          "celery/beat.py",
+          "SchedulingError",
+          46,
+          47,
+          86
+        ],
+        [
+          "celery/worker/state.py",
+          "task_reserved",
+          96,
+          101,
+          273
+        ],
+        [
+          "celery/backends/asynchronous.py",
+          "BaseResultConsumer._wait_for_pending",
+          391,
+          405,
+          637
+        ],
+        [
+          "celery/exceptions.py",
+          "InvalidTaskError",
+          255,
+          256,
+          101
+        ],
+        [
+          "celery/loaders/base.py",
+          "BaseLoader.on_task_init",
+          68,
+          69,
+          90
+        ],
+        [
+          "celery/backends/asynchronous.py",
+          "greenletDrainer.wait_for",
+          175,
+          180,
+          194
+        ],
+        [
+          "celery/exceptions.py",
+          "QueueNotFound",
+          218,
+          219,
+          98
+        ],
+        [
+          "celery/contrib/testing/manager.py",
+          "ManagerMixin.wait_for",
+          48,
+          70,
+          715
+        ]
+      ],
+      "serialized_chars": 10658,
+      "retrieval_seconds": 0.1202,
+      "packing_seconds": 0.02,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/result.py::AsyncResult.get": {
+          "match_lines": [
+            250,
+            261
+          ],
+          "match_window": [
+            3,
+            3
+          ],
+          "overlaps_evidence": false
+        },
+        "celery/result.py::assert_will_not_block": {
+          "match_lines": [
+            36,
+            38
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "celery/result.py::denied_join_result": {
+          "match_lines": [
+            52,
+            58
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 4700,
+      "report_seconds": 7e-05,
+      "omitted_total": 30,
+      "unpacked_targets": 2,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_nl_result_get_in_task",
+      "category": "natural_language_discovery",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 24000,
+      "target_ranks": {
+        "celery/result.py::AsyncResult.get": 11,
+        "celery/result.py::assert_will_not_block": 273,
+        "celery/result.py::denied_join_result": 325
+      },
+      "recall_at_10": 0.0,
+      "recall_at_50": 0.3333333333333333,
+      "reciprocal_rank": 0.09090909090909091,
+      "hard_negative_ranks": [
+        106
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 7603,
+      "chunks": 20,
+      "unique_files": 11,
+      "limited": true,
+      "skipped_ranges": 0,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 0,
+      "partial_symbol_chunks": 2,
+      "target_symbol_coverage": 0.3333333333333333,
+      "target_line_coverage": {
+        "celery/result.py::AsyncResult.get": 0.1692,
+        "celery/result.py::assert_will_not_block": 0.0,
+        "celery/result.py::denied_join_result": 0.0
+      },
+      "evidence_line_coverage": 0.0,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.0,
+        "e3": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/backends/base.py",
+          "SyncBackendMixin.wait_for",
+          880,
+          906,
+          961
+        ],
+        [
+          "celery/backends/base.py",
+          "Backend._ensure_not_eager",
+          680,
+          686,
+          372
+        ],
+        [
+          "celery/contrib/testing/manager.py",
+          "ManagerMixin.wait_for.on_error",
+          71,
+          79,
+          362
+        ],
+        [
+          "celery/worker/state.py",
+          "task_reserved",
+          162,
+          172,
+          338
+        ],
+        [
+          "examples/eventlet/bulk_task_producer.py",
+          "Receipt.wait",
+          21,
+          23,
+          101
+        ],
+        [
+          "celery/exceptions.py",
+          "TaskRevokedError",
+          251,
+          252,
+          95
+        ],
+        [
+          "celery/app/task.py",
+          "Task",
+          273,
+          312,
+          1516
+        ],
+        [
+          "examples/stamping/tasks.py",
+          "waitfor",
+          93,
+          98,
+          226
+        ],
+        [
+          "celery/contrib/testing/manager.py",
+          "ManagerMixin.wait_until_idle",
+          211,
+          231,
+          817
+        ],
+        [
+          "examples/stamping/tasks.py",
+          "wait_for_revoke",
+          102,
+          104,
+          179
+        ],
+        [
+          "celery/result.py",
+          "AsyncResult.get",
+          250,
+          261,
+          363
+        ],
+        [
+          "celery/backends/asynchronous.py",
+          "BaseResultConsumer.on_wait_for_pending",
+          407,
+          408,
+          79
+        ],
+        [
+          "celery/beat.py",
+          "SchedulingError",
+          46,
+          47,
+          86
+        ],
+        [
+          "celery/worker/state.py",
+          "task_reserved",
+          96,
+          101,
+          273
+        ],
+        [
+          "celery/backends/asynchronous.py",
+          "BaseResultConsumer._wait_for_pending",
+          391,
+          405,
+          637
+        ],
+        [
+          "celery/exceptions.py",
+          "InvalidTaskError",
+          255,
+          256,
+          101
+        ],
+        [
+          "celery/loaders/base.py",
+          "BaseLoader.on_task_init",
+          68,
+          69,
+          90
+        ],
+        [
+          "celery/backends/asynchronous.py",
+          "greenletDrainer.wait_for",
+          175,
+          180,
+          194
+        ],
+        [
+          "celery/exceptions.py",
+          "QueueNotFound",
+          218,
+          219,
+          98
+        ],
+        [
+          "celery/contrib/testing/manager.py",
+          "ManagerMixin.wait_for",
+          48,
+          70,
+          715
+        ]
+      ],
+      "serialized_chars": 10658,
+      "retrieval_seconds": 0.1202,
+      "packing_seconds": 0.0204,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/result.py::AsyncResult.get": {
+          "match_lines": [
+            250,
+            261
+          ],
+          "match_window": [
+            3,
+            3
+          ],
+          "overlaps_evidence": false
+        },
+        "celery/result.py::assert_will_not_block": {
+          "match_lines": [
+            36,
+            38
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "celery/result.py::denied_join_result": {
+          "match_lines": [
+            52,
+            58
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 4701,
+      "report_seconds": 0.0001,
+      "omitted_total": 30,
+      "unpacked_targets": 2,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_exact_fast_trace_task",
+      "category": "exact_symbol_lookup",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 4000,
+      "target_ranks": {
+        "celery/app/trace.py::fast_trace_task": 1
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [
+        77
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 4000,
+      "chunks": 5,
+      "unique_files": 2,
+      "limited": true,
+      "skipped_ranges": 0,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 1,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "celery/app/trace.py::fast_trace_task": 1.0
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.1768,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/app/trace.py",
+          "fast_trace_task",
+          757,
+          776,
+          707
+        ],
+        [
+          "celery/app/trace.py",
+          "build_tracer.trace_task",
+          475,
+          514,
+          1821
+        ],
+        [
+          "celery/app/trace.py",
+          "trace_task_ret",
+          735,
+          754,
+          797
+        ],
+        [
+          "celery/backends/rpc.py",
+          "RPCBackend._get_message_task_id",
+          343,
+          350,
+          365
+        ],
+        [
+          "celery/app/trace.py",
+          "trace_task",
+          689,
+          695,
+          310
+        ]
+      ],
+      "serialized_chars": 5148,
+      "retrieval_seconds": 0.1273,
+      "packing_seconds": 0.0109,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/app/trace.py::fast_trace_task": {
+          "match_lines": [
+            757,
+            776
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 2563,
+      "report_seconds": 9e-05,
+      "omitted_total": 45,
+      "unpacked_targets": 0,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_exact_fast_trace_task",
+      "category": "exact_symbol_lookup",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 8000,
+      "target_ranks": {
+        "celery/app/trace.py::fast_trace_task": 1
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [
+        77
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 7992,
+      "chunks": 8,
+      "unique_files": 5,
+      "limited": true,
+      "skipped_ranges": 43,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 1,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "celery/app/trace.py::fast_trace_task": 1.0
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.0885,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/app/trace.py",
+          "fast_trace_task",
+          757,
+          776,
+          707
+        ],
+        [
+          "celery/app/trace.py",
+          "build_tracer.trace_task",
+          475,
+          514,
+          1821
+        ],
+        [
+          "celery/app/trace.py",
+          "trace_task_ret",
+          735,
+          754,
+          797
+        ],
+        [
+          "celery/backends/rpc.py",
+          "RPCBackend._get_message_task_id",
+          343,
+          350,
+          365
+        ],
+        [
+          "celery/app/trace.py",
+          "trace_task",
+          689,
+          700,
+          539
+        ],
+        [
+          "celery/contrib/migrate.py",
+          "move.on_task",
+          195,
+          213,
+          771
+        ],
+        [
+          "celery/worker/strategy.py",
+          "default.task_message_handler",
+          132,
+          206,
+          2968
+        ],
+        [
+          "celery/result.py",
+          "EagerResult.traceback",
+          1064,
+          1064,
+          24
+        ]
+      ],
+      "serialized_chars": 9577,
+      "retrieval_seconds": 0.1273,
+      "packing_seconds": 0.0239,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/app/trace.py::fast_trace_task": {
+          "match_lines": [
+            757,
+            776
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 2943,
+      "report_seconds": 9e-05,
+      "omitted_total": 42,
+      "unpacked_targets": 0,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_exact_fast_trace_task",
+      "category": "exact_symbol_lookup",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 12000,
+      "target_ranks": {
+        "celery/app/trace.py::fast_trace_task": 1
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [
+        77
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 11988,
+      "chunks": 19,
+      "unique_files": 8,
+      "limited": true,
+      "skipped_ranges": 32,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 4,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "celery/app/trace.py::fast_trace_task": 1.0
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.059,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/app/trace.py",
+          "fast_trace_task",
+          757,
+          776,
+          707
+        ],
+        [
+          "celery/app/trace.py",
+          "build_tracer.trace_task",
+          475,
+          514,
+          1821
+        ],
+        [
+          "celery/app/trace.py",
+          "trace_task_ret",
+          735,
+          754,
+          797
+        ],
+        [
+          "celery/backends/rpc.py",
+          "RPCBackend._get_message_task_id",
+          343,
+          350,
+          365
+        ],
+        [
+          "celery/app/trace.py",
+          "trace_task",
+          689,
+          700,
+          539
+        ],
+        [
+          "celery/contrib/migrate.py",
+          "move.on_task",
+          195,
+          213,
+          771
+        ],
+        [
+          "celery/worker/strategy.py",
+          "default.task_message_handler",
+          132,
+          208,
+          3042
+        ],
+        [
+          "celery/result.py",
+          "EagerResult.traceback",
+          1064,
+          1066,
+          103
+        ],
+        [
+          "celery/app/trace.py",
+          "build_tracer",
+          686,
+          686,
+          21
+        ],
+        [
+          "celery/result.py",
+          "AsyncResult.traceback",
+          472,
+          474,
+          128
+        ],
+        [
+          "celery/app/task.py",
+          "Task.after_return",
+          1116,
+          1129,
+          588
+        ],
+        [
+          "celery/contrib/migrate.py",
+          "filter_callback.filtered",
+          91,
+          95,
+          139
+        ],
+        [
+          "celery/app/trace.py",
+          "reset_worker_optimizations",
+          822,
+          832,
+          336
+        ],
+        [
+          "celery/backends/base.py",
+          "Backend.get_traceback",
+          665,
+          667,
+          148
+        ],
+        [
+          "celery/app/task.py",
+          "Task",
+          243,
+          282,
+          1459
+        ],
+        [
+          "t/smoke/tasks.py",
+          "long_running_task",
+          23,
+          38,
+          435
+        ],
+        [
+          "celery/app/trace.py",
+          "task_has_custom",
+          131,
+          134,
+          213
+        ],
+        [
+          "celery/contrib/migrate.py",
+          "task_id_eq",
+          226,
+          228,
+          122
+        ],
+        [
+          "celery/result.py",
+          "AsyncResult.get",
+          250,
+          257,
+          254
+        ]
+      ],
+      "serialized_chars": 14889,
+      "retrieval_seconds": 0.1273,
+      "packing_seconds": 0.024,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/app/trace.py::fast_trace_task": {
+          "match_lines": [
+            757,
+            776
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 4457,
+      "report_seconds": 0.0001,
+      "omitted_total": 31,
+      "unpacked_targets": 0,
+      "unpacked_targets_listed_as_omitted": 0
+    },
+    {
+      "task_id": "cel_val_exact_fast_trace_task",
+      "category": "exact_symbol_lookup",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 24000,
+      "target_ranks": {
+        "celery/app/trace.py::fast_trace_task": 1
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [
+        77
+      ],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 12530,
+      "chunks": 20,
+      "unique_files": 8,
+      "limited": true,
+      "skipped_ranges": 0,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 0,
+      "partial_symbol_chunks": 4,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "celery/app/trace.py::fast_trace_task": 1.0
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.0564,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "celery/app/trace.py",
+          "fast_trace_task",
+          757,
+          776,
+          707
+        ],
+        [
+          "celery/app/trace.py",
+          "build_tracer.trace_task",
+          475,
+          514,
+          1821
+        ],
+        [
+          "celery/app/trace.py",
+          "trace_task_ret",
+          735,
+          754,
+          797
+        ],
+        [
+          "celery/backends/rpc.py",
+          "RPCBackend._get_message_task_id",
+          343,
+          350,
+          365
+        ],
+        [
+          "celery/app/trace.py",
+          "trace_task",
+          689,
+          700,
+          539
+        ],
+        [
+          "celery/contrib/migrate.py",
+          "move.on_task",
+          195,
+          213,
+          771
+        ],
+        [
+          "celery/worker/strategy.py",
+          "default.task_message_handler",
+          132,
+          208,
+          3042
+        ],
+        [
+          "celery/result.py",
+          "EagerResult.traceback",
+          1064,
+          1066,
+          103
+        ],
+        [
+          "celery/app/trace.py",
+          "build_tracer",
+          686,
+          686,
+          21
+        ],
+        [
+          "celery/result.py",
+          "AsyncResult.traceback",
+          472,
+          474,
+          128
+        ],
+        [
+          "celery/app/task.py",
+          "Task.after_return",
+          1116,
+          1129,
+          588
+        ],
+        [
+          "celery/contrib/migrate.py",
+          "filter_callback.filtered",
+          91,
+          95,
+          139
+        ],
+        [
+          "celery/app/trace.py",
+          "reset_worker_optimizations",
+          822,
+          832,
+          336
+        ],
+        [
+          "celery/backends/base.py",
+          "Backend.get_traceback",
+          665,
+          667,
+          148
+        ],
+        [
+          "celery/app/task.py",
+          "Task",
+          243,
+          282,
+          1459
+        ],
+        [
+          "t/smoke/tasks.py",
+          "long_running_task",
+          23,
+          38,
+          435
+        ],
+        [
+          "celery/app/trace.py",
+          "task_has_custom",
+          131,
+          134,
+          213
+        ],
+        [
+          "celery/contrib/migrate.py",
+          "task_id_eq",
+          226,
+          228,
+          122
+        ],
+        [
+          "celery/result.py",
+          "AsyncResult.get",
+          250,
+          261,
+          363
+        ],
+        [
+          "celery/backends/rpc.py",
+          "RPCBackend.on_out_of_band_result",
+          282,
+          289,
+          433
+        ]
+      ],
+      "serialized_chars": 15567,
+      "retrieval_seconds": 0.1273,
+      "packing_seconds": 0.0152,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "celery/app/trace.py::fast_trace_task": {
+          "match_lines": [
+            757,
+            776
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      },
+      "report_chars": 4587,
+      "report_seconds": 0.00011,
+      "omitted_total": 30,
+      "unpacked_targets": 0,
+      "unpacked_targets_listed_as_omitted": 0
+    }
+  ],
+  "summaries": {
+    "semantic@4000": {
+      "cases": 9,
+      "recall_at_10": 0.7778,
+      "recall_at_50": 0.8148,
+      "reciprocal_rank": 0.5842,
+      "target_symbol_coverage": 0.7407,
+      "evidence_line_coverage": 0.4454,
+      "annotated_evidence_char_ratio": 0.1144,
+      "hard_negative_char_ratio": 0.015,
+      "duplicate_char_ratio": 0.0,
+      "used_chars": 3994,
+      "serialized_chars": 5213.4444,
+      "chunks": 5.3333,
+      "unique_files": 3.6667,
+      "empty_chunks": 0,
+      "short_chunks": 0.5556,
+      "truncated_chunks": 1.3333,
+      "retrieval_seconds": 0.1305,
+      "packing_seconds": 0.0245,
+      "report_chars": 2638.1111,
+      "empty_chunks_total": 0,
+      "short_chunks_total": 5,
+      "budget_violations": 0
+    },
+    "semantic@8000": {
+      "cases": 9,
+      "recall_at_10": 0.7778,
+      "recall_at_50": 0.8148,
+      "reciprocal_rank": 0.5842,
+      "target_symbol_coverage": 0.8148,
+      "evidence_line_coverage": 0.5777,
+      "annotated_evidence_char_ratio": 0.078,
+      "hard_negative_char_ratio": 0.0369,
+      "duplicate_char_ratio": 0.0,
+      "used_chars": 7950.5556,
+      "serialized_chars": 9949.7778,
+      "chunks": 11.3333,
+      "unique_files": 6.5556,
+      "empty_chunks": 0,
+      "short_chunks": 0.4444,
+      "truncated_chunks": 1.4444,
+      "retrieval_seconds": 0.1305,
+      "packing_seconds": 0.0242,
+      "report_chars": 3458.3333,
+      "empty_chunks_total": 0,
+      "short_chunks_total": 4,
+      "budget_violations": 0
+    },
+    "semantic@12000": {
+      "cases": 9,
+      "recall_at_10": 0.7778,
+      "recall_at_50": 0.8148,
+      "reciprocal_rank": 0.5842,
+      "target_symbol_coverage": 0.8148,
+      "evidence_line_coverage": 0.593,
+      "annotated_evidence_char_ratio": 0.0531,
+      "hard_negative_char_ratio": 0.0246,
+      "duplicate_char_ratio": 0.0,
+      "used_chars": 11481.8889,
+      "serialized_chars": 14142.4444,
+      "chunks": 16.3333,
+      "unique_files": 8.3333,
+      "empty_chunks": 0,
+      "short_chunks": 0.7778,
+      "truncated_chunks": 1.2222,
+      "retrieval_seconds": 0.1305,
+      "packing_seconds": 0.0208,
+      "report_chars": 4125.8889,
+      "empty_chunks_total": 0,
+      "short_chunks_total": 7,
+      "budget_violations": 0
+    },
+    "semantic@24000": {
+      "cases": 9,
+      "recall_at_10": 0.7778,
+      "recall_at_50": 0.8148,
+      "reciprocal_rank": 0.5842,
+      "target_symbol_coverage": 0.8148,
+      "evidence_line_coverage": 0.593,
+      "annotated_evidence_char_ratio": 0.0425,
+      "hard_negative_char_ratio": 0.0267,
+      "duplicate_char_ratio": 0.0,
+      "used_chars": 13991.2222,
+      "serialized_chars": 17133.6667,
+      "chunks": 20,
+      "unique_files": 10.2222,
+      "empty_chunks": 0,
+      "short_chunks": 0.3333,
+      "truncated_chunks": 0.1111,
+      "retrieval_seconds": 0.1305,
+      "packing_seconds": 0.0186,
+      "report_chars": 4637.2222,
+      "empty_chunks_total": 0,
+      "short_chunks_total": 3,
+      "budget_violations": 0
+    }
+  },
+  "category_summaries": {
+    "semantic@4000": {
+      "cross_module_trace": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 1.0,
+        "target_symbol_coverage": 0.6667,
+        "evidence_line_coverage": 0.5862,
+        "annotated_evidence_char_ratio": 0.1997,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 3986,
+        "serialized_chars": 5067,
+        "chunks": 4,
+        "unique_files": 3,
+        "empty_chunks": 0,
+        "short_chunks": 0,
+        "truncated_chunks": 1,
+        "retrieval_seconds": 0.1188,
+        "packing_seconds": 0.0279,
+        "report_chars": 2496,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 0,
+        "budget_violations": 0
+      },
+      "error_handling_security": {
+        "cases": 3,
+        "recall_at_10": 0.6667,
+        "recall_at_50": 0.6667,
+        "reciprocal_rank": 0.2222,
+        "target_symbol_coverage": 0.6667,
+        "evidence_line_coverage": 0.1558,
+        "annotated_evidence_char_ratio": 0.0343,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 3991,
+        "serialized_chars": 5163.3333,
+        "chunks": 4.6667,
+        "unique_files": 4,
+        "empty_chunks": 0,
+        "short_chunks": 0.3333,
+        "truncated_chunks": 1.3333,
+        "retrieval_seconds": 0.1338,
+        "packing_seconds": 0.0253,
+        "report_chars": 2558.3333,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      },
+      "exact_symbol_lookup": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 1.0,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 1.0,
+        "annotated_evidence_char_ratio": 0.1768,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 4000,
+        "serialized_chars": 5148,
+        "chunks": 5,
+        "unique_files": 2,
+        "empty_chunks": 0,
+        "short_chunks": 0,
+        "truncated_chunks": 1,
+        "retrieval_seconds": 0.1273,
+        "packing_seconds": 0.0109,
+        "report_chars": 2563,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 0,
+        "budget_violations": 0
+      },
+      "large_function": {
+        "cases": 2,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 1.0,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 0.5609,
+        "annotated_evidence_char_ratio": 0.0903,
+        "hard_negative_char_ratio": 0.0675,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 3995,
+        "serialized_chars": 5277.5,
+        "chunks": 6,
+        "unique_files": 4,
+        "empty_chunks": 0,
+        "short_chunks": 1,
+        "truncated_chunks": 1.5,
+        "retrieval_seconds": 0.1389,
+        "packing_seconds": 0.0304,
+        "report_chars": 2689,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 2,
+        "budget_violations": 0
+      },
+      "natural_language_discovery": {
+        "cases": 1,
+        "recall_at_10": 0.0,
+        "recall_at_50": 0.3333,
+        "reciprocal_rank": 0.0909,
+        "target_symbol_coverage": 0.0,
+        "evidence_line_coverage": 0.0,
+        "annotated_evidence_char_ratio": 0.0,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 3997,
+        "serialized_chars": 5634,
+        "chunks": 9,
+        "unique_files": 7,
+        "empty_chunks": 0,
+        "short_chunks": 1,
+        "truncated_chunks": 1,
+        "retrieval_seconds": 0.1202,
+        "packing_seconds": 0.0313,
+        "report_chars": 3200,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      },
+      "similar_implementations": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.5,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 0.8333,
+        "annotated_evidence_char_ratio": 0.3699,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 4000,
+        "serialized_chars": 5027,
+        "chunks": 4,
+        "unique_files": 1,
+        "empty_chunks": 0,
+        "short_chunks": 1,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.1287,
+        "packing_seconds": 0.0133,
+        "report_chars": 2431,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      }
+    },
+    "semantic@8000": {
+      "cross_module_trace": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 1.0,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 0.8276,
+        "annotated_evidence_char_ratio": 0.1423,
+        "hard_negative_char_ratio": 0.1414,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 7985,
+        "serialized_chars": 9510,
+        "chunks": 7,
+        "unique_files": 4,
+        "empty_chunks": 0,
+        "short_chunks": 0,
+        "truncated_chunks": 1,
+        "retrieval_seconds": 0.1188,
+        "packing_seconds": 0.0276,
+        "report_chars": 2884,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 0,
+        "budget_violations": 0
+      },
+      "error_handling_security": {
+        "cases": 3,
+        "recall_at_10": 0.6667,
+        "recall_at_50": 0.6667,
+        "reciprocal_rank": 0.2222,
+        "target_symbol_coverage": 0.6667,
+        "evidence_line_coverage": 0.4167,
+        "annotated_evidence_char_ratio": 0.0519,
+        "hard_negative_char_ratio": 0.0412,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 7993.3333,
+        "serialized_chars": 10011,
+        "chunks": 11.3333,
+        "unique_files": 7.3333,
+        "empty_chunks": 0,
+        "short_chunks": 0.6667,
+        "truncated_chunks": 1.3333,
+        "retrieval_seconds": 0.1338,
+        "packing_seconds": 0.0239,
+        "report_chars": 3491.3333,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 2,
+        "budget_violations": 0
+      },
+      "exact_symbol_lookup": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 1.0,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 1.0,
+        "annotated_evidence_char_ratio": 0.0885,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 7992,
+        "serialized_chars": 9577,
+        "chunks": 8,
+        "unique_files": 5,
+        "empty_chunks": 0,
+        "short_chunks": 1,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.1273,
+        "packing_seconds": 0.0239,
+        "report_chars": 2943,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      },
+      "large_function": {
+        "cases": 2,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 1.0,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 0.5609,
+        "annotated_evidence_char_ratio": 0.0451,
+        "hard_negative_char_ratio": 0.0337,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 7999,
+        "serialized_chars": 10094,
+        "chunks": 12.5,
+        "unique_files": 7.5,
+        "empty_chunks": 0,
+        "short_chunks": 0.5,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.1389,
+        "packing_seconds": 0.0237,
+        "report_chars": 3570.5,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      },
+      "natural_language_discovery": {
+        "cases": 1,
+        "recall_at_10": 0.0,
+        "recall_at_50": 0.3333,
+        "reciprocal_rank": 0.0909,
+        "target_symbol_coverage": 0.3333,
+        "evidence_line_coverage": 0.0,
+        "annotated_evidence_char_ratio": 0.0,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 7603,
+        "serialized_chars": 10657,
+        "chunks": 20,
+        "unique_files": 11,
+        "empty_chunks": 0,
+        "short_chunks": 0,
+        "truncated_chunks": 0,
+        "retrieval_seconds": 0.1202,
+        "packing_seconds": 0.0207,
+        "report_chars": 4699,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 0,
+        "budget_violations": 0
+      },
+      "similar_implementations": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.5,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 1.0,
+        "annotated_evidence_char_ratio": 0.2249,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 7997,
+        "serialized_chars": 9583,
+        "chunks": 8,
+        "unique_files": 2,
+        "empty_chunks": 0,
+        "short_chunks": 0,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.1287,
+        "packing_seconds": 0.0261,
+        "report_chars": 2984,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 0,
+        "budget_violations": 0
+      }
+    },
+    "semantic@12000": {
+      "cross_module_trace": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 1.0,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 0.9655,
+        "annotated_evidence_char_ratio": 0.1049,
+        "hard_negative_char_ratio": 0.0941,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 11995,
+        "serialized_chars": 14312,
+        "chunks": 13,
+        "unique_files": 7,
+        "empty_chunks": 0,
+        "short_chunks": 1,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.1188,
+        "packing_seconds": 0.0221,
+        "report_chars": 3746,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      },
+      "error_handling_security": {
+        "cases": 3,
+        "recall_at_10": 0.6667,
+        "recall_at_50": 0.6667,
+        "reciprocal_rank": 0.2222,
+        "target_symbol_coverage": 0.6667,
+        "evidence_line_coverage": 0.4167,
+        "annotated_evidence_char_ratio": 0.0346,
+        "hard_negative_char_ratio": 0.0275,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 11925,
+        "serialized_chars": 14571.3333,
+        "chunks": 15.6667,
+        "unique_files": 9.3333,
+        "empty_chunks": 0,
+        "short_chunks": 0.3333,
+        "truncated_chunks": 0.6667,
+        "retrieval_seconds": 0.1338,
+        "packing_seconds": 0.0183,
+        "report_chars": 4064.6667,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      },
+      "exact_symbol_lookup": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 1.0,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 1.0,
+        "annotated_evidence_char_ratio": 0.059,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 11988,
+        "serialized_chars": 14889,
+        "chunks": 19,
+        "unique_files": 8,
+        "empty_chunks": 0,
+        "short_chunks": 1,
+        "truncated_chunks": 1,
+        "retrieval_seconds": 0.1273,
+        "packing_seconds": 0.024,
+        "report_chars": 4457,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      },
+      "large_function": {
+        "cases": 2,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 1.0,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 0.5609,
+        "annotated_evidence_char_ratio": 0.0301,
+        "hard_negative_char_ratio": 0.0225,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 11989.5,
+        "serialized_chars": 14572,
+        "chunks": 16,
+        "unique_files": 8,
+        "empty_chunks": 0,
+        "short_chunks": 1.5,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.1389,
+        "packing_seconds": 0.0202,
+        "report_chars": 4007,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 3,
+        "budget_violations": 0
+      },
+      "natural_language_discovery": {
+        "cases": 1,
+        "recall_at_10": 0.0,
+        "recall_at_50": 0.3333,
+        "reciprocal_rank": 0.0909,
+        "target_symbol_coverage": 0.3333,
+        "evidence_line_coverage": 0.0,
+        "annotated_evidence_char_ratio": 0.0,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 7603,
+        "serialized_chars": 10658,
+        "chunks": 20,
+        "unique_files": 11,
+        "empty_chunks": 0,
+        "short_chunks": 0,
+        "truncated_chunks": 0,
+        "retrieval_seconds": 0.1202,
+        "packing_seconds": 0.02,
+        "report_chars": 4700,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 0,
+        "budget_violations": 0
+      },
+      "similar_implementations": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.5,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 1.0,
+        "annotated_evidence_char_ratio": 0.1498,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 11997,
+        "serialized_chars": 14565,
+        "chunks": 16,
+        "unique_files": 5,
+        "empty_chunks": 0,
+        "short_chunks": 1,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.1287,
+        "packing_seconds": 0.0258,
+        "report_chars": 4022,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      }
+    },
+    "semantic@24000": {
+      "cross_module_trace": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 1.0,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 0.9655,
+        "annotated_evidence_char_ratio": 0.0896,
+        "hard_negative_char_ratio": 0.0803,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 14049,
+        "serialized_chars": 17211,
+        "chunks": 20,
+        "unique_files": 13,
+        "empty_chunks": 0,
+        "short_chunks": 1,
+        "truncated_chunks": 0,
+        "retrieval_seconds": 0.1188,
+        "packing_seconds": 0.0188,
+        "report_chars": 4718,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      },
+      "error_handling_security": {
+        "cases": 3,
+        "recall_at_10": 0.6667,
+        "recall_at_50": 0.6667,
+        "reciprocal_rank": 0.2222,
+        "target_symbol_coverage": 0.6667,
+        "evidence_line_coverage": 0.4167,
+        "annotated_evidence_char_ratio": 0.0264,
+        "hard_negative_char_ratio": 0.0211,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 14333.3333,
+        "serialized_chars": 17545,
+        "chunks": 20,
+        "unique_files": 11,
+        "empty_chunks": 0,
+        "short_chunks": 0,
+        "truncated_chunks": 0,
+        "retrieval_seconds": 0.1338,
+        "packing_seconds": 0.0164,
+        "report_chars": 4669.3333,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 0,
+        "budget_violations": 0
+      },
+      "exact_symbol_lookup": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 1.0,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 1.0,
+        "annotated_evidence_char_ratio": 0.0564,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 12530,
+        "serialized_chars": 15567,
+        "chunks": 20,
+        "unique_files": 8,
+        "empty_chunks": 0,
+        "short_chunks": 1,
+        "truncated_chunks": 0,
+        "retrieval_seconds": 0.1273,
+        "packing_seconds": 0.0152,
+        "report_chars": 4587,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      },
+      "large_function": {
+        "cases": 2,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 1.0,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 0.5609,
+        "annotated_evidence_char_ratio": 0.0221,
+        "hard_negative_char_ratio": 0.0485,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 16379.5,
+        "serialized_chars": 19508.5,
+        "chunks": 20,
+        "unique_files": 10,
+        "empty_chunks": 0,
+        "short_chunks": 0.5,
+        "truncated_chunks": 0.5,
+        "retrieval_seconds": 0.1389,
+        "packing_seconds": 0.021,
+        "report_chars": 4587,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      },
+      "natural_language_discovery": {
+        "cases": 1,
+        "recall_at_10": 0.0,
+        "recall_at_50": 0.3333,
+        "reciprocal_rank": 0.0909,
+        "target_symbol_coverage": 0.3333,
+        "evidence_line_coverage": 0.0,
+        "annotated_evidence_char_ratio": 0.0,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 7603,
+        "serialized_chars": 10658,
+        "chunks": 20,
+        "unique_files": 11,
+        "empty_chunks": 0,
+        "short_chunks": 0,
+        "truncated_chunks": 0,
+        "retrieval_seconds": 0.1202,
+        "packing_seconds": 0.0204,
+        "report_chars": 4701,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 0,
+        "budget_violations": 0
+      },
+      "similar_implementations": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.5,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 1.0,
+        "annotated_evidence_char_ratio": 0.1125,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 15980,
+        "serialized_chars": 19115,
+        "chunks": 20,
+        "unique_files": 7,
+        "empty_chunks": 0,
+        "short_chunks": 0,
+        "truncated_chunks": 0,
+        "retrieval_seconds": 0.1287,
+        "packing_seconds": 0.0215,
+        "report_chars": 4547,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 0,
+        "budget_violations": 0
+      }
+    }
+  },
+  "lexical_scope_filtered": {
+    "test_file_candidates_dropped": 0,
+    "unmapped_symbols_dropped": 0
+  },
+  "process": {
+    "max_rss_kib": 308192,
+    "rss_kib_end": 110308
+  }
+}

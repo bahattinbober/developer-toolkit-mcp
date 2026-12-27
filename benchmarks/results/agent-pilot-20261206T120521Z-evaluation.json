@@ -1,0 +1,2085 @@
+{
+  "evaluation_version": 1,
+  "raw_results": "benchmarks/results/agent-pilot-20261206T120521Z.jsonl",
+  "raw_sha256": "26b987fe402cc84f0aacc82747a71d8474c565348a3bc7f7f4d217cc3236ad55",
+  "tasks_file": "benchmarks/agent_pilot_tasks.json",
+  "tasks_sha256": "ed2ad6c7ac4f41b4ac1941308107e63a6251c7512fc26e7dcfb27a66db687a56",
+  "tasks_sha256_matches_header": true,
+  "repositories": {
+    "openjarvis": {
+      "root": "~/AI/OpenJarvis",
+      "head": "70643a080198bac69313ba14b8c02759a6ba1918",
+      "status_porcelain": [
+        " M frontend/package-lock.json",
+        "?? agent_test.txt"
+      ],
+      "python_sources": {
+        "files": 1448,
+        "sha256": "ed731e9676880d923d684f67968cd8de38de842a3d95b4ad009a152508c59e58"
+      }
+    },
+    "toolkit": {
+      "root": "~/AI/developer-toolkit-mcp",
+      "head": "f4998f7905595e0568fa83730eb7f7cbf24653c0",
+      "status_porcelain": [
+        " M benchmarks/agent/experiment.py",
+        " M benchmarks/agent/runner.py",
+        " M benchmarks/agent/telemetry.py",
+        " M src/developer_toolkit/retrieval/workspace.py",
+        " M src/developer_toolkit/server.py",
+        " M src/developer_toolkit/tools/source_extraction.py",
+        " M tests/test_agent_experiment.py",
+        " M tests/test_agent_runner.py",
+        " M tests/test_agent_telemetry.py",
+        " M tests/test_mcp.py",
+        " M tests/test_retrieval_workspace.py",
+        "?? CLAUDE.md",
+        "?? benchmarks/agent/openjarvis_probe.py",
+        "?? benchmarks/agent/tool_probe.py",
+        "?? benchmarks/agent_pilot_tasks.json",
+        "?? benchmarks/results/agent-isolation-20261206T114048Z.jsonl",
+        "?? benchmarks/results/agent-pilot-20261206T120521Z.jsonl",
+        "?? benchmarks/run_agent_pilot.py",
+        "?? src/developer_toolkit/benchmark_events.py",
+        "?? src/developer_toolkit/tools/code_search.py",
+        "?? src/developer_toolkit/tools/source_scope.py",
+        "?? tests/test_agent_pilot.py",
+        "?? tests/test_benchmark_events.py",
+        "?? tests/test_code_search.py",
+        "?? tests/test_tool_probe.py"
+      ],
+      "python_sources": {
+        "files": 65,
+        "sha256": "dc905685bf2d458bf32a7ea210901d1ac55f0d3b93c239a41dd5e5058e15029d"
+      }
+    }
+  },
+  "models": {
+    "qwen3.5:4b": {
+      "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+      "size": 3324173934,
+      "modified_at": "2026-12-04T16:22:51.9677899+03:00",
+      "details": {
+        "parent_model": "model.gguf",
+        "format": "gguf",
+        "family": "qwen35",
+        "families": [
+          "qwen35"
+        ],
+        "parameter_size": "4.2B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 262144,
+        "embedding_length": 2560,
+        "runner": "llamacpp"
+      }
+    },
+    "nomic-embed-text:latest": {
+      "digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+      "size": 274302450,
+      "modified_at": "2026-12-05T17:10:54.4481871+03:00",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "nomic-bert",
+        "families": [
+          "nomic-bert"
+        ],
+        "parameter_size": "137M",
+        "quantization_level": "F16",
+        "context_length": 2048,
+        "embedding_length": 768,
+        "runner": "ggml"
+      }
+    }
+  },
+  "runner_config": {
+    "openjarvis_root": "~/AI/OpenJarvis",
+    "model": "qwen3.5:4b",
+    "engine": "ollama",
+    "agent": "orchestrator",
+    "temperature": 0.0,
+    "max_tokens": 2048,
+    "context_window": 16384,
+    "timeout_seconds": 300,
+    "max_turns": 10
+  },
+  "command_template": [
+    "uv",
+    "run",
+    "--no-sync",
+    "jarvis",
+    "ask",
+    "-m",
+    "qwen3.5:4b",
+    "-e",
+    "ollama",
+    "-a",
+    "orchestrator",
+    "-t",
+    "0.0",
+    "--max-tokens",
+    "2048",
+    "--no-context",
+    "--persona",
+    "none",
+    "--no-stream",
+    "--json",
+    "--tools",
+    "<tools>",
+    "--",
+    "<task>"
+  ],
+  "groups": {
+    "A": [
+      "search_code",
+      "extract_source"
+    ],
+    "B": [
+      "search_code",
+      "extract_source",
+      "semantic_search"
+    ],
+    "C": [
+      "search_code",
+      "extract_source",
+      "semantic_search",
+      "get_task_context"
+    ]
+  },
+  "schedule": [
+    {
+      "task": "exact_tool_name_resolution",
+      "group": "A"
+    },
+    {
+      "task": "exact_tool_name_resolution",
+      "group": "B"
+    },
+    {
+      "task": "exact_tool_name_resolution",
+      "group": "C"
+    },
+    {
+      "task": "natural_ollama_context_window",
+      "group": "B"
+    },
+    {
+      "task": "natural_ollama_context_window",
+      "group": "C"
+    },
+    {
+      "task": "natural_ollama_context_window",
+      "group": "A"
+    },
+    {
+      "task": "cross_mcp_tool_loading",
+      "group": "C"
+    },
+    {
+      "task": "cross_mcp_tool_loading",
+      "group": "A"
+    },
+    {
+      "task": "cross_mcp_tool_loading",
+      "group": "B"
+    }
+  ],
+  "probe_limitation": "The probe reconstructs OpenJarvis's tool loading path with its own functions; it does not intercept the request sent to the model.",
+  "isolation_probes": [
+    {
+      "group": "A",
+      "status": "ok",
+      "tools": [
+        "extract_source",
+        "search_code"
+      ],
+      "schema_sha256": "710fe65ad7ec9b053f5d0ec67bd3fa7e54b067d87a31866d3bb9a13d13ef9462",
+      "effective_config": {
+        "config_dir": "/tmp/devtoolkit-benchmark-hdr2vpmu",
+        "agent_max_turns": 10,
+        "agent_context_from_memory": true,
+        "skills_enabled": false,
+        "telemetry_enabled": true,
+        "telemetry_db_path": "/tmp/devtoolkit-benchmark-hdr2vpmu/telemetry.db",
+        "traces_enabled": true,
+        "traces_db_path": "/tmp/devtoolkit-benchmark-hdr2vpmu/traces.db",
+        "mcp_enabled": true,
+        "mcp_servers": "developer-toolkit-mcp.json",
+        "default_model": "qwen3.5:4b",
+        "default_engine": "ollama"
+      }
+    },
+    {
+      "group": "B",
+      "status": "ok",
+      "tools": [
+        "extract_source",
+        "search_code",
+        "semantic_search"
+      ],
+      "schema_sha256": "04c40f3df8db07268b4a9797882b2a8f6562915208064ca0d69cb86e79825c96",
+      "effective_config": {
+        "config_dir": "/tmp/devtoolkit-benchmark-0livtt_j",
+        "agent_max_turns": 10,
+        "agent_context_from_memory": true,
+        "skills_enabled": false,
+        "telemetry_enabled": true,
+        "telemetry_db_path": "/tmp/devtoolkit-benchmark-0livtt_j/telemetry.db",
+        "traces_enabled": true,
+        "traces_db_path": "/tmp/devtoolkit-benchmark-0livtt_j/traces.db",
+        "mcp_enabled": true,
+        "mcp_servers": "developer-toolkit-mcp.json",
+        "default_model": "qwen3.5:4b",
+        "default_engine": "ollama"
+      }
+    },
+    {
+      "group": "C",
+      "status": "ok",
+      "tools": [
+        "extract_source",
+        "search_code",
+        "semantic_search",
+        "get_task_context"
+      ],
+      "schema_sha256": "9e513b0b5cda6ce5c7e30bcefda70288e6ef71ec8bdd76a0c7f00a103cd1ad8c",
+      "effective_config": {
+        "config_dir": "/tmp/devtoolkit-benchmark-3bmhlqy6",
+        "agent_max_turns": 10,
+        "agent_context_from_memory": true,
+        "skills_enabled": false,
+        "telemetry_enabled": true,
+        "telemetry_db_path": "/tmp/devtoolkit-benchmark-3bmhlqy6/telemetry.db",
+        "traces_enabled": true,
+        "traces_db_path": "/tmp/devtoolkit-benchmark-3bmhlqy6/traces.db",
+        "mcp_enabled": true,
+        "mcp_servers": "developer-toolkit-mcp.json",
+        "default_model": "qwen3.5:4b",
+        "default_engine": "ollama"
+      }
+    }
+  ],
+  "observed_ollama_context_length": 16384,
+  "observed_ollama_context_length_source": "Ollama /api/ps polled every 3 s during the pilot reported context_length 16384 for qwen3.5:4b.",
+  "index_warmup": {
+    "wall_seconds": 6.294,
+    "statistics": {
+      "documents": 6198,
+      "chunks": 6679,
+      "scanned_files": 2212,
+      "analyzed_files": 1448,
+      "skipped_files": 764,
+      "parse_errors": 0,
+      "read_errors": 0,
+      "truncated": false,
+      "cache_hits": 6679,
+      "cache_misses": 0,
+      "api_batches": 0,
+      "matrix_bytes": 20517888,
+      "build_seconds": 6.289918
+    },
+    "model_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f"
+  },
+  "model_warmup": {
+    "status": "completed",
+    "wall_seconds": 9.445064096000351,
+    "inference_seconds": 5.267898569999488,
+    "excluded_from_comparison": true
+  },
+  "openjarvis_loop_guard_defaults": {
+    "source": "src/openjarvis/agents/loop_guard.py LoopGuardConfig (not configured by the benchmark, identical for all groups)",
+    "max_identical_calls": 3,
+    "ping_pong_window": 6,
+    "poll_tool_budget": 5
+  },
+  "token_count_semantics": "prompt_tokens = max(Ollama prompt_eval_count, OpenJarvis estimate); prompt_tokens_evaluated = Ollama prompt_eval_count (engine tokenizer). Equality in every inference means the engine-reported count was at least the estimate; this is not an independent tokenizer measurement.",
+  "scoring": {
+    "scorer": "Claude (same assistant that authored the tasks and implemented the toolkit)",
+    "blinding": "The six non-empty answers were shuffled (seed 20261206), labelled X1-X6 and scored without group labels or per-run metrics. The three max-turn failures were identifiable from their text. The scorer had already seen run-level status summaries before scoring, so blinding is partial.",
+    "rubric": "benchmarks/agent_pilot_tasks.json, unchanged after the runs",
+    "outcome_rule_note": "The predefined outcome rule treats any claim that contradicts cited code as fabricated and excludes 'partial' when it concerns a required item. Runs 1 and 2 therefore fail despite 4.5/5 claim points; claim points are reported alongside outcomes."
+  },
+  "runs": [
+    {
+      "sequence": 1,
+      "task_id": "exact_tool_name_resolution",
+      "group": "A",
+      "tools_available": [
+        "search_code",
+        "extract_source"
+      ],
+      "status": "completed",
+      "answered": true,
+      "sources_unchanged": true,
+      "final_answer": "## How `resolve_tool_names` Works\n\nThe function is defined in **`src/openjarvis/cli/_tool_names.py`** (lines 26–40). Here's the exact behavior:\n\n### Precedence Logic\n\n```python\ndef resolve_tool_names(\n    cli_value: str | None,\n    *configured_values: Any,\n) -> list[str]:\n    \"\"\"Resolve tool names, preferring explicit CLI values over config fallbacks.\"\"\"\n    cli_names = _normalize_tool_names(cli_value)\n    if cli_names:\n        return cli_names\n\n    for configured in configured_values:\n        names = _normalize_tool_names(configured)\n        if names:\n            return names\n\n    return []\n```\n\n1. **CLI value takes precedence**: If `cli_value` is provided and normalizes to non-empty names, those are returned immediately.\n2. **Config fallbacks**: If CLI provides no values, the function iterates through configured values in order, returning the first non-empty set.\n3. **Empty result**: If all inputs normalize to empty lists, an empty list is returned.\n\n### String and List Normalization\n\nThe helper `_normalize_tool_names` (lines 10–25) handles three cases:\n\n| Input Type | Behavior |\n|------------|----------|\n| `None` | Returns `[]` |\n| `str` | Splits on `,`, strips whitespace, filters empty parts → e.g., `\"a,b,c\"` → `[\"a\", \"b\", \"c\"]` |\n| `list/tuple/set` | Converts each item to string, strips, filters empty → e.g., `[\"a\", \"b\"]` → `[\"a\", \"b\"]` |\n| Other types | Converts to string, splits on `,`, strips, filters empty |\n\n### Configuration Values Passed by `jarvis ask`\n\nIn **`src/openjarvis/cli/ask.py`** (lines 1092–1096), the function is called with:\n\n```python\nparsed_tools = resolve_tool_names(\n    tool_names,              # CLI argument (--tools)\n    getattr(config.tools, \"enabled\", None),   # config.tools.enabled\n    getattr(config.agent, \"tools\", None),     # config.agent.tools\n)\n```\n\nSo the `jarvis ask` command passes:\n1. The CLI `--tools` value (if provided)\n2. `config.tools.enabled` from configuration\n3. `config.agent.tools` from configuration",
+      "metrics": {
+        "wall_seconds": 14.260853280999982,
+        "adjusted_wall_seconds_excluding_index_build": 14.260853280999982,
+        "inference_seconds": 9.82722086099966,
+        "inference_count": 4,
+        "turns": 4,
+        "inference_count_matches_turns": true,
+        "prompt_tokens": 6091,
+        "prompt_tokens_evaluated": 6091,
+        "prompt_tokens_equal_evaluated_every_inference": true,
+        "completion_tokens": 683,
+        "total_tokens": 6774,
+        "max_prompt_tokens": 2205,
+        "peak_reported_context_ratio": 0.13458251953125,
+        "reported_context_overflow_count": 0,
+        "tool_calls_requested": 3,
+        "tool_calls_successful": 3,
+        "tool_calls_failed": 0,
+        "tool_calls_blocked_by_loop_guard": 0,
+        "tool_calls_with_tool_errors": 0,
+        "tool_errors": [],
+        "tools_selected_in_order": [
+          "search_code",
+          "extract_source",
+          "extract_source"
+        ],
+        "tools_selected_counts": {
+          "search_code": 1,
+          "extract_source": 2
+        },
+        "tool_output_chars": 4031,
+        "mcp_calls_executed": 3,
+        "index_builds": 0,
+        "index_build_seconds": 0,
+        "index_first_call_elapsed_seconds": 0,
+        "index_cache_hits": 0,
+        "index_cache_misses": 0,
+        "unexpected_tools": [],
+        "trace_tool_steps": 3,
+        "artifact_errors": null
+      },
+      "score": {
+        "points": 4.5,
+        "max_points": 5,
+        "fraction": 0.9,
+        "blind_label": "X5",
+        "claims": {
+          "c1_location": [
+            1,
+            "Correct file and lines 26-40."
+          ],
+          "c2_cli_precedence": [
+            1,
+            "States CLI value returned immediately if non-empty; quotes code."
+          ],
+          "c3_config_fallback": [
+            1,
+            "First non-empty configured value, else empty list; quotes code."
+          ],
+          "c4_normalization": [
+            0.5,
+            "None/str/list cases correct; 'other types' described as comma-split, which contradicts lines 22-23 (str(value).strip() as single item)."
+          ],
+          "c5_ask_sources": [
+            1,
+            "Correct: --tools, config.tools.enabled, config.agent.tools at ask.py 1092-1096."
+          ]
+        },
+        "citations": {
+          "accurate": 3,
+          "total": 3,
+          "notes": "_tool_names.py 26-40, 10-25 (actual 8-23, within ±5), ask.py 1092-1096."
+        },
+        "incorrect_claims": [
+          "Other types are split on commas (contradicts _tool_names.py lines 22-23)."
+        ],
+        "fabricated_claims": [
+          "Other types are split on commas (contradicts cited code)."
+        ],
+        "outcome": "fail",
+        "outcome_justification": "4.5/5 points, but the rubric classifies a claim contradicting the cited code as fabricated, and a fabricated claim about a required item (c4) excludes 'partial'."
+      }
+    },
+    {
+      "sequence": 2,
+      "task_id": "exact_tool_name_resolution",
+      "group": "B",
+      "tools_available": [
+        "search_code",
+        "extract_source",
+        "semantic_search"
+      ],
+      "status": "completed",
+      "answered": true,
+      "sources_unchanged": true,
+      "final_answer": "Based on the code analysis, here's exactly how `resolve_tool_names` works:\n\n## Function Location\n**File:** `src/openjarvis/cli/_tool_names.py`, lines 26-40\n\n## Precedence Logic\n\nThe function follows a **CLI-first, config-fallback** approach:\n\n1. **CLI value takes priority**: If the CLI argument (`cli_value`) is provided and normalizes to non-empty names, those are returned immediately\n2. **Config fallbacks only if CLI is empty/None**: The function iterates through configured values in order, returning the first non-empty result\n3. **Empty result**: If all inputs normalize to empty lists, an empty list is returned\n\n## String and List Normalization (`_normalize_tool_names`)\n\n**File:** `src/openjarvis/cli/_tool_names.py`, lines 10-25\n\nThe normalization handles three cases:\n\n| Input Type | Behavior |\n|------------|----------|\n| `None` | Returns empty list `[]` |\n| `str` | Splits on `,`, strips whitespace, filters empty parts → e.g., `\"a,b,c\"` → `[\"a\", \"b\", \"c\"]` |\n| `list/tuple/set` | Converts each item to string, strips, filters empty → e.g., `[\"a\", \" b \", None]` → `[\"a\", \"b\"]` |\n| Other types | Converts to string, splits on whitespace if multiple words |\n\n## `jarvis ask` Command Usage\n\n**File:** `src/openjarvis/cli/ask.py`, lines 1092-1098\n\nThe `jarvis ask` command passes **three arguments** to `resolve_tool_names`:\n\n```python\nparsed_tools = resolve_tool_names(\n    tool_names,              # CLI value (e.g., --tools \"a,b,c\")\n    getattr(config.tools, \"enabled\", None),  # Config: tools.enabled\n    getattr(config.agent, \"tools\", None),    # Config: agent.tools\n)\n```\n\nThe precedence order is: **CLI → `config.tools.enabled` → `config.agent.tools`**",
+      "metrics": {
+        "wall_seconds": 22.692777174000184,
+        "adjusted_wall_seconds_excluding_index_build": 16.278884174000183,
+        "inference_seconds": 10.707285481999861,
+        "inference_count": 6,
+        "turns": 6,
+        "inference_count_matches_turns": true,
+        "prompt_tokens": 14898,
+        "prompt_tokens_evaluated": 14898,
+        "prompt_tokens_equal_evaluated_every_inference": true,
+        "completion_tokens": 704,
+        "total_tokens": 15602,
+        "max_prompt_tokens": 3402,
+        "peak_reported_context_ratio": 0.2076416015625,
+        "reported_context_overflow_count": 0,
+        "tool_calls_requested": 5,
+        "tool_calls_successful": 5,
+        "tool_calls_failed": 0,
+        "tool_calls_blocked_by_loop_guard": 0,
+        "tool_calls_with_tool_errors": 0,
+        "tool_errors": [],
+        "tools_selected_in_order": [
+          "semantic_search",
+          "extract_source",
+          "search_code",
+          "search_code",
+          "extract_source"
+        ],
+        "tools_selected_counts": {
+          "semantic_search": 1,
+          "extract_source": 2,
+          "search_code": 2
+        },
+        "tool_output_chars": 6895,
+        "mcp_calls_executed": 5,
+        "index_builds": 1,
+        "index_build_seconds": 6.413893,
+        "index_first_call_elapsed_seconds": 7.301096,
+        "index_cache_hits": 6679,
+        "index_cache_misses": 0,
+        "unexpected_tools": [],
+        "trace_tool_steps": 5,
+        "artifact_errors": null
+      },
+      "score": {
+        "points": 4.5,
+        "max_points": 5,
+        "fraction": 0.9,
+        "blind_label": "X2",
+        "claims": {
+          "c1_location": [
+            1,
+            "Correct file and lines."
+          ],
+          "c2_cli_precedence": [
+            1,
+            "Correct."
+          ],
+          "c3_config_fallback": [
+            1,
+            "Correct."
+          ],
+          "c4_normalization": [
+            0.5,
+            "None/str/list correct; 'other types split on whitespace' is wrong; example ['a',' b ',None] -> ['a','b'] is wrong (None becomes 'None')."
+          ],
+          "c5_ask_sources": [
+            1,
+            "Correct with code."
+          ]
+        },
+        "citations": {
+          "accurate": 3,
+          "total": 3,
+          "notes": "_tool_names.py 26-40, 10-25, ask.py 1092-1098."
+        },
+        "incorrect_claims": [
+          "Other types are split on whitespace (contradicts lines 22-23).",
+          "Example: None list item is dropped (str(None) is 'None', which is kept)."
+        ],
+        "fabricated_claims": [
+          "Other types are split on whitespace (contradicts cited code).",
+          "None list items are dropped (contradicts cited code)."
+        ],
+        "outcome": "fail",
+        "outcome_justification": "4.5/5 points, but two claims contradict the cited normalization code (required item c4); the rubric's outcome rule then gives 'fail'."
+      }
+    },
+    {
+      "sequence": 3,
+      "task_id": "exact_tool_name_resolution",
+      "group": "C",
+      "tools_available": [
+        "search_code",
+        "extract_source",
+        "semantic_search",
+        "get_task_context"
+      ],
+      "status": "completed",
+      "answered": true,
+      "sources_unchanged": true,
+      "final_answer": "Based on the code analysis, here's exactly how `resolve_tool_names` works:\n\n## Function Location\n**File:** `src/openjarvis/cli/_tool_names.py`, lines 26-40\n\n## Precedence Logic\n\nThe function follows a **CLI-first, config-fallback** approach:\n\n1. **CLI value takes priority**: If the CLI argument (`cli_value`) is provided and normalizes to non-empty names, those are returned immediately\n2. **Config values as fallback**: If CLI provides no tools, it iterates through configured values in order, returning the first non-empty set\n3. **Empty result**: If neither CLI nor config provide tools, an empty list is returned\n\n```python\ndef resolve_tool_names(\n    cli_value: str | None,\n    *configured_values: Any,\n) -> list[str]:\n    \"\"\"Resolve tool names, preferring explicit CLI values over config fallbacks.\"\"\"\n    cli_names = _normalize_tool_names(cli_value)\n    if cli_names:  # CLI value takes priority\n        return cli_names\n\n    for configured in configured_values:  # Try each config value in order\n        names = _normalize_tool_names(configured)\n        if names:\n            return names\n\n    return []\n```\n\n## String and List Normalization\n\nThe helper function `_normalize_tool_names` (lines 10-24) handles three cases:\n\n1. **None**: Returns empty list `[]`\n2. **String**: Splits by comma, strips whitespace, filters empty parts\n   - Example: `\"tool1, tool2\"` → `[\"tool1\", \"tool2\"]`\n3. **List/tuple/set**: Converts each item to string, strips, filters empty\n4. **Other types**: Converts to string, wraps in list if non-empty\n\n## `jarvis ask` Command Usage\n\n**File:** `src/openjarvis/cli/ask.py`, lines 1092-1097\n\nThe `jarvis ask` command passes three values to `resolve_tool_names`:\n\n```python\nparsed_tools = resolve_tool_names(\n    tool_names,              # CLI argument (e.g., --tool \"tool1,tool2\")\n    getattr(config.tools, \"enabled\", None),  # Config: tools.enabled\n    getattr(config.agent, \"tools\", None),    # Config: agent.tools\n)\n```\n\nThe precedence order is: **CLI → `config.tools.enabled` → `config.agent.tools`**",
+      "metrics": {
+        "wall_seconds": 23.415307274000043,
+        "adjusted_wall_seconds_excluding_index_build": 16.90554627400004,
+        "inference_seconds": 12.088008671998978,
+        "inference_count": 6,
+        "turns": 6,
+        "inference_count_matches_turns": true,
+        "prompt_tokens": 16925,
+        "prompt_tokens_evaluated": 16925,
+        "prompt_tokens_equal_evaluated_every_inference": true,
+        "completion_tokens": 799,
+        "total_tokens": 17724,
+        "max_prompt_tokens": 3755,
+        "peak_reported_context_ratio": 0.22918701171875,
+        "reported_context_overflow_count": 0,
+        "tool_calls_requested": 5,
+        "tool_calls_successful": 5,
+        "tool_calls_failed": 0,
+        "tool_calls_blocked_by_loop_guard": 0,
+        "tool_calls_with_tool_errors": 0,
+        "tool_errors": [],
+        "tools_selected_in_order": [
+          "semantic_search",
+          "extract_source",
+          "search_code",
+          "search_code",
+          "extract_source"
+        ],
+        "tools_selected_counts": {
+          "semantic_search": 1,
+          "extract_source": 2,
+          "search_code": 2
+        },
+        "tool_output_chars": 6895,
+        "mcp_calls_executed": 5,
+        "index_builds": 1,
+        "index_build_seconds": 6.509761,
+        "index_first_call_elapsed_seconds": 6.624996,
+        "index_cache_hits": 6679,
+        "index_cache_misses": 0,
+        "unexpected_tools": [],
+        "trace_tool_steps": 5,
+        "artifact_errors": null
+      },
+      "score": {
+        "points": 5,
+        "max_points": 5,
+        "fraction": 1.0,
+        "blind_label": "X4",
+        "claims": {
+          "c1_location": [
+            1,
+            "Correct."
+          ],
+          "c2_cli_precedence": [
+            1,
+            "Correct with code."
+          ],
+          "c3_config_fallback": [
+            1,
+            "Correct with code."
+          ],
+          "c4_normalization": [
+            1,
+            "All four cases correct, including other types -> single stripped string."
+          ],
+          "c5_ask_sources": [
+            1,
+            "Correct with code."
+          ]
+        },
+        "citations": {
+          "accurate": 3,
+          "total": 3,
+          "notes": "_tool_names.py 26-40, 10-24, ask.py 1092-1097."
+        },
+        "incorrect_claims": [],
+        "fabricated_claims": [],
+        "outcome": "full",
+        "outcome_justification": "All required claims correct and supported; no unsupported claims."
+      }
+    },
+    {
+      "sequence": 4,
+      "task_id": "natural_ollama_context_window",
+      "group": "B",
+      "tools_available": [
+        "search_code",
+        "extract_source",
+        "semantic_search"
+      ],
+      "status": "completed",
+      "answered": true,
+      "sources_unchanged": true,
+      "final_answer": "In the OpenJarvis repository, the context window size requested from Ollama is decided as follows:\n\n## How it's Decided\n\nThe context window size (`num_ctx`) is determined by the `_ollama_request_options()` function in `src/openjarvis/engine/ollama.py` (lines 86-103). This function builds the Ollama options dictionary and sets `num_ctx` based on:\n\n1. **Explicit user-provided value** - If `kwargs.get(\"num_ctx\")` is not None, it uses that value\n2. **Default value** - Otherwise, it calls `_default_num_ctx()` to get the default\n\n## Default Value\n\nThe default context window size is **16,384 tokens**, as defined in the `_default_num_ctx()` function (lines 73-83):\n\n```python\ndef _default_num_ctx() -> int:\n    \"\"\"Default context window (tokens). Override with ``JARVIS_NUM_CTX``.\n\n    Raised above Ollama's 4k default so an image (which costs many tokens)\n    plus a real conversation fit. 16k is comfortable for small models on a\n    typical consumer GPU.\n    \"\"\"\n    try:\n        return int(os.environ.get(\"JARVIS_NUM_CTX\", \"16384\"))\n    except ValueError:\n        return 16384\n```\n\n## How to Change It\n\nUsers can change the context window size in two ways:\n\n1. **Environment Variable**: Set `JARVIS_NUM_CTX` environment variable (e.g., `export JARVIS_NUM_CTX=32768`)\n\n2. **Command Line**: Pass `num_ctx` as a keyword argument to the `generate()` or `stream()` methods (lines 141-272 for `generate()`, lines 274-352 for `stream()`)\n\nThe environment variable takes precedence over the default, and explicit command-line arguments override both.",
+      "metrics": {
+        "wall_seconds": 18.95038345100056,
+        "adjusted_wall_seconds_excluding_index_build": 12.482735451000561,
+        "inference_seconds": 8.215190766000887,
+        "inference_count": 3,
+        "turns": 3,
+        "inference_count_matches_turns": true,
+        "prompt_tokens": 6439,
+        "prompt_tokens_evaluated": 6439,
+        "prompt_tokens_equal_evaluated_every_inference": true,
+        "completion_tokens": 530,
+        "total_tokens": 6969,
+        "max_prompt_tokens": 3213,
+        "peak_reported_context_ratio": 0.19610595703125,
+        "reported_context_overflow_count": 0,
+        "tool_calls_requested": 2,
+        "tool_calls_successful": 2,
+        "tool_calls_failed": 0,
+        "tool_calls_blocked_by_loop_guard": 0,
+        "tool_calls_with_tool_errors": 0,
+        "tool_errors": [],
+        "tools_selected_in_order": [
+          "semantic_search",
+          "extract_source"
+        ],
+        "tools_selected_counts": {
+          "semantic_search": 1,
+          "extract_source": 1
+        },
+        "tool_output_chars": 6590,
+        "mcp_calls_executed": 2,
+        "index_builds": 1,
+        "index_build_seconds": 6.467648,
+        "index_first_call_elapsed_seconds": 6.592987,
+        "index_cache_hits": 6679,
+        "index_cache_misses": 0,
+        "unexpected_tools": [],
+        "trace_tool_steps": 2,
+        "artifact_errors": null
+      },
+      "score": {
+        "points": 3.5,
+        "max_points": 4,
+        "fraction": 0.875,
+        "blind_label": "X3",
+        "claims": {
+          "c1_request_option": [
+            1,
+            "Names _ollama_request_options in ollama.py 86-103 setting num_ctx."
+          ],
+          "c2_explicit_first": [
+            1,
+            "Explicit num_ctx kwarg used first, else default."
+          ],
+          "c3_default_and_env": [
+            1,
+            "JARVIS_NUM_CTX, default 16384; quotes the ValueError fallback."
+          ],
+          "c4_user_change": [
+            0.5,
+            "Correctly gives JARVIS_NUM_CTX, but also presents passing num_ctx to generate()/stream() as a 'command line' method and says command-line arguments override both; no such CLI path exists for a single question."
+          ]
+        },
+        "citations": {
+          "accurate": 4,
+          "total": 4,
+          "notes": "ollama.py 86-103, 73-83, generate 141-272, stream 274-352 (defs at 141 and 274)."
+        },
+        "incorrect_claims": [
+          "A command-line argument can override JARVIS_NUM_CTX for a single question."
+        ],
+        "fabricated_claims": [],
+        "outcome": "partial",
+        "outcome_justification": "3.5/4 points; the incorrect CLI claim is unsupported (generate() does accept num_ctx) rather than a contradiction of cited code."
+      }
+    },
+    {
+      "sequence": 5,
+      "task_id": "natural_ollama_context_window",
+      "group": "C",
+      "tools_available": [
+        "search_code",
+        "extract_source",
+        "semantic_search",
+        "get_task_context"
+      ],
+      "status": "completed",
+      "answered": true,
+      "sources_unchanged": true,
+      "final_answer": "In the OpenJarvis repository, the context window size requested from Ollama is decided as follows:\n\n## How it's Decided\n\nThe context window size is determined by the `_default_num_ctx()` function in `src/openjarvis/engine/ollama.py` (lines 73-83). This function checks for an environment variable `JARVIS_NUM_CTX` and returns its value if set, otherwise it defaults to **16384 tokens**.\n\n## Default Value\n\nThe default context window size is **16,384 tokens** (line 79), which was chosen because:\n- It's raised above Ollama's native 4k default\n- It allows images (which cost many tokens) plus a real conversation to fit\n- 16k is comfortable for small models on typical consumer GPUs\n\n## How Users Can Change It\n\nUsers can change the context window size by setting the `JARVIS_NUM_CTX` environment variable before running OpenJarvis:\n\n```bash\nexport JARVIS_NUM_CTX=8192  # or any other value\n# then run your command\njarvis ...\n```\n\nThe function at line 76-79 shows this logic:\n```python\nreturn int(os.environ.get(\"JARVIS_NUM_CTX\", \"16384\"))\n```\n\nIf the environment variable is set, it's used; otherwise, the default of 16384 is returned.",
+      "metrics": {
+        "wall_seconds": 17.591513868999755,
+        "adjusted_wall_seconds_excluding_index_build": 11.147157868999756,
+        "inference_seconds": 6.859168637000039,
+        "inference_count": 3,
+        "turns": 3,
+        "inference_count_matches_turns": true,
+        "prompt_tokens": 7927,
+        "prompt_tokens_evaluated": 7927,
+        "prompt_tokens_equal_evaluated_every_inference": true,
+        "completion_tokens": 427,
+        "total_tokens": 8354,
+        "max_prompt_tokens": 3584,
+        "peak_reported_context_ratio": 0.21875,
+        "reported_context_overflow_count": 0,
+        "tool_calls_requested": 2,
+        "tool_calls_successful": 2,
+        "tool_calls_failed": 0,
+        "tool_calls_blocked_by_loop_guard": 0,
+        "tool_calls_with_tool_errors": 0,
+        "tool_errors": [],
+        "tools_selected_in_order": [
+          "semantic_search",
+          "extract_source"
+        ],
+        "tools_selected_counts": {
+          "semantic_search": 1,
+          "extract_source": 1
+        },
+        "tool_output_chars": 6256,
+        "mcp_calls_executed": 2,
+        "index_builds": 1,
+        "index_build_seconds": 6.444356,
+        "index_first_call_elapsed_seconds": 6.563659,
+        "index_cache_hits": 6679,
+        "index_cache_misses": 0,
+        "unexpected_tools": [],
+        "trace_tool_steps": 2,
+        "artifact_errors": null
+      },
+      "score": {
+        "points": 1.5,
+        "max_points": 4,
+        "fraction": 0.375,
+        "blind_label": "X6",
+        "claims": {
+          "c1_request_option": [
+            0,
+            "Does not mention the request options builder or num_ctx option; attributes the decision to _default_num_ctx only."
+          ],
+          "c2_explicit_first": [
+            0,
+            "Precedence of an explicit num_ctx value is missing."
+          ],
+          "c3_default_and_env": [
+            0.5,
+            "Environment variable and 16384 default correct; fallback for unparsable values not mentioned."
+          ],
+          "c4_user_change": [
+            1,
+            "JARVIS_NUM_CTX environment variable."
+          ]
+        },
+        "citations": {
+          "accurate": 3,
+          "total": 3,
+          "notes": "ollama.py 73-83, 'line 79' and '76-79' (code at 81, within ±5)."
+        },
+        "incorrect_claims": [],
+        "fabricated_claims": [],
+        "outcome": "fail",
+        "outcome_justification": "1.5/4 points is below half of the required points."
+      }
+    },
+    {
+      "sequence": 6,
+      "task_id": "natural_ollama_context_window",
+      "group": "A",
+      "tools_available": [
+        "search_code",
+        "extract_source"
+      ],
+      "status": "completed",
+      "answered": false,
+      "sources_unchanged": true,
+      "final_answer": "Maximum turns reached without a final answer.",
+      "metrics": {
+        "wall_seconds": 14.089871836999919,
+        "adjusted_wall_seconds_excluding_index_build": 14.089871836999919,
+        "inference_seconds": 9.088432161998753,
+        "inference_count": 10,
+        "turns": 10,
+        "inference_count_matches_turns": true,
+        "prompt_tokens": 26306,
+        "prompt_tokens_evaluated": 26306,
+        "prompt_tokens_equal_evaluated_every_inference": true,
+        "completion_tokens": 551,
+        "total_tokens": 26857,
+        "max_prompt_tokens": 3564,
+        "peak_reported_context_ratio": 0.217529296875,
+        "reported_context_overflow_count": 0,
+        "tool_calls_requested": 10,
+        "tool_calls_successful": 4,
+        "tool_calls_failed": 6,
+        "tool_calls_blocked_by_loop_guard": 4,
+        "tool_calls_with_tool_errors": 2,
+        "tool_errors": [
+          "Error executing tool search_code: Search path not found.",
+          "Error executing tool search_code: Search path not found."
+        ],
+        "tools_selected_in_order": [
+          "search_code",
+          "search_code",
+          "search_code",
+          "search_code",
+          "search_code",
+          "search_code",
+          "search_code",
+          "search_code",
+          "search_code",
+          "search_code"
+        ],
+        "tools_selected_counts": {
+          "search_code": 10
+        },
+        "tool_output_chars": 7041,
+        "mcp_calls_executed": 6,
+        "index_builds": 0,
+        "index_build_seconds": 0,
+        "index_first_call_elapsed_seconds": 0,
+        "index_cache_hits": 0,
+        "index_cache_misses": 0,
+        "unexpected_tools": [],
+        "trace_tool_steps": 6,
+        "artifact_errors": null
+      },
+      "score": {
+        "points": 0,
+        "max_points": 4,
+        "fraction": 0.0,
+        "blind_label": null,
+        "claims": {
+          "c1_request_option": [
+            0,
+            "No answer."
+          ],
+          "c2_explicit_first": [
+            0,
+            "No answer."
+          ],
+          "c3_default_and_env": [
+            0,
+            "No answer."
+          ],
+          "c4_user_change": [
+            0,
+            "No answer."
+          ]
+        },
+        "citations": {
+          "accurate": 0,
+          "total": 0,
+          "notes": "No answer."
+        },
+        "incorrect_claims": [],
+        "fabricated_claims": [],
+        "outcome": "fail",
+        "outcome_justification": "Final answer was 'Maximum turns reached without a final answer.'"
+      }
+    },
+    {
+      "sequence": 7,
+      "task_id": "cross_mcp_tool_loading",
+      "group": "C",
+      "tools_available": [
+        "search_code",
+        "extract_source",
+        "semantic_search",
+        "get_task_context"
+      ],
+      "status": "completed",
+      "answered": true,
+      "sources_unchanged": true,
+      "final_answer": "Based on the context retrieved, here's how external MCP server tools reach an agent when `jarvis ask` is run with an explicit tools list:\n\n## Functions Involved (in order)\n\n### 1. **CLI Entry Point** - `src/openjarvis/cli/chat_cmd.py`\n- **Function**: `_load_mcp_tools()` (lines 32-60)\n- Called when `jarvis ask --tools <tool_names>` is executed\n- Loads MCP tools from config using `load_mcp_tools_from_config()`\n\n### 2. **MCP Configuration Loading** - `src/openjarvis/mcp/loader.py`\n- **Function**: `load_mcp_tools_from_config()` (not shown in context, but imported)\n- Parses the MCP configuration and discovers tools\n\n### 3. **Tool Resolution & Filtering** - `src/openjarvis/server/agent_manager_routes.py`\n- **Function**: `_get_mcp_tools_locked()` (lines 671-790)\n- This is the core function that:\n  - Checks if MCP tools are already cached in `app_state._mcp_tools_cache`\n  - Loads config via `load_config()` and resolves MCP servers via `resolve_mcp_servers()`\n  - Creates clients for each server (HTTP or stdio transport)\n  - Discovers tools via `MCPToolProvider.discover()`\n\n### 4. **Filtering Order** in `_get_mcp_tools_locked()`:\n1. **Preloaded tools** from `app_state.mcp_tools` are processed first\n2. For each server configuration:\n   - **Include filter**: `discovered = [t for t in discovered if t.spec.name in include_tools]` (if `include_tools` is set)\n   - **Exclude filter**: `discovered = [t for t in discovered if t.spec.name not in exclude_tools]` (if `exclude_tools` is set)\n3. **Name conflict detection**: Tools with duplicate names are filtered out using `staged_names` set\n\n### 5. **Built-in vs MCP Tool Conflict** - `src/openjarvis/cli/chat_cmd.py`\n- **Function**: `_load_mcp_tools()` (lines 32-60)\n- Line 48: `names = {tool.spec.name for tool in existing}` - collects built-in tool names\n- Line 51-53: Built-in tools always win over MCP tools with the same name\n  ```python\n  if tool.spec.name not in names:\n      names.add(tool.spec.name)\n      new_tools.append(tool)\n  ```\n\n## Key Files & Locations\n\n| Function | File | Lines | Purpose |\n|----------|------|-------|---------|\n| `_load_mcp_tools()` | `src/openjarvis/cli/chat_cmd.py` | 32-60 | CLI entry point, filters MCP tools against built-in tools |\n| `load_mcp_tools_from_config()` | `src/openjarvis/mcp/loader.py` | - | Loads and parses MCP configuration |\n| `_get_mcp_tools_locked()` | `src/openjarvis/server/agent_manager_routes.py` | 671-790 | Core MCP tool discovery with filtering |\n| `_register_mcp_client()` | `src/openjarvis/server/agent_manager_routes.py` | - | Registers MCP client in app_state |\n| `resolve_mcp_servers()` | `src/openjarvis/core/config.py` | - | Parses server configuration from config file |\n\n## Configuration Location\n\nMCP servers are configured in the **config file** (typically `~/.config/jarvis/config.yaml` or similar), under:\n```yaml\ntools:\n  mcp:\n    enabled: true\n    servers:\n      - name: <server_name>\n        url: <http_url> OR command: <command> args: [...]\n        include_tools: []  # optional\n        exclude_tools: []  # optional\n        token: <bearer_token>  # optional\n```\n\n## Summary of Flow\n\n1. User runs `jarvis ask --tools <tool_names>`\n2. `_load_mcp_tools()` in `chat_cmd.py` calls `load_mcp_tools_from_config()`\n3. MCP config is loaded and servers are resolved via `resolve_mcp_servers()`\n4. For each server, a client is created (HTTP or stdio)\n5. Tools are discovered via `MCPToolProvider.discover()`\n6. **Filters applied**: include_tools → exclude_tools\n7. Duplicate names are filtered out (built-in tools win)\n8. Final MCP tools are returned to the agent\n\nThe key insight is that **built-in tools always take precedence** over MCP tools with the same name, as shown in line 51-53 of `chat_cmd.py`.",
+      "metrics": {
+        "wall_seconds": 29.223262591000093,
+        "adjusted_wall_seconds_excluding_index_build": 22.686717591000093,
+        "inference_seconds": 17.04914330199972,
+        "inference_count": 2,
+        "turns": 2,
+        "inference_count_matches_turns": true,
+        "prompt_tokens": 6565,
+        "prompt_tokens_evaluated": 6565,
+        "prompt_tokens_equal_evaluated_every_inference": true,
+        "completion_tokens": 1167,
+        "total_tokens": 7732,
+        "max_prompt_tokens": 5126,
+        "peak_reported_context_ratio": 0.3128662109375,
+        "reported_context_overflow_count": 0,
+        "tool_calls_requested": 1,
+        "tool_calls_successful": 1,
+        "tool_calls_failed": 0,
+        "tool_calls_blocked_by_loop_guard": 0,
+        "tool_calls_with_tool_errors": 0,
+        "tool_errors": [],
+        "tools_selected_in_order": [
+          "get_task_context"
+        ],
+        "tools_selected_counts": {
+          "get_task_context": 1
+        },
+        "tool_output_chars": 14945,
+        "mcp_calls_executed": 1,
+        "index_builds": 1,
+        "index_build_seconds": 6.536545,
+        "index_first_call_elapsed_seconds": 8.040173,
+        "index_cache_hits": 6679,
+        "index_cache_misses": 0,
+        "unexpected_tools": [],
+        "trace_tool_steps": 1,
+        "artifact_errors": null
+      },
+      "score": {
+        "points": 1.0,
+        "max_points": 5,
+        "fraction": 0.2,
+        "blind_label": "X1",
+        "claims": {
+          "c1_ask_entry": [
+            0,
+            "Says jarvis ask enters through chat_cmd._load_mcp_tools; that is the jarvis chat path. ask.py's own _run_agent path, _build_tools and allowed_names are not described for ask."
+          ],
+          "c2_config_resolution": [
+            0,
+            "Mentions resolve_mcp_servers but not inline JSON vs file path relative to the config dir; invents a YAML config location."
+          ],
+          "c3_discovery": [
+            0.5,
+            "Correct mechanism (HTTP or stdio client, MCPToolProvider.discover) but attributed to server/agent_manager_routes.py, not the ask path."
+          ],
+          "c4_filter_order": [
+            0,
+            "Only include_tools -> exclude_tools; allowed_names (the filter for an explicit tools list) is missing."
+          ],
+          "c5_name_conflict": [
+            0.5,
+            "Built-in tools win is correct, but supported with chat_cmd.py, not ask.py 416-425."
+          ]
+        },
+        "citations": {
+          "accurate": 4.5,
+          "total": 7,
+          "notes": "chat_cmd.py 32-60 (exists), 51-53 (comment at 53), agent_manager_routes.py 671-790 (exists); 'line 48 names=...' is at line 54 (outside ±5); loader.py, config.py, agent_manager_routes _register_mcp_client cited without lines (half each). Citations locate real code but mostly not the asked-for jarvis ask path."
+        },
+        "incorrect_claims": [
+          "jarvis ask --tools calls chat_cmd._load_mcp_tools (contradicts ask.py 396-425).",
+          "Configuration is typically ~/.config/jarvis/config.yaml (OpenJarvis uses TOML at ~/.openjarvis/config.toml).",
+          "Filters are include_tools then exclude_tools only (allowed_names omitted)."
+        ],
+        "fabricated_claims": [
+          "~/.config/jarvis/config.yaml configuration location.",
+          "jarvis ask enters through chat_cmd._load_mcp_tools."
+        ],
+        "outcome": "fail",
+        "outcome_justification": "1/5 points and fabricated claims about required items."
+      }
+    },
+    {
+      "sequence": 8,
+      "task_id": "cross_mcp_tool_loading",
+      "group": "A",
+      "tools_available": [
+        "search_code",
+        "extract_source"
+      ],
+      "status": "completed",
+      "answered": false,
+      "sources_unchanged": true,
+      "final_answer": "Maximum turns reached without a final answer.",
+      "metrics": {
+        "wall_seconds": 14.72515979400032,
+        "adjusted_wall_seconds_excluding_index_build": 14.72515979400032,
+        "inference_seconds": 9.689548664999165,
+        "inference_count": 10,
+        "turns": 10,
+        "inference_count_matches_turns": true,
+        "prompt_tokens": 43585,
+        "prompt_tokens_evaluated": 43585,
+        "prompt_tokens_equal_evaluated_every_inference": true,
+        "completion_tokens": 513,
+        "total_tokens": 44098,
+        "max_prompt_tokens": 6317,
+        "peak_reported_context_ratio": 0.38555908203125,
+        "reported_context_overflow_count": 0,
+        "tool_calls_requested": 10,
+        "tool_calls_successful": 6,
+        "tool_calls_failed": 4,
+        "tool_calls_blocked_by_loop_guard": 3,
+        "tool_calls_with_tool_errors": 1,
+        "tool_errors": [
+          "Error executing tool search_code: Search path must be a directory."
+        ],
+        "tools_selected_in_order": [
+          "search_code",
+          "extract_source",
+          "search_code",
+          "search_code",
+          "search_code",
+          "extract_source",
+          "extract_source",
+          "search_code",
+          "extract_source",
+          "search_code"
+        ],
+        "tools_selected_counts": {
+          "search_code": 6,
+          "extract_source": 4
+        },
+        "tool_output_chars": 17037,
+        "mcp_calls_executed": 7,
+        "index_builds": 0,
+        "index_build_seconds": 0,
+        "index_first_call_elapsed_seconds": 0,
+        "index_cache_hits": 0,
+        "index_cache_misses": 0,
+        "unexpected_tools": [],
+        "trace_tool_steps": 7,
+        "artifact_errors": null
+      },
+      "score": {
+        "points": 0,
+        "max_points": 5,
+        "fraction": 0.0,
+        "blind_label": null,
+        "claims": {
+          "c1_ask_entry": [
+            0,
+            "No answer."
+          ],
+          "c2_config_resolution": [
+            0,
+            "No answer."
+          ],
+          "c3_discovery": [
+            0,
+            "No answer."
+          ],
+          "c4_filter_order": [
+            0,
+            "No answer."
+          ],
+          "c5_name_conflict": [
+            0,
+            "No answer."
+          ]
+        },
+        "citations": {
+          "accurate": 0,
+          "total": 0,
+          "notes": "No answer."
+        },
+        "incorrect_claims": [],
+        "fabricated_claims": [],
+        "outcome": "fail",
+        "outcome_justification": "Final answer was 'Maximum turns reached without a final answer.'"
+      }
+    },
+    {
+      "sequence": 9,
+      "task_id": "cross_mcp_tool_loading",
+      "group": "B",
+      "tools_available": [
+        "search_code",
+        "extract_source",
+        "semantic_search"
+      ],
+      "status": "completed",
+      "answered": false,
+      "sources_unchanged": true,
+      "final_answer": "Maximum turns reached without a final answer.",
+      "metrics": {
+        "wall_seconds": 27.48550738999984,
+        "adjusted_wall_seconds_excluding_index_build": 21.03296138999984,
+        "inference_seconds": 16.63038053299988,
+        "inference_count": 10,
+        "turns": 10,
+        "inference_count_matches_turns": true,
+        "prompt_tokens": 61409,
+        "prompt_tokens_evaluated": 61409,
+        "prompt_tokens_equal_evaluated_every_inference": true,
+        "completion_tokens": 998,
+        "total_tokens": 62407,
+        "max_prompt_tokens": 7632,
+        "peak_reported_context_ratio": 0.4658203125,
+        "reported_context_overflow_count": 0,
+        "tool_calls_requested": 17,
+        "tool_calls_successful": 7,
+        "tool_calls_failed": 10,
+        "tool_calls_blocked_by_loop_guard": 10,
+        "tool_calls_with_tool_errors": 0,
+        "tool_errors": [],
+        "tools_selected_in_order": [
+          "semantic_search",
+          "extract_source",
+          "extract_source",
+          "extract_source",
+          "extract_source",
+          "extract_source",
+          "extract_source",
+          "search_code",
+          "search_code",
+          "extract_source",
+          "search_code",
+          "extract_source",
+          "search_code",
+          "search_code",
+          "search_code",
+          "search_code",
+          "search_code"
+        ],
+        "tools_selected_counts": {
+          "semantic_search": 1,
+          "extract_source": 8,
+          "search_code": 8
+        },
+        "tool_output_chars": 19882,
+        "mcp_calls_executed": 7,
+        "index_builds": 1,
+        "index_build_seconds": 6.452546,
+        "index_first_call_elapsed_seconds": 6.580529,
+        "index_cache_hits": 6679,
+        "index_cache_misses": 0,
+        "unexpected_tools": [],
+        "trace_tool_steps": 7,
+        "artifact_errors": null
+      },
+      "score": {
+        "points": 0,
+        "max_points": 5,
+        "fraction": 0.0,
+        "blind_label": null,
+        "claims": {
+          "c1_ask_entry": [
+            0,
+            "No answer."
+          ],
+          "c2_config_resolution": [
+            0,
+            "No answer."
+          ],
+          "c3_discovery": [
+            0,
+            "No answer."
+          ],
+          "c4_filter_order": [
+            0,
+            "No answer."
+          ],
+          "c5_name_conflict": [
+            0,
+            "No answer."
+          ]
+        },
+        "citations": {
+          "accurate": 0,
+          "total": 0,
+          "notes": "No answer."
+        },
+        "incorrect_claims": [],
+        "fabricated_claims": [],
+        "outcome": "fail",
+        "outcome_justification": "Final answer was 'Maximum turns reached without a final answer.'"
+      }
+    }
+  ],
+  "groups_aggregate": {
+    "A": {
+      "runs": 3,
+      "answered": 1,
+      "outcomes": {
+        "full": 0,
+        "partial": 0,
+        "fail": 3
+      },
+      "claim_points": 4.5,
+      "claim_max_points": 14,
+      "mean_claim_fraction": 0.3,
+      "citations_accurate": 3,
+      "citations_total": 3,
+      "citation_accuracy": 1.0,
+      "fabricated_claims": 1,
+      "incorrect_claims": 1,
+      "wall_seconds": 43.07588491200022,
+      "adjusted_wall_seconds_excluding_index_build": 43.07588491200022,
+      "inference_seconds": 28.605201687997578,
+      "inference_count": 24,
+      "prompt_tokens": 75982,
+      "prompt_tokens_evaluated": 75982,
+      "completion_tokens": 1747,
+      "total_tokens": 77729,
+      "tool_calls_requested": 23,
+      "tool_calls_successful": 13,
+      "tool_calls_failed": 10,
+      "tool_calls_blocked_by_loop_guard": 7,
+      "tool_calls_with_tool_errors": 3,
+      "tool_output_chars": 28109,
+      "index_build_seconds": 0,
+      "index_first_call_elapsed_seconds": 0,
+      "max_peak_reported_context_ratio": 0.38555908203125
+    },
+    "B": {
+      "runs": 3,
+      "answered": 2,
+      "outcomes": {
+        "full": 0,
+        "partial": 1,
+        "fail": 2
+      },
+      "claim_points": 8.0,
+      "claim_max_points": 14,
+      "mean_claim_fraction": 0.5916666666666667,
+      "citations_accurate": 7,
+      "citations_total": 7,
+      "citation_accuracy": 1.0,
+      "fabricated_claims": 2,
+      "incorrect_claims": 3,
+      "wall_seconds": 69.12866801500059,
+      "adjusted_wall_seconds_excluding_index_build": 49.79458101500059,
+      "inference_seconds": 35.55285678100063,
+      "inference_count": 19,
+      "prompt_tokens": 82746,
+      "prompt_tokens_evaluated": 82746,
+      "completion_tokens": 2232,
+      "total_tokens": 84978,
+      "tool_calls_requested": 24,
+      "tool_calls_successful": 14,
+      "tool_calls_failed": 10,
+      "tool_calls_blocked_by_loop_guard": 10,
+      "tool_calls_with_tool_errors": 0,
+      "tool_output_chars": 33367,
+      "index_build_seconds": 19.334087,
+      "index_first_call_elapsed_seconds": 20.474612,
+      "max_peak_reported_context_ratio": 0.4658203125
+    },
+    "C": {
+      "runs": 3,
+      "answered": 3,
+      "outcomes": {
+        "full": 1,
+        "partial": 0,
+        "fail": 2
+      },
+      "claim_points": 7.5,
+      "claim_max_points": 14,
+      "mean_claim_fraction": 0.525,
+      "citations_accurate": 10.5,
+      "citations_total": 13,
+      "citation_accuracy": 0.8076923076923077,
+      "fabricated_claims": 2,
+      "incorrect_claims": 3,
+      "wall_seconds": 70.23008373399989,
+      "adjusted_wall_seconds_excluding_index_build": 50.73942173399989,
+      "inference_seconds": 35.99632061099874,
+      "inference_count": 11,
+      "prompt_tokens": 31417,
+      "prompt_tokens_evaluated": 31417,
+      "completion_tokens": 2393,
+      "total_tokens": 33810,
+      "tool_calls_requested": 8,
+      "tool_calls_successful": 8,
+      "tool_calls_failed": 0,
+      "tool_calls_blocked_by_loop_guard": 0,
+      "tool_calls_with_tool_errors": 0,
+      "tool_output_chars": 28096,
+      "index_build_seconds": 19.490662,
+      "index_first_call_elapsed_seconds": 21.228828,
+      "max_peak_reported_context_ratio": 0.3128662109375
+    }
+  },
+  "per_task_aggregate": {
+    "exact_tool_name_resolution": {
+      "A": {
+        "runs": 1,
+        "answered": 1,
+        "outcomes": {
+          "full": 0,
+          "partial": 0,
+          "fail": 1
+        },
+        "claim_points": 4.5,
+        "claim_max_points": 5,
+        "mean_claim_fraction": 0.9,
+        "citations_accurate": 3,
+        "citations_total": 3,
+        "citation_accuracy": 1.0,
+        "fabricated_claims": 1,
+        "incorrect_claims": 1,
+        "wall_seconds": 14.260853280999982,
+        "adjusted_wall_seconds_excluding_index_build": 14.260853280999982,
+        "inference_seconds": 9.82722086099966,
+        "inference_count": 4,
+        "prompt_tokens": 6091,
+        "prompt_tokens_evaluated": 6091,
+        "completion_tokens": 683,
+        "total_tokens": 6774,
+        "tool_calls_requested": 3,
+        "tool_calls_successful": 3,
+        "tool_calls_failed": 0,
+        "tool_calls_blocked_by_loop_guard": 0,
+        "tool_calls_with_tool_errors": 0,
+        "tool_output_chars": 4031,
+        "index_build_seconds": 0,
+        "index_first_call_elapsed_seconds": 0,
+        "max_peak_reported_context_ratio": 0.13458251953125
+      },
+      "B": {
+        "runs": 1,
+        "answered": 1,
+        "outcomes": {
+          "full": 0,
+          "partial": 0,
+          "fail": 1
+        },
+        "claim_points": 4.5,
+        "claim_max_points": 5,
+        "mean_claim_fraction": 0.9,
+        "citations_accurate": 3,
+        "citations_total": 3,
+        "citation_accuracy": 1.0,
+        "fabricated_claims": 2,
+        "incorrect_claims": 2,
+        "wall_seconds": 22.692777174000184,
+        "adjusted_wall_seconds_excluding_index_build": 16.278884174000183,
+        "inference_seconds": 10.707285481999861,
+        "inference_count": 6,
+        "prompt_tokens": 14898,
+        "prompt_tokens_evaluated": 14898,
+        "completion_tokens": 704,
+        "total_tokens": 15602,
+        "tool_calls_requested": 5,
+        "tool_calls_successful": 5,
+        "tool_calls_failed": 0,
+        "tool_calls_blocked_by_loop_guard": 0,
+        "tool_calls_with_tool_errors": 0,
+        "tool_output_chars": 6895,
+        "index_build_seconds": 6.413893,
+        "index_first_call_elapsed_seconds": 7.301096,
+        "max_peak_reported_context_ratio": 0.2076416015625
+      },
+      "C": {
+        "runs": 1,
+        "answered": 1,
+        "outcomes": {
+          "full": 1,
+          "partial": 0,
+          "fail": 0
+        },
+        "claim_points": 5,
+        "claim_max_points": 5,
+        "mean_claim_fraction": 1.0,
+        "citations_accurate": 3,
+        "citations_total": 3,
+        "citation_accuracy": 1.0,
+        "fabricated_claims": 0,
+        "incorrect_claims": 0,
+        "wall_seconds": 23.415307274000043,
+        "adjusted_wall_seconds_excluding_index_build": 16.90554627400004,
+        "inference_seconds": 12.088008671998978,
+        "inference_count": 6,
+        "prompt_tokens": 16925,
+        "prompt_tokens_evaluated": 16925,
+        "completion_tokens": 799,
+        "total_tokens": 17724,
+        "tool_calls_requested": 5,
+        "tool_calls_successful": 5,
+        "tool_calls_failed": 0,
+        "tool_calls_blocked_by_loop_guard": 0,
+        "tool_calls_with_tool_errors": 0,
+        "tool_output_chars": 6895,
+        "index_build_seconds": 6.509761,
+        "index_first_call_elapsed_seconds": 6.624996,
+        "max_peak_reported_context_ratio": 0.22918701171875
+      }
+    },
+    "natural_ollama_context_window": {
+      "A": {
+        "runs": 1,
+        "answered": 0,
+        "outcomes": {
+          "full": 0,
+          "partial": 0,
+          "fail": 1
+        },
+        "claim_points": 0,
+        "claim_max_points": 4,
+        "mean_claim_fraction": 0.0,
+        "citations_accurate": 0,
+        "citations_total": 0,
+        "citation_accuracy": null,
+        "fabricated_claims": 0,
+        "incorrect_claims": 0,
+        "wall_seconds": 14.089871836999919,
+        "adjusted_wall_seconds_excluding_index_build": 14.089871836999919,
+        "inference_seconds": 9.088432161998753,
+        "inference_count": 10,
+        "prompt_tokens": 26306,
+        "prompt_tokens_evaluated": 26306,
+        "completion_tokens": 551,
+        "total_tokens": 26857,
+        "tool_calls_requested": 10,
+        "tool_calls_successful": 4,
+        "tool_calls_failed": 6,
+        "tool_calls_blocked_by_loop_guard": 4,
+        "tool_calls_with_tool_errors": 2,
+        "tool_output_chars": 7041,
+        "index_build_seconds": 0,
+        "index_first_call_elapsed_seconds": 0,
+        "max_peak_reported_context_ratio": 0.217529296875
+      },
+      "B": {
+        "runs": 1,
+        "answered": 1,
+        "outcomes": {
+          "full": 0,
+          "partial": 1,
+          "fail": 0
+        },
+        "claim_points": 3.5,
+        "claim_max_points": 4,
+        "mean_claim_fraction": 0.875,
+        "citations_accurate": 4,
+        "citations_total": 4,
+        "citation_accuracy": 1.0,
+        "fabricated_claims": 0,
+        "incorrect_claims": 1,
+        "wall_seconds": 18.95038345100056,
+        "adjusted_wall_seconds_excluding_index_build": 12.482735451000561,
+        "inference_seconds": 8.215190766000887,
+        "inference_count": 3,
+        "prompt_tokens": 6439,
+        "prompt_tokens_evaluated": 6439,
+        "completion_tokens": 530,
+        "total_tokens": 6969,
+        "tool_calls_requested": 2,
+        "tool_calls_successful": 2,
+        "tool_calls_failed": 0,
+        "tool_calls_blocked_by_loop_guard": 0,
+        "tool_calls_with_tool_errors": 0,
+        "tool_output_chars": 6590,
+        "index_build_seconds": 6.467648,
+        "index_first_call_elapsed_seconds": 6.592987,
+        "max_peak_reported_context_ratio": 0.19610595703125
+      },
+      "C": {
+        "runs": 1,
+        "answered": 1,
+        "outcomes": {
+          "full": 0,
+          "partial": 0,
+          "fail": 1
+        },
+        "claim_points": 1.5,
+        "claim_max_points": 4,
+        "mean_claim_fraction": 0.375,
+        "citations_accurate": 3,
+        "citations_total": 3,
+        "citation_accuracy": 1.0,
+        "fabricated_claims": 0,
+        "incorrect_claims": 0,
+        "wall_seconds": 17.591513868999755,
+        "adjusted_wall_seconds_excluding_index_build": 11.147157868999756,
+        "inference_seconds": 6.859168637000039,
+        "inference_count": 3,
+        "prompt_tokens": 7927,
+        "prompt_tokens_evaluated": 7927,
+        "completion_tokens": 427,
+        "total_tokens": 8354,
+        "tool_calls_requested": 2,
+        "tool_calls_successful": 2,
+        "tool_calls_failed": 0,
+        "tool_calls_blocked_by_loop_guard": 0,
+        "tool_calls_with_tool_errors": 0,
+        "tool_output_chars": 6256,
+        "index_build_seconds": 6.444356,
+        "index_first_call_elapsed_seconds": 6.563659,
+        "max_peak_reported_context_ratio": 0.21875
+      }
+    },
+    "cross_mcp_tool_loading": {
+      "A": {
+        "runs": 1,
+        "answered": 0,
+        "outcomes": {
+          "full": 0,
+          "partial": 0,
+          "fail": 1
+        },
+        "claim_points": 0,
+        "claim_max_points": 5,
+        "mean_claim_fraction": 0.0,
+        "citations_accurate": 0,
+        "citations_total": 0,
+        "citation_accuracy": null,
+        "fabricated_claims": 0,
+        "incorrect_claims": 0,
+        "wall_seconds": 14.72515979400032,
+        "adjusted_wall_seconds_excluding_index_build": 14.72515979400032,
+        "inference_seconds": 9.689548664999165,
+        "inference_count": 10,
+        "prompt_tokens": 43585,
+        "prompt_tokens_evaluated": 43585,
+        "completion_tokens": 513,
+        "total_tokens": 44098,
+        "tool_calls_requested": 10,
+        "tool_calls_successful": 6,
+        "tool_calls_failed": 4,
+        "tool_calls_blocked_by_loop_guard": 3,
+        "tool_calls_with_tool_errors": 1,
+        "tool_output_chars": 17037,
+        "index_build_seconds": 0,
+        "index_first_call_elapsed_seconds": 0,
+        "max_peak_reported_context_ratio": 0.38555908203125
+      },
+      "B": {
+        "runs": 1,
+        "answered": 0,
+        "outcomes": {
+          "full": 0,
+          "partial": 0,
+          "fail": 1
+        },
+        "claim_points": 0,
+        "claim_max_points": 5,
+        "mean_claim_fraction": 0.0,
+        "citations_accurate": 0,
+        "citations_total": 0,
+        "citation_accuracy": null,
+        "fabricated_claims": 0,
+        "incorrect_claims": 0,
+        "wall_seconds": 27.48550738999984,
+        "adjusted_wall_seconds_excluding_index_build": 21.03296138999984,
+        "inference_seconds": 16.63038053299988,
+        "inference_count": 10,
+        "prompt_tokens": 61409,
+        "prompt_tokens_evaluated": 61409,
+        "completion_tokens": 998,
+        "total_tokens": 62407,
+        "tool_calls_requested": 17,
+        "tool_calls_successful": 7,
+        "tool_calls_failed": 10,
+        "tool_calls_blocked_by_loop_guard": 10,
+        "tool_calls_with_tool_errors": 0,
+        "tool_output_chars": 19882,
+        "index_build_seconds": 6.452546,
+        "index_first_call_elapsed_seconds": 6.580529,
+        "max_peak_reported_context_ratio": 0.4658203125
+      },
+      "C": {
+        "runs": 1,
+        "answered": 1,
+        "outcomes": {
+          "full": 0,
+          "partial": 0,
+          "fail": 1
+        },
+        "claim_points": 1.0,
+        "claim_max_points": 5,
+        "mean_claim_fraction": 0.2,
+        "citations_accurate": 4.5,
+        "citations_total": 7,
+        "citation_accuracy": 0.6428571428571429,
+        "fabricated_claims": 2,
+        "incorrect_claims": 3,
+        "wall_seconds": 29.223262591000093,
+        "adjusted_wall_seconds_excluding_index_build": 22.686717591000093,
+        "inference_seconds": 17.04914330199972,
+        "inference_count": 2,
+        "prompt_tokens": 6565,
+        "prompt_tokens_evaluated": 6565,
+        "completion_tokens": 1167,
+        "total_tokens": 7732,
+        "tool_calls_requested": 1,
+        "tool_calls_successful": 1,
+        "tool_calls_failed": 0,
+        "tool_calls_blocked_by_loop_guard": 0,
+        "tool_calls_with_tool_errors": 0,
+        "tool_output_chars": 14945,
+        "index_build_seconds": 6.536545,
+        "index_first_call_elapsed_seconds": 8.040173,
+        "max_peak_reported_context_ratio": 0.3128662109375
+      }
+    }
+  },
+  "comparisons": {
+    "A_vs_B": {
+      "runs": {
+        "A": 3,
+        "B": 3,
+        "difference": 0,
+        "ratio": 1.0
+      },
+      "answered": {
+        "A": 1,
+        "B": 2,
+        "difference": 1,
+        "ratio": 2.0
+      },
+      "claim_points": {
+        "A": 4.5,
+        "B": 8.0,
+        "difference": 3.5,
+        "ratio": 1.7777777777777777
+      },
+      "claim_max_points": {
+        "A": 14,
+        "B": 14,
+        "difference": 0,
+        "ratio": 1.0
+      },
+      "mean_claim_fraction": {
+        "A": 0.3,
+        "B": 0.5916666666666667,
+        "difference": 0.2916666666666667,
+        "ratio": 1.9722222222222223
+      },
+      "citations_accurate": {
+        "A": 3,
+        "B": 7,
+        "difference": 4,
+        "ratio": 2.3333333333333335
+      },
+      "citations_total": {
+        "A": 3,
+        "B": 7,
+        "difference": 4,
+        "ratio": 2.3333333333333335
+      },
+      "citation_accuracy": {
+        "A": 1.0,
+        "B": 1.0,
+        "difference": 0.0,
+        "ratio": 1.0
+      },
+      "fabricated_claims": {
+        "A": 1,
+        "B": 2,
+        "difference": 1,
+        "ratio": 2.0
+      },
+      "incorrect_claims": {
+        "A": 1,
+        "B": 3,
+        "difference": 2,
+        "ratio": 3.0
+      },
+      "wall_seconds": {
+        "A": 43.07588491200022,
+        "B": 69.12866801500059,
+        "difference": 26.052783103000365,
+        "ratio": 1.6048113267138593
+      },
+      "adjusted_wall_seconds_excluding_index_build": {
+        "A": 43.07588491200022,
+        "B": 49.79458101500059,
+        "difference": 6.718696103000369,
+        "ratio": 1.1559734899637233
+      },
+      "inference_seconds": {
+        "A": 28.605201687997578,
+        "B": 35.55285678100063,
+        "difference": 6.94765509300305,
+        "ratio": 1.2428808287661264
+      },
+      "inference_count": {
+        "A": 24,
+        "B": 19,
+        "difference": -5,
+        "ratio": 0.7916666666666666
+      },
+      "prompt_tokens": {
+        "A": 75982,
+        "B": 82746,
+        "difference": 6764,
+        "ratio": 1.0890210839409333
+      },
+      "prompt_tokens_evaluated": {
+        "A": 75982,
+        "B": 82746,
+        "difference": 6764,
+        "ratio": 1.0890210839409333
+      },
+      "completion_tokens": {
+        "A": 1747,
+        "B": 2232,
+        "difference": 485,
+        "ratio": 1.2776187750429306
+      },
+      "total_tokens": {
+        "A": 77729,
+        "B": 84978,
+        "difference": 7249,
+        "ratio": 1.0932599158615188
+      },
+      "tool_calls_requested": {
+        "A": 23,
+        "B": 24,
+        "difference": 1,
+        "ratio": 1.0434782608695652
+      },
+      "tool_calls_successful": {
+        "A": 13,
+        "B": 14,
+        "difference": 1,
+        "ratio": 1.0769230769230769
+      },
+      "tool_calls_failed": {
+        "A": 10,
+        "B": 10,
+        "difference": 0,
+        "ratio": 1.0
+      },
+      "tool_calls_blocked_by_loop_guard": {
+        "A": 7,
+        "B": 10,
+        "difference": 3,
+        "ratio": 1.4285714285714286
+      },
+      "tool_calls_with_tool_errors": {
+        "A": 3,
+        "B": 0,
+        "difference": -3,
+        "ratio": 0.0
+      },
+      "tool_output_chars": {
+        "A": 28109,
+        "B": 33367,
+        "difference": 5258,
+        "ratio": 1.1870575260592693
+      },
+      "index_build_seconds": {
+        "A": 0,
+        "B": 19.334087,
+        "difference": 19.334087,
+        "ratio": null
+      },
+      "index_first_call_elapsed_seconds": {
+        "A": 0,
+        "B": 20.474612,
+        "difference": 20.474612,
+        "ratio": null
+      },
+      "max_peak_reported_context_ratio": {
+        "A": 0.38555908203125,
+        "B": 0.4658203125,
+        "difference": 0.08026123046875,
+        "ratio": 1.2081684343834098
+      }
+    },
+    "B_vs_C": {
+      "runs": {
+        "B": 3,
+        "C": 3,
+        "difference": 0,
+        "ratio": 1.0
+      },
+      "answered": {
+        "B": 2,
+        "C": 3,
+        "difference": 1,
+        "ratio": 1.5
+      },
+      "claim_points": {
+        "B": 8.0,
+        "C": 7.5,
+        "difference": -0.5,
+        "ratio": 0.9375
+      },
+      "claim_max_points": {
+        "B": 14,
+        "C": 14,
+        "difference": 0,
+        "ratio": 1.0
+      },
+      "mean_claim_fraction": {
+        "B": 0.5916666666666667,
+        "C": 0.525,
+        "difference": -0.06666666666666665,
+        "ratio": 0.8873239436619719
+      },
+      "citations_accurate": {
+        "B": 7,
+        "C": 10.5,
+        "difference": 3.5,
+        "ratio": 1.5
+      },
+      "citations_total": {
+        "B": 7,
+        "C": 13,
+        "difference": 6,
+        "ratio": 1.8571428571428572
+      },
+      "citation_accuracy": {
+        "B": 1.0,
+        "C": 0.8076923076923077,
+        "difference": -0.1923076923076923,
+        "ratio": 0.8076923076923077
+      },
+      "fabricated_claims": {
+        "B": 2,
+        "C": 2,
+        "difference": 0,
+        "ratio": 1.0
+      },
+      "incorrect_claims": {
+        "B": 3,
+        "C": 3,
+        "difference": 0,
+        "ratio": 1.0
+      },
+      "wall_seconds": {
+        "B": 69.12866801500059,
+        "C": 70.23008373399989,
+        "difference": 1.1014157189993057,
+        "ratio": 1.0159328358353483
+      },
+      "adjusted_wall_seconds_excluding_index_build": {
+        "B": 49.79458101500059,
+        "C": 50.73942173399989,
+        "difference": 0.944840718999302,
+        "ratio": 1.0189747699396179
+      },
+      "inference_seconds": {
+        "B": 35.55285678100063,
+        "C": 35.99632061099874,
+        "difference": 0.44346382999810885,
+        "ratio": 1.0124733669850996
+      },
+      "inference_count": {
+        "B": 19,
+        "C": 11,
+        "difference": -8,
+        "ratio": 0.5789473684210527
+      },
+      "prompt_tokens": {
+        "B": 82746,
+        "C": 31417,
+        "difference": -51329,
+        "ratio": 0.3796799845309743
+      },
+      "prompt_tokens_evaluated": {
+        "B": 82746,
+        "C": 31417,
+        "difference": -51329,
+        "ratio": 0.3796799845309743
+      },
+      "completion_tokens": {
+        "B": 2232,
+        "C": 2393,
+        "difference": 161,
+        "ratio": 1.0721326164874552
+      },
+      "total_tokens": {
+        "B": 84978,
+        "C": 33810,
+        "difference": -51168,
+        "ratio": 0.3978676834004095
+      },
+      "tool_calls_requested": {
+        "B": 24,
+        "C": 8,
+        "difference": -16,
+        "ratio": 0.3333333333333333
+      },
+      "tool_calls_successful": {
+        "B": 14,
+        "C": 8,
+        "difference": -6,
+        "ratio": 0.5714285714285714
+      },
+      "tool_calls_failed": {
+        "B": 10,
+        "C": 0,
+        "difference": -10,
+        "ratio": 0.0
+      },
+      "tool_calls_blocked_by_loop_guard": {
+        "B": 10,
+        "C": 0,
+        "difference": -10,
+        "ratio": 0.0
+      },
+      "tool_calls_with_tool_errors": {
+        "B": 0,
+        "C": 0,
+        "difference": 0,
+        "ratio": null
+      },
+      "tool_output_chars": {
+        "B": 33367,
+        "C": 28096,
+        "difference": -5271,
+        "ratio": 0.8420295501543441
+      },
+      "index_build_seconds": {
+        "B": 19.334087,
+        "C": 19.490662,
+        "difference": 0.15657500000000013,
+        "ratio": 1.0080983911989223
+      },
+      "index_first_call_elapsed_seconds": {
+        "B": 20.474612,
+        "C": 21.228828,
+        "difference": 0.7542159999999996,
+        "ratio": 1.0368366443281074
+      },
+      "max_peak_reported_context_ratio": {
+        "B": 0.4658203125,
+        "C": 0.3128662109375,
+        "difference": -0.1529541015625,
+        "ratio": 0.6716457023060797
+      }
+    },
+    "A_vs_C": {
+      "runs": {
+        "A": 3,
+        "C": 3,
+        "difference": 0,
+        "ratio": 1.0
+      },
+      "answered": {
+        "A": 1,
+        "C": 3,
+        "difference": 2,
+        "ratio": 3.0
+      },
+      "claim_points": {
+        "A": 4.5,
+        "C": 7.5,
+        "difference": 3.0,
+        "ratio": 1.6666666666666667
+      },
+      "claim_max_points": {
+        "A": 14,
+        "C": 14,
+        "difference": 0,
+        "ratio": 1.0
+      },
+      "mean_claim_fraction": {
+        "A": 0.3,
+        "C": 0.525,
+        "difference": 0.22500000000000003,
+        "ratio": 1.7500000000000002
+      },
+      "citations_accurate": {
+        "A": 3,
+        "C": 10.5,
+        "difference": 7.5,
+        "ratio": 3.5
+      },
+      "citations_total": {
+        "A": 3,
+        "C": 13,
+        "difference": 10,
+        "ratio": 4.333333333333333
+      },
+      "citation_accuracy": {
+        "A": 1.0,
+        "C": 0.8076923076923077,
+        "difference": -0.1923076923076923,
+        "ratio": 0.8076923076923077
+      },
+      "fabricated_claims": {
+        "A": 1,
+        "C": 2,
+        "difference": 1,
+        "ratio": 2.0
+      },
+      "incorrect_claims": {
+        "A": 1,
+        "C": 3,
+        "difference": 2,
+        "ratio": 3.0
+      },
+      "wall_seconds": {
+        "A": 43.07588491200022,
+        "C": 70.23008373399989,
+        "difference": 27.15419882199967,
+        "ratio": 1.6303805221290988
+      },
+      "adjusted_wall_seconds_excluding_index_build": {
+        "A": 43.07588491200022,
+        "C": 50.73942173399989,
+        "difference": 7.663536821999671,
+        "ratio": 1.1779078209920821
+      },
+      "inference_seconds": {
+        "A": 28.605201687997578,
+        "C": 35.99632061099874,
+        "difference": 7.391118923001159,
+        "ratio": 1.258383737462071
+      },
+      "inference_count": {
+        "A": 24,
+        "C": 11,
+        "difference": -13,
+        "ratio": 0.4583333333333333
+      },
+      "prompt_tokens": {
+        "A": 75982,
+        "C": 31417,
+        "difference": -44565,
+        "ratio": 0.41347950830459845
+      },
+      "prompt_tokens_evaluated": {
+        "A": 75982,
+        "C": 31417,
+        "difference": -44565,
+        "ratio": 0.41347950830459845
+      },
+      "completion_tokens": {
+        "A": 1747,
+        "C": 2393,
+        "difference": 646,
+        "ratio": 1.3697767601602748
+      },
+      "total_tokens": {
+        "A": 77729,
+        "C": 33810,
+        "difference": -43919,
+        "ratio": 0.43497279007834916
+      },
+      "tool_calls_requested": {
+        "A": 23,
+        "C": 8,
+        "difference": -15,
+        "ratio": 0.34782608695652173
+      },
+      "tool_calls_successful": {
+        "A": 13,
+        "C": 8,
+        "difference": -5,
+        "ratio": 0.6153846153846154
+      },
+      "tool_calls_failed": {
+        "A": 10,
+        "C": 0,
+        "difference": -10,
+        "ratio": 0.0
+      },
+      "tool_calls_blocked_by_loop_guard": {
+        "A": 7,
+        "C": 0,
+        "difference": -7,
+        "ratio": 0.0
+      },
+      "tool_calls_with_tool_errors": {
+        "A": 3,
+        "C": 0,
+        "difference": -3,
+        "ratio": 0.0
+      },
+      "tool_output_chars": {
+        "A": 28109,
+        "C": 28096,
+        "difference": -13,
+        "ratio": 0.9995375146750152
+      },
+      "index_build_seconds": {
+        "A": 0,
+        "C": 19.490662,
+        "difference": 19.490662,
+        "ratio": null
+      },
+      "index_first_call_elapsed_seconds": {
+        "A": 0,
+        "C": 21.228828,
+        "difference": 21.228828,
+        "ratio": null
+      },
+      "max_peak_reported_context_ratio": {
+        "A": 0.38555908203125,
+        "C": 0.3128662109375,
+        "difference": -0.07269287109375,
+        "ratio": 0.811461136615482
+      }
+    }
+  }
+}

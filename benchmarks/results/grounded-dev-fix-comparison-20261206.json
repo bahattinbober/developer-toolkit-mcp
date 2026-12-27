@@ -1,0 +1,1391 @@
+{
+  "rows": 112,
+  "rows_changed": 53,
+  "summary": {
+    "empty_chunks": {
+      "pre_mean": 0.8036,
+      "post_mean": 0.0,
+      "pre_total": 90,
+      "post_total": 0
+    },
+    "short_chunks": {
+      "pre_mean": 0.8482,
+      "post_mean": 0.8482,
+      "pre_total": 95,
+      "post_total": 95
+    },
+    "chunks": {
+      "pre_mean": 8.4821,
+      "post_mean": 7.6875,
+      "pre_total": 950,
+      "post_total": 861
+    },
+    "unique_files": {
+      "pre_mean": 5.2054,
+      "post_mean": 5.2143
+    },
+    "used_chars": {
+      "pre_mean": 11787.9107,
+      "post_mean": 11796.625
+    },
+    "serialized_chars": {
+      "pre_mean": 14282.4554,
+      "post_mean": 14196.5893
+    },
+    "evidence_line_coverage": {
+      "pre_mean": 0.2923,
+      "post_mean": 0.2923
+    },
+    "target_symbol_coverage": {
+      "pre_mean": 0.4263,
+      "post_mean": 0.4263
+    },
+    "annotated_evidence_char_ratio": {
+      "pre_mean": 0.1334,
+      "post_mean": 0.1334
+    },
+    "hard_negative_char_ratio": {
+      "pre_mean": 0.0918,
+      "post_mean": 0.0918
+    },
+    "duplicate_char_ratio": {
+      "pre_mean": 0.0,
+      "post_mean": 0.0
+    },
+    "truncated_chunks": {
+      "pre_mean": 3.6161,
+      "post_mean": 2.9286
+    },
+    "recall_at_10": {
+      "pre_mean": 0.4821,
+      "post_mean": 0.4821
+    },
+    "recall_at_50": {
+      "pre_mean": 0.7143,
+      "post_mean": 0.7143
+    },
+    "reciprocal_rank": {
+      "pre_mean": 0.4683,
+      "post_mean": 0.4683
+    }
+  },
+  "latency": {
+    "pre": {
+      "packing_seconds_mean": 0.0161,
+      "retrieval_seconds_mean": 0.7582,
+      "index_build_seconds": 6.269041
+    },
+    "post": {
+      "packing_seconds_mean": 0.0168,
+      "retrieval_seconds_mean": 0.7583,
+      "index_build_seconds": 6.274617
+    }
+  },
+  "evidence_coverage_decreased": [],
+  "evidence_coverage_increased": [],
+  "changed_rows": [
+    {
+      "task_id": "oj_dev_config_file_precedence",
+      "method": "bm25",
+      "budget": 8000,
+      "changes": {
+        "empty_chunks": [
+          1,
+          0
+        ],
+        "chunks": [
+          9,
+          8
+        ],
+        "serialized_chars": [
+          10467,
+          10337
+        ],
+        "truncated_chunks": [
+          3,
+          2
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_config_file_precedence",
+      "method": "bm25",
+      "budget": 12000,
+      "changes": {
+        "empty_chunks": [
+          2,
+          0
+        ],
+        "chunks": [
+          12,
+          10
+        ],
+        "serialized_chars": [
+          15027,
+          14760
+        ],
+        "truncated_chunks": [
+          4,
+          2
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_config_file_precedence",
+      "method": "bm25",
+      "budget": 24000,
+      "changes": {
+        "empty_chunks": [
+          2,
+          0
+        ],
+        "chunks": [
+          18,
+          16
+        ],
+        "serialized_chars": [
+          28277,
+          27997
+        ],
+        "truncated_chunks": [
+          5,
+          3
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_config_file_precedence",
+      "method": "lexical",
+      "budget": 4000,
+      "changes": {
+        "empty_chunks": [
+          2,
+          0
+        ],
+        "chunks": [
+          7,
+          5
+        ],
+        "serialized_chars": [
+          5994,
+          5736
+        ],
+        "truncated_chunks": [
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_config_file_precedence",
+      "method": "lexical",
+      "budget": 8000,
+      "changes": {
+        "empty_chunks": [
+          2,
+          0
+        ],
+        "chunks": [
+          9,
+          7
+        ],
+        "serialized_chars": [
+          10459,
+          10201
+        ],
+        "truncated_chunks": [
+          4,
+          2
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_config_file_precedence",
+      "method": "lexical",
+      "budget": 12000,
+      "changes": {
+        "empty_chunks": [
+          2,
+          0
+        ],
+        "chunks": [
+          11,
+          9
+        ],
+        "serialized_chars": [
+          14939,
+          14681
+        ],
+        "truncated_chunks": [
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_config_file_precedence",
+      "method": "lexical",
+      "budget": 24000,
+      "changes": {
+        "empty_chunks": [
+          1,
+          0
+        ],
+        "chunks": [
+          15,
+          14
+        ],
+        "serialized_chars": [
+          27964,
+          27842
+        ],
+        "truncated_chunks": [
+          4,
+          3
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_config_file_precedence",
+      "method": "rrf_semantic_bm25",
+      "budget": 4000,
+      "changes": {
+        "empty_chunks": [
+          1,
+          0
+        ],
+        "chunks": [
+          9,
+          8
+        ],
+        "serialized_chars": [
+          6279,
+          6140
+        ],
+        "annotated_evidence_char_ratio": [
+          0.3554,
+          0.3555
+        ],
+        "truncated_chunks": [
+          4,
+          3
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_config_file_precedence",
+      "method": "rrf_semantic_bm25",
+      "budget": 8000,
+      "changes": {
+        "empty_chunks": [
+          2,
+          0
+        ],
+        "chunks": [
+          10,
+          8
+        ],
+        "serialized_chars": [
+          10562,
+          10327
+        ],
+        "annotated_evidence_char_ratio": [
+          0.1779,
+          0.178
+        ],
+        "truncated_chunks": [
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_config_file_precedence",
+      "method": "rrf_semantic_bm25",
+      "budget": 12000,
+      "changes": {
+        "empty_chunks": [
+          2,
+          0
+        ],
+        "chunks": [
+          12,
+          10
+        ],
+        "serialized_chars": [
+          14912,
+          14677
+        ],
+        "truncated_chunks": [
+          5,
+          3
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_config_file_precedence",
+      "method": "rrf_semantic_bm25",
+      "budget": 24000,
+      "changes": {
+        "empty_chunks": [
+          3,
+          0
+        ],
+        "chunks": [
+          18,
+          15
+        ],
+        "serialized_chars": [
+          28130,
+          27799
+        ],
+        "truncated_chunks": [
+          6,
+          3
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_config_file_precedence",
+      "method": "semantic",
+      "budget": 12000,
+      "changes": {
+        "empty_chunks": [
+          1,
+          0
+        ],
+        "chunks": [
+          13,
+          12
+        ],
+        "serialized_chars": [
+          15019,
+          14907
+        ],
+        "truncated_chunks": [
+          4,
+          3
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_cross_prompt_tokens_telemetry",
+      "method": "bm25",
+      "budget": 8000,
+      "changes": {
+        "empty_chunks": [
+          1,
+          0
+        ],
+        "chunks": [
+          5,
+          4
+        ],
+        "serialized_chars": [
+          9944,
+          9812
+        ],
+        "truncated_chunks": [
+          3,
+          2
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_cross_prompt_tokens_telemetry",
+      "method": "bm25",
+      "budget": 24000,
+      "changes": {
+        "empty_chunks": [
+          1,
+          0
+        ],
+        "chunks": [
+          13,
+          12
+        ],
+        "serialized_chars": [
+          27575,
+          27443
+        ],
+        "truncated_chunks": [
+          8,
+          7
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_cross_prompt_tokens_telemetry",
+      "method": "lexical",
+      "budget": 4000,
+      "changes": {
+        "empty_chunks": [
+          3,
+          0
+        ],
+        "chunks": [
+          14,
+          11
+        ],
+        "serialized_chars": [
+          6751,
+          6416
+        ],
+        "truncated_chunks": [
+          6,
+          3
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_cross_prompt_tokens_telemetry",
+      "method": "lexical",
+      "budget": 8000,
+      "changes": {
+        "empty_chunks": [
+          3,
+          0
+        ],
+        "chunks": [
+          15,
+          12
+        ],
+        "serialized_chars": [
+          11030,
+          10695
+        ],
+        "truncated_chunks": [
+          5,
+          2
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_cross_prompt_tokens_telemetry",
+      "method": "lexical",
+      "budget": 12000,
+      "changes": {
+        "empty_chunks": [
+          3,
+          0
+        ],
+        "chunks": [
+          20,
+          17
+        ],
+        "serialized_chars": [
+          15807,
+          15472
+        ],
+        "truncated_chunks": [
+          4,
+          1
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_exact_loop_guard_check",
+      "method": "bm25",
+      "budget": 8000,
+      "changes": {
+        "empty_chunks": [
+          2,
+          0
+        ],
+        "chunks": [
+          8,
+          6
+        ],
+        "serialized_chars": [
+          10153,
+          9928
+        ],
+        "annotated_evidence_char_ratio": [
+          0.1454,
+          0.1455
+        ],
+        "truncated_chunks": [
+          5,
+          3
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_exact_loop_guard_check",
+      "method": "bm25",
+      "budget": 12000,
+      "changes": {
+        "empty_chunks": [
+          1,
+          0
+        ],
+        "chunks": [
+          8,
+          7
+        ],
+        "serialized_chars": [
+          14330,
+          14216
+        ],
+        "truncated_chunks": [
+          4,
+          3
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_exact_loop_guard_check",
+      "method": "bm25",
+      "budget": 24000,
+      "changes": {
+        "empty_chunks": [
+          1,
+          0
+        ],
+        "chunks": [
+          11,
+          10
+        ],
+        "serialized_chars": [
+          27147,
+          27033
+        ],
+        "truncated_chunks": [
+          7,
+          6
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_exact_loop_guard_check",
+      "method": "lexical",
+      "budget": 4000,
+      "changes": {
+        "empty_chunks": [
+          2,
+          0
+        ],
+        "chunks": [
+          7,
+          5
+        ],
+        "serialized_chars": [
+          5996,
+          5771
+        ],
+        "annotated_evidence_char_ratio": [
+          0.7963,
+          0.7966
+        ],
+        "truncated_chunks": [
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_exact_loop_guard_check",
+      "method": "lexical",
+      "budget": 8000,
+      "changes": {
+        "empty_chunks": [
+          1,
+          0
+        ],
+        "chunks": [
+          10,
+          9
+        ],
+        "serialized_chars": [
+          10482,
+          10370
+        ],
+        "annotated_evidence_char_ratio": [
+          0.3981,
+          0.3982
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_exact_loop_guard_check",
+      "method": "lexical",
+      "budget": 12000,
+      "changes": {
+        "empty_chunks": [
+          1,
+          0
+        ],
+        "chunks": [
+          12,
+          11
+        ],
+        "serialized_chars": [
+          14996,
+          14884
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_exact_loop_guard_check",
+      "method": "lexical",
+      "budget": 24000,
+      "changes": {
+        "empty_chunks": [
+          1,
+          0
+        ],
+        "unique_files": [
+          8,
+          9
+        ],
+        "used_chars": [
+          23006,
+          23982
+        ],
+        "serialized_chars": [
+          27577,
+          28624
+        ],
+        "annotated_evidence_char_ratio": [
+          0.1383,
+          0.1327
+        ],
+        "hard_negative_char_ratio": [
+          0.1025,
+          0.0983
+        ],
+        "truncated_chunks": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_exact_loop_guard_check",
+      "method": "rrf_semantic_bm25",
+      "budget": 24000,
+      "changes": {
+        "empty_chunks": [
+          1,
+          0
+        ],
+        "chunks": [
+          12,
+          11
+        ],
+        "serialized_chars": [
+          27271,
+          27148
+        ],
+        "truncated_chunks": [
+          7,
+          6
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_exact_loop_guard_check",
+      "method": "semantic",
+      "budget": 4000,
+      "changes": {
+        "empty_chunks": [
+          2,
+          0
+        ],
+        "chunks": [
+          8,
+          6
+        ],
+        "serialized_chars": [
+          6024,
+          5799
+        ],
+        "annotated_evidence_char_ratio": [
+          0.7949,
+          0.7953
+        ],
+        "truncated_chunks": [
+          4,
+          3
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_exact_loop_guard_check",
+      "method": "semantic",
+      "budget": 8000,
+      "changes": {
+        "empty_chunks": [
+          1,
+          0
+        ],
+        "chunks": [
+          6,
+          5
+        ],
+        "serialized_chars": [
+          9922,
+          9810
+        ],
+        "hard_negative_char_ratio": [
+          0.2948,
+          0.2949
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_exact_loop_guard_check",
+      "method": "semantic",
+      "budget": 12000,
+      "changes": {
+        "empty_chunks": [
+          1,
+          0
+        ],
+        "chunks": [
+          7,
+          6
+        ],
+        "serialized_chars": [
+          14156,
+          14044
+        ],
+        "hard_negative_char_ratio": [
+          0.1966,
+          0.1967
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_exact_loop_guard_check",
+      "method": "semantic",
+      "budget": 24000,
+      "changes": {
+        "empty_chunks": [
+          3,
+          0
+        ],
+        "chunks": [
+          14,
+          11
+        ],
+        "serialized_chars": [
+          27503,
+          27151
+        ],
+        "truncated_chunks": [
+          6,
+          4
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_large_executor_empty_retry",
+      "method": "bm25",
+      "budget": 24000,
+      "changes": {
+        "empty_chunks": [
+          1,
+          0
+        ],
+        "chunks": [
+          8,
+          7
+        ],
+        "serialized_chars": [
+          26977,
+          26834
+        ],
+        "truncated_chunks": [
+          7,
+          6
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_large_executor_empty_retry",
+      "method": "lexical",
+      "budget": 4000,
+      "changes": {
+        "empty_chunks": [
+          1,
+          0
+        ],
+        "chunks": [
+          4,
+          3
+        ],
+        "serialized_chars": [
+          5641,
+          5504
+        ],
+        "truncated_chunks": [
+          3,
+          2
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_large_executor_empty_retry",
+      "method": "lexical",
+      "budget": 8000,
+      "changes": {
+        "empty_chunks": [
+          4,
+          0
+        ],
+        "chunks": [
+          11,
+          7
+        ],
+        "serialized_chars": [
+          10757,
+          10252
+        ],
+        "truncated_chunks": [
+          4,
+          1
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_large_executor_empty_retry",
+      "method": "lexical",
+      "budget": 12000,
+      "changes": {
+        "empty_chunks": [
+          4,
+          0
+        ],
+        "chunks": [
+          14,
+          10
+        ],
+        "serialized_chars": [
+          15312,
+          14807
+        ],
+        "truncated_chunks": [
+          6,
+          3
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_large_executor_empty_retry",
+      "method": "lexical",
+      "budget": 24000,
+      "changes": {
+        "empty_chunks": [
+          4,
+          0
+        ],
+        "chunks": [
+          16,
+          12
+        ],
+        "serialized_chars": [
+          28031,
+          27526
+        ],
+        "truncated_chunks": [
+          8,
+          5
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_large_executor_empty_retry",
+      "method": "rrf_semantic_bm25",
+      "budget": 8000,
+      "changes": {
+        "empty_chunks": [
+          1,
+          0
+        ],
+        "chunks": [
+          6,
+          5
+        ],
+        "serialized_chars": [
+          10001,
+          9886
+        ],
+        "truncated_chunks": [
+          5,
+          4
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_large_executor_empty_retry",
+      "method": "semantic",
+      "budget": 4000,
+      "changes": {
+        "empty_chunks": [
+          1,
+          0
+        ],
+        "chunks": [
+          4,
+          3
+        ],
+        "serialized_chars": [
+          5583,
+          5468
+        ],
+        "annotated_evidence_char_ratio": [
+          0.0528,
+          0.0529
+        ],
+        "truncated_chunks": [
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_large_executor_empty_retry",
+      "method": "semantic",
+      "budget": 24000,
+      "changes": {
+        "empty_chunks": [
+          2,
+          0
+        ],
+        "chunks": [
+          13,
+          11
+        ],
+        "serialized_chars": [
+          27560,
+          27278
+        ],
+        "truncated_chunks": [
+          8,
+          6
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_pilot_cross_mcp_tool_loading",
+      "method": "bm25",
+      "budget": 8000,
+      "changes": {
+        "empty_chunks": [
+          1,
+          0
+        ],
+        "chunks": [
+          6,
+          5
+        ],
+        "serialized_chars": [
+          10037,
+          9933
+        ],
+        "annotated_evidence_char_ratio": [
+          0.1119,
+          0.112
+        ],
+        "hard_negative_char_ratio": [
+          0.3564,
+          0.3565
+        ],
+        "truncated_chunks": [
+          3,
+          2
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_pilot_cross_mcp_tool_loading",
+      "method": "bm25",
+      "budget": 12000,
+      "changes": {
+        "empty_chunks": [
+          1,
+          0
+        ],
+        "chunks": [
+          8,
+          7
+        ],
+        "serialized_chars": [
+          14415,
+          14311
+        ],
+        "annotated_evidence_char_ratio": [
+          0.2638,
+          0.2639
+        ],
+        "hard_negative_char_ratio": [
+          0.3336,
+          0.3337
+        ],
+        "truncated_chunks": [
+          4,
+          3
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_pilot_cross_mcp_tool_loading",
+      "method": "bm25",
+      "budget": 24000,
+      "changes": {
+        "empty_chunks": [
+          1,
+          0
+        ],
+        "chunks": [
+          13,
+          12
+        ],
+        "serialized_chars": [
+          27465,
+          27351
+        ],
+        "truncated_chunks": [
+          6,
+          5
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_pilot_cross_mcp_tool_loading",
+      "method": "lexical",
+      "budget": 4000,
+      "changes": {
+        "empty_chunks": [
+          2,
+          0
+        ],
+        "chunks": [
+          7,
+          5
+        ],
+        "serialized_chars": [
+          6201,
+          5952
+        ],
+        "annotated_evidence_char_ratio": [
+          0.1295,
+          0.1296
+        ],
+        "truncated_chunks": [
+          4,
+          2
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_pilot_cross_mcp_tool_loading",
+      "method": "lexical",
+      "budget": 8000,
+      "changes": {
+        "empty_chunks": [
+          2,
+          0
+        ],
+        "chunks": [
+          8,
+          6
+        ],
+        "serialized_chars": [
+          10473,
+          10224
+        ],
+        "annotated_evidence_char_ratio": [
+          0.3958,
+          0.3959
+        ],
+        "truncated_chunks": [
+          5,
+          3
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_pilot_cross_mcp_tool_loading",
+      "method": "lexical",
+      "budget": 12000,
+      "changes": {
+        "empty_chunks": [
+          2,
+          0
+        ],
+        "chunks": [
+          10,
+          8
+        ],
+        "serialized_chars": [
+          14929,
+          14680
+        ],
+        "annotated_evidence_char_ratio": [
+          0.2637,
+          0.2638
+        ],
+        "truncated_chunks": [
+          5,
+          3
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_pilot_cross_mcp_tool_loading",
+      "method": "lexical",
+      "budget": 24000,
+      "changes": {
+        "empty_chunks": [
+          2,
+          0
+        ],
+        "chunks": [
+          15,
+          13
+        ],
+        "serialized_chars": [
+          27994,
+          27745
+        ],
+        "truncated_chunks": [
+          6,
+          4
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_pilot_cross_mcp_tool_loading",
+      "method": "rrf_semantic_bm25",
+      "budget": 12000,
+      "changes": {
+        "empty_chunks": [
+          1,
+          0
+        ],
+        "chunks": [
+          8,
+          7
+        ],
+        "serialized_chars": [
+          14448,
+          14344
+        ],
+        "hard_negative_char_ratio": [
+          0.6972,
+          0.6973
+        ],
+        "truncated_chunks": [
+          5,
+          4
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_pilot_cross_mcp_tool_loading",
+      "method": "rrf_semantic_bm25",
+      "budget": 24000,
+      "changes": {
+        "empty_chunks": [
+          2,
+          0
+        ],
+        "chunks": [
+          13,
+          11
+        ],
+        "serialized_chars": [
+          27476,
+          27258
+        ],
+        "truncated_chunks": [
+          7,
+          5
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_pilot_cross_mcp_tool_loading",
+      "method": "semantic",
+      "budget": 24000,
+      "changes": {
+        "empty_chunks": [
+          3,
+          0
+        ],
+        "chunks": [
+          18,
+          15
+        ],
+        "serialized_chars": [
+          28165,
+          27841
+        ],
+        "hard_negative_char_ratio": [
+          0.4361,
+          0.4362
+        ],
+        "truncated_chunks": [
+          7,
+          4
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_similar_ollama_retry_without_tools",
+      "method": "bm25",
+      "budget": 24000,
+      "changes": {
+        "empty_chunks": [
+          1,
+          0
+        ],
+        "chunks": [
+          14,
+          13
+        ],
+        "serialized_chars": [
+          27555,
+          27443
+        ],
+        "truncated_chunks": [
+          7,
+          6
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_similar_ollama_retry_without_tools",
+      "method": "rrf_semantic_bm25",
+      "budget": 12000,
+      "changes": {
+        "empty_chunks": [
+          1,
+          0
+        ],
+        "chunks": [
+          5,
+          4
+        ],
+        "serialized_chars": [
+          13917,
+          13805
+        ],
+        "truncated_chunks": [
+          4,
+          3
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_similar_ollama_retry_without_tools",
+      "method": "rrf_semantic_bm25",
+      "budget": 24000,
+      "changes": {
+        "empty_chunks": [
+          1,
+          0
+        ],
+        "chunks": [
+          9,
+          8
+        ],
+        "serialized_chars": [
+          26855,
+          26743
+        ],
+        "truncated_chunks": [
+          7,
+          6
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_similar_ollama_retry_without_tools",
+      "method": "semantic",
+      "budget": 8000,
+      "changes": {
+        "empty_chunks": [
+          1,
+          0
+        ],
+        "chunks": [
+          3,
+          2
+        ],
+        "serialized_chars": [
+          9568,
+          9456
+        ],
+        "annotated_evidence_char_ratio": [
+          0.1608,
+          0.1609
+        ],
+        "truncated_chunks": [
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_similar_ollama_retry_without_tools",
+      "method": "semantic",
+      "budget": 12000,
+      "changes": {
+        "empty_chunks": [
+          1,
+          0
+        ],
+        "chunks": [
+          5,
+          4
+        ],
+        "serialized_chars": [
+          13949,
+          13837
+        ],
+        "annotated_evidence_char_ratio": [
+          0.1072,
+          0.1073
+        ],
+        "truncated_chunks": [
+          4,
+          3
+        ]
+      }
+    },
+    {
+      "task_id": "oj_dev_similar_ollama_retry_without_tools",
+      "method": "semantic",
+      "budget": 24000,
+      "changes": {
+        "empty_chunks": [
+          1,
+          0
+        ],
+        "chunks": [
+          13,
+          12
+        ],
+        "serialized_chars": [
+          27389,
+          27276
+        ]
+      }
+    }
+  ],
+  "dataset_sha256": [
+    "5c69098dc12d82b758347934d840ef858c79de3560e29cc87a79ea9012a7338d",
+    "5c69098dc12d82b758347934d840ef858c79de3560e29cc87a79ea9012a7338d"
+  ],
+  "toolkit_src_sha256": [
+    "7b2d0317826abd5ecd82d34e5d84ee116bd8e6efaccc19c420db3d1535c76449",
+    "d03ad770b72621a0546c2b328f91ef9a036cff9f9bd9f249f27da37693c7fb16"
+  ],
+  "openjarvis_head": [
+    "70643a080198bac69313ba14b8c02759a6ba1918",
+    "70643a080198bac69313ba14b8c02759a6ba1918"
+  ]
+}
