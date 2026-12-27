@@ -1,0 +1,54 @@
+{
+  "schema": "index-cost/1",
+  "recorded_at": "2026-12-27T11:21:56Z",
+  "workspace": "~/AI/corpora/mcp-python-sdk-1.30.0",
+  "revision": "d4b987a43320f593821d8d49471547f49d4fbc91",
+  "representation": "symbol",
+  "window": null,
+  "model": "nomic-embed-text:latest",
+  "model_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+  "cold_build": {
+    "documents": 1073,
+    "chunks": 1149,
+    "scanned_files": 112,
+    "analyzed_files": 110,
+    "skipped_files": 2,
+    "parse_errors": 0,
+    "read_errors": 0,
+    "truncated": false,
+    "cache_hits": 0,
+    "cache_misses": 1149,
+    "api_batches": 72,
+    "matrix_bytes": 3529728,
+    "build_seconds": 46.436805
+  },
+  "warm_build": {
+    "documents": 1073,
+    "chunks": 1149,
+    "scanned_files": 112,
+    "analyzed_files": 110,
+    "skipped_files": 2,
+    "parse_errors": 0,
+    "read_errors": 0,
+    "truncated": false,
+    "cache_hits": 1149,
+    "cache_misses": 0,
+    "api_batches": 0,
+    "matrix_bytes": 3529728,
+    "build_seconds": 0.774068
+  },
+  "rss_kib": {
+    "start": 36904,
+    "after_cold": 87032,
+    "after_warm": 89364
+  },
+  "max_rss_kib": 127068,
+  "cache_file_bytes": 4816896,
+  "query_latency": {
+    "queries": 6,
+    "repeats": 5,
+    "embed_median_seconds": 0.05596,
+    "search_median_seconds": 0.00389,
+    "search_max_seconds": 0.0146
+  }
+}

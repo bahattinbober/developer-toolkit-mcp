@@ -183,7 +183,23 @@ PYTHONPATH=src:benchmarks uv run python benchmarks/run_grounded_evaluation.py \
   --label <label> --output benchmarks/results/grounded-dev-<label>-<date>.json
 ```
 
-## Current phase — v1.0.0rc1 (branch `release/v1.0-completion`, not pushed)
+## Latest phase — Stage 31–32 (branch `optimization/phase-31`, not pushed)
+
+- Progress: `OPTIMIZATION_PROGRESS_TR.md`; final report `FINAL_OPTIMIZATION_REPORT_TR.md`
+  (+ QUALITY_GATE, ROOT_CAUSE, EXPERIMENTS, PERFORMANCE, LOCAL_MODEL, FINAL_PRODUCT_DECISION).
+- Final held-out set `benchmarks/grounded_tasks_holdout_stage31.json` (18 tasks, OJ/Celery/
+  MCP SDK at `~/AI/corpora/mcp-python-sdk-1.30.0`), FROZEN via
+  `grounded_tasks_manifest_stage31.json`, already used once (A0 + A2); needs
+  `--allow-final-holdout` and `--repository`. Do not tune on it.
+- Held-out 12k evidence item recall: A0 0.528, RRF 0.648, A2 0.704 (gate 0.85 failed).
+- Experimental, off by default: `context/focus.py` (`pack_context(focus=...)`),
+  `context/call_expansion.py`; neither transferred to validation.
+- Local model (qwen3.5:4b, `benchmarks/run_local_model_validation.py`, runs in a
+  git-archive copy of OpenJarvis): toolkit groups beat native file_read/shell_exec
+  (lenient recall 0.35 vs 0.02, prompt tokens −70 %). Recommendation C: position for
+  local models / MCP clients without native repo tools, expose `get_task_context`.
+
+## Previous phase — v1.0.0rc1 (branch `release/v1.0-completion`, not pushed)
 
 - Progress log: `COMPLETION_PROGRESS.md`; Turkish final report:
   `FINAL_COMPLETION_REPORT_TR.md`; user docs `README.md`, `RELEASE_NOTES.md`.

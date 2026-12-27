@@ -4,8 +4,7 @@ Dal: `optimization/phase-31`. `release/v1.0-completion` (`37701ba`) dokunulmadan
 
 ## Mevcut faz
 
-32.0: OpenJarvis + qwen3.5:4b, 9 OpenJarvis geliştirme görevi × A/B/C × 3 tekrar = 81 çalıştırma (arka planda).
-Çıktı: `benchmarks/results/stage32/local-full-20261227.jsonl`. Çalışma alanı, scratch'teki `git archive` kopyası.
+TAMAMLANDI (2026-12-27). Bütün raporlar yazıldı. Öneri C. Push, merge ve tag yok; ücretli benchmark çalıştırılmadı.
 
 ## Tamamlananlar
 
@@ -64,12 +63,21 @@ Dal: `optimization/phase-31`. `release/v1.0-completion` (`37701ba`) dokunulmadan
 - **31.7 — sorgu dayanıklılığı:** başka ifadeyle yazılmış geliştirme sorgularında 12k: A0 0,537 → 0,322, RRF 0,527 → 0,341, A2 0,686 → 0,443.
 - **32.0 — pilot:** probe native araçları kabul edecek şekilde düzeltildi ve esnek ikincil puanlayıcı eklendi. Pilot2'de A, B ve C tamamlandı, her çalıştırma ≈20 s.
 
+- **32.0 — tam deney:** 81 çalıştırma (A/B/C × 9 görev × 3 tekrar), esnek recall:
+
+  | Grup | Esnek recall | Prompt tokenı (medyan) |
+  |---|---|---|
+  | A | 0,023 | 19,8k |
+  | B | 0,349 | 5,9k |
+  | C | 0,284 | 6,6k |
+
+  B – A: 7 kazanç / 0 kayıp / 2 beraberlik.
+- **32.1 — D grubu** (native + `get_task_context`): esnek recall 0,326, prompt tokenı 4,6k; şema ≈327 token.
+- **Raporlar:** QUALITY_GATE, ROOT_CAUSE, EXPERIMENTS, PERFORMANCE, LOCAL_MODEL, FINAL_PRODUCT_DECISION, FINAL_OPTIMIZATION (hepsi `_TR.md`).
+
 ## Sonraki adımlar
 
-1. Held-out: A0 ve A2, depo başına (`--repository`).
-2. 31.8: performans (indeks maliyeti) ve gerileme kontrolü.
-3. 32.0: OpenJarvis / qwen3.5:4b pilotu.
-4. Raporlar.
+Sahibinin kararı bekleniyor. Bkz. `FINAL_OPTIMIZATION_REPORT_TR.md` §13: README konumlandırması, bağımsız held-out, grep'li native temel, merge/push onayı. Ücretli protokol önerilmiyor; onay olmadan çalıştırılmaz.
 
 ## Reddedilen yaklaşımlar
 
