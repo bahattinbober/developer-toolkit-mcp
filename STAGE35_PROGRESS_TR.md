@@ -20,3 +20,30 @@ Makine durumu: `benchmarks/results/stage35/checkpoint.json`. Devam: `STAGE35_RES
 
 - Keşif: Stage 33 dev + val (30 görev) × {N, P} × {10, 30 tur}, 4B.
 - Yeni set yazımı: üç izole yazar ajanı. httpx ve click tamamlandı (her biri 12 görev, 0 sorun).
+
+## 2026-12-28 güncellemesi
+
+- **Yeni set dondu ve ön kayıt yapıldı.** `3cd169d`.
+- **Çevrimdışı doğrulayıcı.** 12k bütçede RRF 0,509, semantik 0,571 (fark anlamlı değil).
+- **Ürün değişiklikleri.**
+  - Paketleme (`6b75bda`).
+  - Sorgu anında geri düşüş (`74e240d`).
+  - Güvenlik düzeltmeleri (`7079e27`). Yüksek önemli bulgu: başlatıcı çalışma dizininden modül içe aktarıyordu.
+- **Ajan çalıştırmaları.**
+  - Keşif: 120 çalıştırma.
+  - Doğrulayıcı: 150 çalıştırma.
+  - Hakem: 120 cevap.
+  - 8B düşünme modu: 60 çalıştırma.
+- **Kabul ölçütleri.**
+
+  | Ölçüt | Sonuç |
+  |---|---|
+  | Verimlilik (4B) | Sağlandı |
+  | Halüsinasyon (4B) | Sağlandı |
+  | Eşdeğersizlik (4B) | Sağlanmadı |
+  | 8B | Sağlanmadı |
+  | 0,75 retrieval hedefi | Sağlanmadı |
+
+- **Taban çizgisi kusuru.** Literal `grep` bulundu. Regex varsayılanlı duyarlılık çalıştırması sürüyor: `agent-sensitivity-regexgrep-20261228.jsonl`.
+- **Belgeler.** Raporlar, README, `docs/`, sürüm 1.1.0rc1 ve devir raporu taslağı yazıldı.
+- **Karar.** B. Lisans sahibin kararı.
