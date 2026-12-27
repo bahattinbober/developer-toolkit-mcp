@@ -5,10 +5,12 @@ Makine tarafından okunabilir durum: `benchmarks/results/stage33/checkpoint.json
 
 ## Mevcut faz
 
-**DEVAM EDİYOR (21:11'den itibaren).** Sıralı zincir: dev ajan kalanı → held-out çevrimdışı → held-out ajan → hakem. Önbellek artık kalıcı: `~/.cache/developer-toolkit/stage33-experiments.sqlite3`. (17:30–21:11 arası sahibin isteğiyle duraklatıldı.)
+**TAMAMLANDI (2026-12-27 23:20).** Karar: **B — dar, uzmanlaşmış ürün** (`FINAL_PRODUCT_DECISION_STAGE33_TR.md`). Devir: `FINAL_STAGE33_HANDOVER_TR.md`.
 
-- Kesildi: ajan dev temel ölçümü 105/140; held-out çevrimdışı çalıştırması çıktı yazılmadan durdu (sonuç görülmedi, baştan çalıştırılacak).
-- Bekleyen: 33.9 held-out (çevrimdışı + ajan), 33.7 cevap kalitesi, 33.5 raporu, 34.0 kararı ve devir raporu.
+- Held-out (ön kayıtlı, bir kez): çevrimdışı 12k en iyi RRF 0,572 (H 0,564); kalite kapısı 0,75 karşılanmadı.
+- Ajan (270 çalıştırma): H − B iddia kapsamı +0,197, GA [+0,078, +0,328]; medyan token −%83; halüsinasyon artışı yok.
+- Hakem (90): H − B +0,108, GA [−0,008, +0,242].
+- Duraklatma: 17:30–21:11 (sahibin isteği); sonrası sıralı zincir.
 
 ## Tamamlananlar
 
