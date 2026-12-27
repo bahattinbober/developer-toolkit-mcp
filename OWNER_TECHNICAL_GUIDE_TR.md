@@ -4,7 +4,7 @@ Bu rehber projenin gerçekte nasıl çalıştığını, neyi kanıtladığını 
 
 **Önemli dürüstlük notu.** Kodun ve deneylerin büyük kısmı bir yapay zekâ kodlama ajanıyla (Claude Code) yazıldı. Sizin rolünüz hedefleri koymak, kapsamı ve kuralları belirlemek, kararları onaylamak ve sonuçları değerlendirmekti. Mülakatta bunu açıkça söyleyin. "Bunu tek başıma yazdım" demeyin. Güçlü ve doğru anlatı şudur: "Bir yapay zekâ ajanını, ölçüme dayalı ve kuralları belirlenmiş bir mühendislik sürecinde yönettim; sonuçları ham veriden doğruladım."
 
-Stage 35 sayıları `STAGE35_FINAL_VALIDATION_TR.md` dosyasındadır. Bu rehber kavramları ve Stage 33'e kadar olan bulguları anlatır.
+Stage 35 sayıları `STAGE35_FINAL_VALIDATION_TR.md` dosyasındadır. Bu rehber kavramları anlatır; Stage 35 sonuçları §13a'da özetlenmiştir.
 
 ---
 
@@ -187,6 +187,22 @@ Bu sonuç dar bir alanda geçerlidir:
 
 %83 token azalması API maliyetinde %83 tasarruf veya %83 hız demek değildir.
 
+## 13a. Stage 35 bu sonucu nasıl sınadı?
+
+Yeni bir set kullanıldı: httpx, Starlette ve Click üzerinde 30 görev, dondurulmuş ve sonuçlardan önce kayda geçirilmiş. Taban çizgisi güçlendirildi: `find_definition`, bağlam budama ve 30 tur. Bağlam aracı olarak üretim RRF yolu kullanıldı.
+
+| 4B | Native (30 tur) | + `get_task_context` |
+|---|---|---|
+| Medyan token | 39 670 | 6 339 |
+| Toplam token | 2,31 M | 1,26 M (−%45) |
+| İddia kapsamı | 0,842 | 0,825 (fark yok) |
+
+- Toolkit 11/30 görevde daha fazla token harcadı.
+- Doğruluk eşdeğersizliği ölçütü sağlanmadı, çünkü güven aralığı çok geniş.
+- Çevrimdışı retrieval'da RRF bu sette semantik aramanın gerisinde kaldı (0,509'a karşı 0,571; fark anlamlı değil).
+
+Ders: etki, depo büyüklüğüne, modelin depoyu önceden tanımasına ve taban çizgisinin gücüne bağlı.
+
 ## 14. Orijinal 0,75 retrieval hedefi neden tutmadı?
 
 Hedef: 12k bütçede kanıt öğesi recall'u ≥ 0,75. Stage 33 held-out'ta en iyi sonuç 0,572 idi (RRF).
@@ -210,13 +226,14 @@ H, RRF'den önce yerel bir LLM'e sorguyu genişletir (eş anlamlılar, olası ta
 
 | | RRF | H |
 |---|---|---|
-| Held-out 12k recall | 0,572 | 0,564 |
+| Stage 33 held-out 12k recall | 0,572 | 0,564 |
+| Stage 35 seti 12k recall | 0,509 | 0,589 (anlamlı, ama tek bütçede) |
 | Held-out iddia kapsamı (ajan) | 0,775 | 0,828 |
 | Fark | | İstatistiksel olarak anlamlı değil |
 | Maliyet | | Her sorguda ek bir model çağrısı (gecikme, GPU, ek token) |
 | Bağımlılık | | Bir üretim modeli gerektirir |
 
-Karar: Ürün varsayılanı basit, belirlenimci ve ek model gerektirmeyen RRF. H, `benchmarks/` içinde deneysel bir yapılandırma olarak kaldı.
+Karar: Ürün varsayılanı basit, belirlenimci ve ek model gerektirmeyen RRF. H, `benchmarks/` içinde deneysel bir yapılandırma olarak kaldı. Stage 35'te H çevrimdışı olarak daha iyi çıktı; bu, gelecekte isteğe bağlı bir seçenek olarak yeni bir setle sınanmaya değer bir ipucu.
 
 ## 17. Neler üretime hazır, neler deneysel?
 
@@ -284,7 +301,7 @@ Karar: Ürün varsayılanı basit, belirlenimci ve ek model gerektirmeyen RRF. H
 1. **Projeyi bir cümlede anlatır mısınız?**
    Küçük yerel dil modellerinin Python depolarında doğru kodu daha az bağlamla bulmasına yardım eden, yerel çalışan bir MCP sunucusu.
 2. **Neden yalnızca semantik arama değil?**
-   Semantik arama nadir tanımlayıcıları kaçırır, BM25 eş anlamlıları kaçırır. RRF ikisini birleştirir ve üç sette de semantik aramadan iyi çıktı (held-out 0,572'ye karşı 0,506).
+   Semantik arama nadir tanımlayıcıları kaçırır, BM25 eş anlamlıları kaçırır. RRF ikisini birleştirir. Dört setin üçünde semantik aramadan iyi çıktı (Stage 33 held-out 0,572'ye karşı 0,506), yeni Stage 35 setinde ise biraz geride kaldı (0,509'a karşı 0,571; fark anlamlı değil). Bu yüzden "her zaman daha iyi" denmez.
 3. **RRF'de k ne işe yarar?**
    Üst sıralar arasındaki farkı yumuşatır. k küçükse ilk sıra baskın olur. 60 standart değerdir; burada ayarlanmadı.
 4. **Puanları normalize edip toplasanız olmaz mıydı?**
@@ -300,7 +317,7 @@ Karar: Ürün varsayılanı basit, belirlenimci ve ek model gerektirmeyen RRF. H
 9. **%83 token azalması ne anlama geliyor?**
    O koşullarda (4B model, 10 tur, 30 görev) medyan işlenen token yaklaşık 6 kat az. Maliyet veya hız iddiası değildir.
 10. **Tur sınırı sonucu çarpıtmış olabilir mi?**
-    Evet, olası bir karıştırıcıydı. Stage 35'te native koşul 30 turla da ölçüldü ve sonuç `STAGE35_BASELINE_FAIRNESS_TR.md`'de.
+    Kısmen. Stage 35'te native taban 30 turla ölçüldü. Keşif setlerinde 30 tur kapsamı +0,09 artırdı ama tokenı 1,8 katına çıkardı. Yeni sette 10 ile 30 tur eşit çıktı. Token farkı tur bütçesiyle kapanmıyor; doğruluk farkı ise yeni sette zaten yoktu (`STAGE35_BASELINE_FAIRNESS_TR.md`).
 11. **Baseline'ı zayıf bırakmadığınızı nasıl gösterirsiniz?**
     Regex grep, glob, satır aralıklı okuma, tanım bulma, bağlam budama ve aynı tur bütçesi var. Ayrıca baseline'a daha fazla tur verildi.
 12. **Belirlenimci tekrarlar neden bağımsız örnek değil?**
@@ -320,7 +337,7 @@ Karar: Ürün varsayılanı basit, belirlenimci ve ek model gerektirmeyen RRF. H
 19. **Neden indeksi kalıcı yapmadınız?**
     Vektörler kalıcı; matris bellekte hızlıca yeniden kuruluyor (OpenJarvis için yaklaşık 8 saniye). Kalıcı indeks, tutarsızlık riskini ve karmaşıklığı artırırdı.
 20. **8B model sonucu değiştirdi mi?**
-    `STAGE35_MODEL_GENERALIZATION_TR.md`'ye bakın. İki modelden genel bir sonuç çıkarılamaz.
+    `qwen3:8b` sistem promptuna rağmen görevlerin üçte ikisinde hiç araç çağırmadı ve genel bilgiyle cevap verdi. Bu yüzden toolkit'in 8B'deki etkisi ölçülemedi. Düşünme modu kapsamı artırdı, ama uydurmayı da 0,77–0,87'ye çıkardı. Bu ders, model seçiminin ve araç çağırma uyumunun, retrieval kalitesi kadar önemli olduğu.
 21. **Bu projeyi büyütmek için ne yapardınız?**
     İnsan etiketli bir değerlendirme seti, ek diller (tree-sitter), modül düzeyi sabitlerin indekslenmesi, dosya izleyiciyle artımlı yenileme.
 22. **En büyük teknik borç nedir?**
@@ -348,4 +365,4 @@ Karar: Ürün varsayılanı basit, belirlenimci ve ek model gerektirmeyen RRF. H
 
 > "Küçük yerel dil modelleri kod depolarında soru yanıtlarken çok fazla bağlam tüketiyor. Dosyaları tek tek arayıp okuyorlar ve 16k pencereleri çabuk doluyor. Bunun için yerel çalışan bir MCP sunucusu geliştirdim; geliştirmeyi bir yapay zekâ kodlama ajanını yöneterek yaptım. Sunucu bir Python deposundaki her fonksiyon ve sınıfı AST ile çıkarıyor, yerel bir embedding modeliyle anlamsal olarak ve BM25 ile anahtar kelimeyle sıralıyor. Bu iki sıralamayı Reciprocal Rank Fusion ile birleştirip tek çağrıda, karakter bütçesi içinde, satır numaralı kaynak parçaları döndürüyor.
 >
-> Değeri varsaymak yerine ölçtüm. Dondurulmuş ve ön kayıtlı test setleri kullandım; güçlü bir native araç taban çizgisi kurdum; ham veriden doğruladım. 4 milyar parametreli bir modelle 30 görevlik held-out sette, işlenen medyan token yaklaşık %83 azaldı ve cevap kapsamı düşmedi. Bunu yeni depolarda ve daha büyük bir modelde yeniden test ettim. Olumsuz sonuçları da raporladım: retrieval hedefim olan 0,75'e ulaşmadım ve Claude Code gibi güçlü istemcilerde tasarruf görülmedi. Bu yüzden ürünü dar ama savunulabilir biçimde konumlandırdım: kaynakları sınırlı yerel modeller için."
+> Değeri varsaymak yerine ölçtüm. Dondurulmuş ve sonuçlardan önce kayda geçirilmiş test setleri kullandım, güçlü bir native araç taban çizgisi kurdum ve bulguları ham veriden doğruladım. 4 milyar parametreli bir modelle iki ayrı 30 görevlik değerlendirmede, tipik görevde işlenen token yaklaşık %84 azaldı. Daha büyük ve az bilinen depolarda cevap kalitesi de arttı. Daha küçük ve iyi bilinen kütüphanelerde, güçlendirilmiş bir taban çizgisine karşı ise kalite değişmedi; toplam token %45 azaldı ve bazı görevlerde araç daha pahalıya geldi. 8 milyarlık modele genellenemedi, çünkü o model araçları çoğunlukla hiç kullanmadı. Retrieval hedefim olan 0,75'e ulaşmadım ve Claude Code'da tasarruf görülmedi. Bu yüzden ürünü dar ama savunulabilir biçimde konumlandırdım: kaynakları sınırlı yerel modeller ve büyük Python depoları için."

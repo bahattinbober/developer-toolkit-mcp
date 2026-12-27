@@ -116,7 +116,53 @@ Source: `benchmarks/results/stage33/agent-holdout-20261227.jsonl`. The
 fabrication proxy of the old A0 default was corrected from 0.13 to 0.10
 after a scoring fix (see `STAGE35_INITIAL_AUDIT_TR.md`).
 
-<!-- STAGE35_AGENT_TABLES -->
+### Agent, Stage 35 fresh set (pre-registered)
+
+`qwen3.5:4b`, 30 tasks, one deterministic run per cell. Source:
+`benchmarks/results/stage35/agent-confirm-20261227.jsonl` and
+`agent-confirm-summary-4b.json`.
+
+| Cell | Claim coverage | All claims | Evidence (lenient) | Fabrication | Median tokens | Mean tokens | p90 tokens | Forced final |
+|---|---|---|---|---|---|---|---|---|
+| N, 10 turns | 0.833 | 0.533 | 0.539 | 0.33 | 31 143 | 35 159 | 71 446 | 13/30 |
+| N, 30 turns | 0.842 | 0.500 | 0.531 | 0.37 | 39 670 | 77 150 | 276 681 | 6/30 |
+| P, 30 turns | 0.825 | 0.467 | 0.481 | 0.33 | 6 339 | 42 053 | 188 901 | 3/30 |
+
+Paired comparison of P30 against N30:
+
+- **Claim coverage:** −0.017 (CI −0.100 … +0.067).
+- **Judge "supported":** −0.017 (CI −0.075 … +0.042).
+- **Tokens:**
+  - total −45 %;
+  - median per task −84 %;
+  - median of per-task ratios 0.66;
+  - P30 cost more on 11 of 30 tasks.
+
+Pre-registered criteria:
+
+| Criterion | Met? |
+|---|---|
+| Efficiency | yes |
+| Hallucination | yes |
+| Accuracy non-inferiority (margin 0.05) | **no**: CI too wide |
+| Transfer to `qwen3:8b` | **no** |
+
+`qwen3:8b` answered without tools on 21 of 30 tasks (N30) and 20 of 30
+(P30), and its claim coverage was 0.27–0.28. With thinking enabled
+(exploratory): 0.43 coverage, still about half the tasks without tools, and
+a fabrication proxy of 0.77–0.87.
+
+Exploratory runs on the Stage 33 development and validation tasks:
+
+| | Claim coverage | Median tokens |
+|---|---|---|
+| N10 | 0.667 | 35 k |
+| N30 | 0.761 | 65 k |
+| P10 | 0.772 | 6.2 k |
+| P30 | 0.797 | 6.2 k |
+
+On those tasks the native baseline benefits from more turns, but its token
+cost grows.
 
 ## Reproducing
 

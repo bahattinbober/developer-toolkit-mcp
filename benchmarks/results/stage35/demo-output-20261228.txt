@@ -1,0 +1,47 @@
+Question: When a card payment fails, how many times is it retried, how long does it wait between attempts, and which failures are never retried?
+
+get_task_context returned (method rrf):
+  shop/payments/retry.py:16-28  charge_with_retry
+  shop/payments/retry.py:11-13  backoff
+  shop/payments/gateway.py:3-9  GatewayError
+  shop/payments/gateway.py:15-17  classify
+  shop/payments/gateway.py:21-22  Gateway.__init__
+  shop/payments/gateway.py:24-28  Gateway.charge
+  shop/payments/gateway.py:20-20  Gateway
+  shop/notifications/email.py:6-10  send_receipt
+  shop/orders/checkout.py:6-12  checkout
+  shop/orders/cart.py:21-22  Cart.mark_paid
+  shop/inventory/stock.py:3-6  reserve
+  shop/orders/cart.py:14-20  Cart
+  shop/orders/cart.py:7-10  Item
+
+native   calls=4  characters=  4034  seconds=0.01
+context  calls=1  characters=  4545  seconds=1.76
+
+--- qwen3.5:4b answer from native evidence (prompt tokens 1227, output tokens 431) ---
+Based on the provided repository evidence, here are the details regarding card payment retries:
+
+*   **Number of Retries:** A failed payment is retried up to **4 times** (for a total of 5 attempts). This is defined by the constant `MAX_ATTEMPTS = 4` in `shop/payments/retry.py`.
+    *   Evidence: `shop/payments/retry.py`, line 10 (`MAX_ATTEMPTS = 4`).
+
+*   **Wait Time Between Attempts:** The system uses exponential backoff, starting at **0.5 seconds** and doubling with each attempt, capped at **8 seconds**.
+    *   Formula: $0.5 \times 2^{(attempt-1)}$ seconds, capped at 8.0.
+    *   Evidence: `shop/payments/retry.py`, line 11 (`BASE_DELAY_SECONDS = 0.5`) and line 13 (`return min(BASE_DELAY_SECONDS * 2 ** (attempt - 1), 8.0)`).
+
+*   **Failures Never Retried:** Failures are **never retried** if they are classified as **permanent failures** (specifically card declines) or if the maximum attempt limit has been reached.
+    *   Permanent failures include codes such as `card_declined`, `insufficient_funds`, and `stolen_card`. These are identified by checking if the error's `transient` flag is false.
+    *   Evidence: `shop/payments/retry.py`, line 25 (`if not error.transient or attempt == MAX_ATTEMPTS:`). Additionally, `shop/payments/gateway.py`, line 17 confirms that errors with codes in `DECLINE_CODES` are set to non-transient.
+    *   Evidence: `shop/payments/gateway.py`, lines 16–18 (`DECLINE_CODES = {"card_declined", "insufficient_funds", "stolen_card"}` and `return GatewayError(code, transient=code not in DECLINE_CODES)`).
+
+--- qwen3.5:4b answer from context evidence (prompt tokens 1293, output tokens 302) ---
+Based on the provided repository evidence:
+
+*   **Number of Retries:** A failed card payment is retried up to `MAX_ATTEMPTS` times (the loop in `charge_with_retry` runs from 1 to `MAX_ATTEMPTS + 1`, meaning it attempts the charge once initially and retries up to `MAX_ATTEMPTS` additional times).
+    *   Evidence: `shop/payments/retry.py`, line 16 (`for attempt in range(1, MAX_ATTEMPTS + 1):`).
+
+*   **Wait Time Between Attempts:** The wait time uses exponential backoff starting at 0.5 seconds and doubling each time, capped at 8 seconds.
+    *   Evidence: `shop/payments/retry.py`, line 12 (`return min(BASE_DELAY_SECONDS * 2 ** (attempt - 1), 8.0)`).
+
+*   **Failures Never Retried:** Failures that are not marked as transient (i.e., permanent declines) are raised immediately without retrying.
+    *   Evidence: `shop/payments/retry.py`, line 29 (`if not error.transient or attempt == MAX_ATTEMPTS: raise`).
+    *   Evidence: `shop/payments/gateway.py`, line 17 (`return GatewayError(code, transient=code not in DECLINE_CODES)`), indicating that codes present in `DECLINE_CODES` result in non-transient errors.

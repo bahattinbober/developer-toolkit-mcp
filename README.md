@@ -13,8 +13,10 @@ instance, which computes the embeddings.
 > **Status: release candidate (v1.1.0rc1).**
 >
 > Measured benefits so far:
-> - **Narrow setting:** a 4B local model in an agent loop processed much fewer
->   tokens with the toolkit.
+> - **Narrow setting:** a 4B local model in an agent loop processed far fewer
+>   tokens per typical task with the toolkit (median −84 % in two
+>   evaluations). Answer quality improved in one evaluation and was unchanged
+>   in the other.
 > - **No benefit:** Claude Code, which already has strong built-in file tools.
 >
 > Read [Results](#results) and [Limitations](#limitations) before relying on it.
@@ -177,7 +179,24 @@ This is a reduction in tokens processed by a local model. It is **not** a
 measured cost or wall-clock saving. The baseline hit the turn limit on 17 of
 30 tasks.
 
-<!-- STAGE35_AGENT_RESULTS -->
+**Small local agent, Stage 35 (fresh, pre-registered).** The tasks were 30
+new questions on httpx, Starlette and Click. The baseline was strengthened:
+`find_definition`, history compaction and a 30-turn budget. The toolkit
+tool was the production `get_task_context`.
+
+| `qwen3.5:4b` | Native, 30 turns | + `get_task_context` |
+|---|---|---|
+| Median processed tokens per task | 39 670 | 6 339 |
+| Total processed tokens (30 tasks) | 2.31 M | 1.26 M (−45 %) |
+| Claim coverage | 0.842 | 0.825 (−0.02, CI −0.10 … +0.07) |
+| Fabrication proxy | 0.37 | 0.33 |
+
+On 11 of the 30 tasks the agent used *more* tokens with the toolkit.
+Answer quality was unchanged on this set of smaller, well-known libraries.
+The pre-registered non-inferiority criterion was not met because the
+confidence interval is too wide. With `qwen3:8b` the comparison is
+uninformative: that model answered most questions without calling any tool,
+in either condition. See `STAGE35_FINAL_VALIDATION_TR.md`.
 
 **Retrieval only.** Metric: evidence-item recall at 12 000 characters, i.e.
 the share of labelled evidence regions that fit in the package. The target
