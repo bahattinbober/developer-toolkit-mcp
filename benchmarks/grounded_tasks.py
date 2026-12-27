@@ -24,6 +24,14 @@ CATEGORIES = frozenset(
         "large_function",
         "cross_module_trace",
         "error_handling_security",
+        # Stage 33 additions
+        "dependency_analysis",
+        "bug_localization",
+        "root_cause",
+        "change_impact",
+        "multi_step_reasoning",
+        "multi_evidence",
+        "ambiguous_terminology",
     }
 )
 SPLITS = frozenset({"development", "validation", "final_holdout"})

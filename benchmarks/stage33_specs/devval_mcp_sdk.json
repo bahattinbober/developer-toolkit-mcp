@@ -1,0 +1,278 @@
+{"tasks": [
+{
+ "id": "s33dv_mcp_check_resource_allowed",
+ "repository": "mcp_sdk",
+ "category": "exact_symbol_lookup", "secondary_categories": [],
+ "difficulty": "easy",
+ "query": "What does check_resource_allowed treat as a matching resource URL? For example, would a token configured for https://example.com/api be accepted for https://example.com/api123 or for https://example.com/api/v1?",
+ "required_symbols": [{"file": "mcp/shared/auth_utils.py", "qualified_name": "check_resource_allowed"}],
+ "evidence": [
+  {"id": "e1", "file": "mcp/shared/auth_utils.py",
+   "start": "def check_resource_allowed(", "end": "return requested_path.startswith(configured_path)",
+   "anchors": ["requested.netloc.lower() != configured.netloc.lower()", "requested_path += \"/\"", "requested_path.startswith(configured_path)"]}
+ ],
+ "required_claims": [
+  {"id": "c1", "claim": "The scheme and the network location (host and port) must match case-insensitively, otherwise the resource is rejected.", "evidence": ["e1"],
+   "keywords": [["scheme"], ["netloc", "host", "origin"]]},
+  {"id": "c2", "claim": "Both paths get a trailing slash appended before comparison, and the requested path must start with the configured path, so child paths like /api/v1 match while /api123 does not.", "evidence": ["e1"],
+   "keywords": [["trailing slash", "\"/\"", "endswith"], ["startswith", "prefix", "starts with"]]}
+ ],
+ "acceptable_alternatives": [],
+ "hard_negatives": [{"file": "mcp/shared/auth_utils.py", "qualified_name": "resource_url_from_server_url"}]
+},
+{
+ "id": "s33dv_mcp_resource_template_uri_params",
+ "repository": "mcp_sdk",
+ "category": "natural_language_discovery", "secondary_categories": [],
+ "difficulty": "medium",
+ "query": "In the high-level server, when a client reads a resource URI that is not registered as a fixed resource, how are the placeholder values extracted from a parameterized URI pattern, and can one placeholder capture a value containing slashes?",
+ "required_symbols": [
+  {"file": "mcp/server/fastmcp/resources/templates.py", "qualified_name": "ResourceTemplate.matches"},
+  {"file": "mcp/server/fastmcp/resources/resource_manager.py", "qualified_name": "ResourceManager.get_resource"}
+ ],
+ "evidence": [
+  {"id": "e1", "file": "mcp/server/fastmcp/resources/templates.py",
+   "start": "def matches(self, uri: str)", "end": "return None",
+   "anchors": ["replace(\"{\", \"(?P<\").replace(\"}\", \">[^/]+)\")", "re.fullmatch(pattern, uri)"]},
+  {"id": "e2", "file": "mcp/server/fastmcp/resources/resource_manager.py",
+   "start": "async def get_resource(", "end": "raise ValueError(f\"Unknown resource: {uri}\")",
+   "anchors": ["if resource := self._resources.get(uri_str):", "if params := template.matches(uri_str):"]}
+ ],
+ "required_claims": [
+  {"id": "c1", "claim": "Each {name} placeholder in the template is turned into a named regex group matching [^/]+, and the whole URI must fullmatch the resulting pattern; the named groups become the parameters.", "evidence": ["e1"],
+   "keywords": [["regex", "regular expression", "fullmatch", "named group"], ["[^/]+", "groupdict", "named group"]]},
+  {"id": "c2", "claim": "Because a placeholder matches [^/]+, a single placeholder cannot capture a value containing a slash (it covers only one path segment).", "evidence": ["e1"],
+   "keywords": [["slash", "/", "segment"], ["cannot", "not match", "won't", "does not", "no"]]},
+  {"id": "c3", "claim": "Concrete (fixed) resources are looked up first by exact URI; templates are tried only afterwards, and an unmatched URI raises ValueError 'Unknown resource'.", "evidence": ["e2"],
+   "keywords": [["concrete", "fixed", "exact", "first"], ["Unknown resource", "ValueError"]]}
+ ],
+ "acceptable_alternatives": [],
+ "hard_negatives": [{"file": "mcp/server/fastmcp/resources/templates.py", "qualified_name": "ResourceTemplate.from_function"}]
+},
+{
+ "id": "s33dv_mcp_fastmcp_tool_call_path",
+ "repository": "mcp_sdk",
+ "category": "cross_module_trace", "secondary_categories": ["multi_evidence"],
+ "difficulty": "hard",
+ "query": "When a client invokes a tool on a decorator-based (high-level) server, trace the path from the protocol handler registration down to the user's Python function. Where are the arguments validated, and what does an exception raised inside the tool function turn into?",
+ "required_symbols": [
+  {"file": "mcp/server/fastmcp/server.py", "qualified_name": "FastMCP._setup_handlers"},
+  {"file": "mcp/server/fastmcp/server.py", "qualified_name": "FastMCP.call_tool"},
+  {"file": "mcp/server/fastmcp/tools/tool_manager.py", "qualified_name": "ToolManager.call_tool"},
+  {"file": "mcp/server/fastmcp/tools/base.py", "qualified_name": "Tool.run"}
+ ],
+ "evidence": [
+  {"id": "e1", "file": "mcp/server/fastmcp/server.py",
+   "start": "def _setup_handlers(self) -> None:", "end": "self._mcp_server.call_tool(validate_input=False)(self.call_tool)",
+   "anchors": ["we disable the lowlevel server's input validation", "call_tool(validate_input=False)"]},
+  {"id": "e2", "file": "mcp/server/fastmcp/server.py",
+   "start": "async def call_tool(self, name: str, arguments: dict[str, Any])", "end": "convert_result=True)",
+   "anchors": ["context = self.get_context()", "self._tool_manager.call_tool("]},
+  {"id": "e3", "file": "mcp/server/fastmcp/tools/tool_manager.py",
+   "start": "async def call_tool(", "end": "return await tool.run(arguments, context=context, convert_result=convert_result)",
+   "anchors": ["raise ToolError(f\"Unknown tool: {name}\")"]},
+  {"id": "e4", "file": "mcp/server/fastmcp/tools/base.py",
+   "start": "async def run(", "end": "raise ToolError(f\"Error executing tool {self.name}: {e}\") from e",
+   "anchors": ["self.fn_metadata.call_fn_with_arg_validation(", "except UrlElicitationRequiredError:", "raise ToolError(f\"Error executing tool"]}
+ ],
+ "required_claims": [
+  {"id": "c1", "claim": "The high-level server registers its call_tool handler on the low-level server with validate_input=False, so the low-level schema input validation is disabled.", "evidence": ["e1"],
+   "keywords": [["validate_input=False", "validate_input", "disable"]]},
+  {"id": "c2", "claim": "FastMCP.call_tool creates a Context and delegates to the tool manager with convert_result=True; the tool manager raises ToolError 'Unknown tool' if the name is not registered.", "evidence": ["e2", "e3"],
+   "keywords": [["Context", "get_context"], ["Unknown tool", "ToolError"]]},
+  {"id": "c3", "claim": "Arguments are validated inside Tool.run via the function metadata's call_fn_with_arg_validation (a pydantic argument model) before the function is called.", "evidence": ["e4"],
+   "keywords": [["call_fn_with_arg_validation", "arg_model", "pydantic", "fn_metadata"]]},
+  {"id": "c4", "claim": "Any exception from the tool is wrapped in ToolError('Error executing tool ...'), except UrlElicitationRequiredError which is re-raised unchanged.", "evidence": ["e4"],
+   "keywords": [["ToolError", "Error executing tool"], ["UrlElicitationRequiredError", "elicitation"]]}
+ ],
+ "acceptable_alternatives": [],
+ "hard_negatives": []
+},
+{
+ "id": "s33dv_mcp_localhost_dns_rebinding",
+ "repository": "mcp_sdk",
+ "category": "configuration_runtime", "secondary_categories": ["multi_evidence", "error_handling_security"],
+ "difficulty": "medium",
+ "query": "If I start a high-level server on the default host versus binding it to 0.0.0.0 without passing any security settings, is protection against DNS rebinding (Host/Origin header checking) active, and which Host values are accepted in the default case?",
+ "required_symbols": [
+  {"file": "mcp/server/fastmcp/server.py", "qualified_name": "FastMCP.__init__"},
+  {"file": "mcp/server/transport_security.py", "qualified_name": "TransportSecurityMiddleware.__init__"},
+  {"file": "mcp/server/transport_security.py", "qualified_name": "TransportSecurityMiddleware._validate_host"}
+ ],
+ "evidence": [
+  {"id": "e1", "file": "mcp/server/fastmcp/server.py",
+   "start": "# Auto-enable DNS rebinding protection for localhost", "end": "allowed_origins=[\"http://127.0.0.1:*\"",
+   "anchors": ["host in (\"127.0.0.1\", \"localhost\", \"::1\")", "enable_dns_rebinding_protection=True", "allowed_hosts=[\"127.0.0.1:*\", \"localhost:*\", \"[::1]:*\"]"]},
+  {"id": "e2", "file": "mcp/server/transport_security.py",
+   "start": "def __init__(self, settings: TransportSecuritySettings | None = None):", "end": "self.settings = settings or TransportSecuritySettings(enable_dns_rebinding_protection=False)",
+   "anchors": ["disable DNS rebinding protection by default", "enable_dns_rebinding_protection=False"]},
+  {"id": "e3", "file": "mcp/server/transport_security.py",
+   "start": "def _validate_host(self, host: str | None) -> bool:", "end": "logger.warning(f\"Invalid Host header: {host}\")",
+   "anchors": ["if allowed.endswith(\":*\"):", "host.startswith(base_host + \":\")"]}
+ ],
+ "required_claims": [
+  {"id": "c1", "claim": "When no transport security settings are passed and the host is 127.0.0.1, localhost or ::1 (the default host is 127.0.0.1), the server automatically enables DNS rebinding protection.", "evidence": ["e1"],
+   "keywords": [["127.0.0.1", "localhost", "::1"], ["auto", "enable_dns_rebinding_protection=True", "enabled", "automatically"]]},
+  {"id": "c2", "claim": "The default allowed hosts are 127.0.0.1:*, localhost:* and [::1]:*, where ':*' acts as a wildcard for any port.", "evidence": ["e1", "e3"],
+   "keywords": [[":*", "any port", "wildcard"]]},
+  {"id": "c3", "claim": "For any other host such as 0.0.0.0, no settings are created and the middleware falls back to settings with enable_dns_rebinding_protection=False, so the protection is off.", "evidence": ["e2"],
+   "keywords": [["0.0.0.0", "other host", "non-local", "not localhost"], ["False", "disabled", "off", "not active", "backwards compatibility"]]}
+ ],
+ "acceptable_alternatives": [],
+ "hard_negatives": [{"file": "mcp/server/transport_security.py", "qualified_name": "TransportSecurityMiddleware._validate_content_type"}]
+},
+{
+ "id": "s33dv_mcp_bearer_token_rejections",
+ "repository": "mcp_sdk",
+ "category": "error_handling_security", "secondary_categories": [],
+ "difficulty": "medium",
+ "query": "On an authenticated server endpoint, what does the client get back when its access token is expired or was issued for a different resource, compared with a valid token that lacks a required scope?",
+ "required_symbols": [
+  {"file": "mcp/server/auth/middleware/bearer_auth.py", "qualified_name": "BearerAuthBackend.authenticate"},
+  {"file": "mcp/server/auth/middleware/bearer_auth.py", "qualified_name": "RequireAuthMiddleware.__call__"}
+ ],
+ "evidence": [
+  {"id": "e1", "file": "mcp/server/auth/middleware/bearer_auth.py",
+   "start": "async def authenticate(self, conn: HTTPConnection):", "end": "return AuthCredentials(auth_info.scopes), AuthenticatedUser(auth_info)",
+   "anchors": ["auth_info.expires_at < int(time.time())", "not self._issued_for_this_resource(auth_info.resource)"]},
+  {"id": "e2", "file": "mcp/server/auth/middleware/bearer_auth.py",
+   "start": "async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:", "end": "await self.app(scope, receive, send)",
+   "anchors": ["status_code=401, error=\"invalid_token\"", "status_code=403, error=\"insufficient_scope\""]}
+ ],
+ "required_claims": [
+  {"id": "c1", "claim": "An expired token, or (when a resource server URL is configured) a token whose resource is not this server, makes the bearer backend return None, i.e. the request is treated as unauthenticated.", "evidence": ["e1"],
+   "keywords": [["None", "unauthenticated", "not authenticated"], ["expire", "expires_at"]]},
+  {"id": "c2", "claim": "An unauthenticated request is answered with HTTP 401 and error invalid_token ('Authentication required').", "evidence": ["e2"],
+   "keywords": [["401"], ["invalid_token", "Authentication required"]]},
+  {"id": "c3", "claim": "An authenticated token missing any required scope gets HTTP 403 with error insufficient_scope.", "evidence": ["e2"],
+   "keywords": [["403"], ["insufficient_scope", "insufficient scope"]]}
+ ],
+ "acceptable_alternatives": [],
+ "hard_negatives": [{"file": "mcp/server/auth/middleware/client_auth.py", "qualified_name": "ClientAuthenticator.authenticate_request"}]
+},
+{
+ "id": "s33dv_mcp_token_endpoint_code_exchange",
+ "repository": "mcp_sdk",
+ "category": "large_function", "secondary_categories": ["error_handling_security"],
+ "difficulty": "hard",
+ "query": "When the built-in OAuth authorization server receives an authorization-code grant at its token endpoint, which checks are performed before tokens are issued, and what error is returned for each failure?",
+ "required_symbols": [{"file": "mcp/server/auth/handlers/token.py", "qualified_name": "TokenHandler.handle"}],
+ "evidence": [
+  {"id": "e1", "file": "mcp/server/auth/handlers/token.py",
+   "start": "async def handle(self, request: Request):", "end": "status_code=401,",
+   "anchors": ["except AuthenticationError as e:", "error=\"unauthorized_client\""]},
+  {"id": "e2", "file": "mcp/server/auth/handlers/token.py",
+   "within": "case AuthorizationCodeRequest():",
+   "start": "auth_code = await self.provider.load_authorization_code(", "end": "error_description=\"authorization code has expired\"",
+   "anchors": ["auth_code.client_id != token_request.client_id", "pretend it doesn't exist", "auth_code.expires_at < time.time()"]},
+  {"id": "e3", "file": "mcp/server/auth/handlers/token.py",
+   "start": "if token_redirect_str != auth_redirect_str:", "end": "error_description=\"incorrect code_verifier\"",
+   "anchors": ["redirect_uri did not match", "hashlib.sha256(token_request.code_verifier.encode()).digest()", "hashed_code_verifier != auth_code.code_challenge"]}
+ ],
+ "required_claims": [
+  {"id": "c1", "claim": "Client authentication is checked first; failure returns HTTP 401 with error unauthorized_client.", "evidence": ["e1"],
+   "keywords": [["401"], ["unauthorized_client"]]},
+  {"id": "c2", "claim": "A code that does not exist or belongs to a different client is reported as invalid_grant 'authorization code does not exist', and an expired code yields invalid_grant 'authorization code has expired'.", "evidence": ["e2"],
+   "keywords": [["invalid_grant"], ["different client", "client_id", "does not exist"], ["expire"]]},
+  {"id": "c3", "claim": "The redirect_uri must equal the one used when the code was created, otherwise invalid_request is returned.", "evidence": ["e3"],
+   "keywords": [["redirect_uri", "redirect uri"], ["invalid_request", "did not match"]]},
+  {"id": "c4", "claim": "PKCE is verified by base64url-encoding the SHA-256 of the code_verifier (padding stripped) and comparing it to the stored code_challenge; a mismatch returns invalid_grant 'incorrect code_verifier'.", "evidence": ["e3"],
+   "keywords": [["PKCE", "code_verifier", "code verifier"], ["sha256", "SHA-256", "S256"]]}
+ ],
+ "acceptable_alternatives": [],
+ "hard_negatives": [{"file": "mcp/server/auth/middleware/client_auth.py", "qualified_name": "ClientAuthenticator.authenticate_request"}]
+},
+{
+ "id": "s33dv_mcp_stdio_env_missing_vars",
+ "repository": "mcp_sdk",
+ "category": "bug_localization", "secondary_categories": ["root_cause"],
+ "difficulty": "easy",
+ "query": "Users report that a local server launched by the client as a subprocess cannot see environment variables such as API_KEY that they exported in their shell, although PATH works. Where is the child process environment decided and why does this happen?",
+ "required_symbols": [{"file": "mcp/client/stdio/__init__.py", "qualified_name": "get_default_environment"}],
+ "evidence": [
+  {"id": "e1", "file": "mcp/client/stdio/__init__.py",
+   "start": "DEFAULT_INHERITED_ENV_VARS = (", "end": "else [\"HOME\", \"LOGNAME\", \"PATH\", \"SHELL\", \"TERM\", \"USER\"]",
+   "anchors": ["\"HOME\", \"LOGNAME\", \"PATH\", \"SHELL\", \"TERM\", \"USER\"", "if sys.platform == \"win32\""]},
+  {"id": "e2", "file": "mcp/client/stdio/__init__.py",
+   "start": "def get_default_environment() -> dict[str, str]:", "end": "return env",
+   "anchors": ["for key in DEFAULT_INHERITED_ENV_VARS:", "if value.startswith(\"()\"):"]},
+  {"id": "e3", "file": "mcp/client/stdio/__init__.py",
+   "start": "process = await _create_platform_compatible_process(", "end": "cwd=server.cwd,",
+   "anchors": ["{**get_default_environment(), **server.env} if server.env is not None else get_default_environment()"]}
+ ],
+ "required_claims": [
+  {"id": "c1", "claim": "The spawned server does not inherit the full parent environment; only an allow-list of variables is copied (on non-Windows: HOME, LOGNAME, PATH, SHELL, TERM, USER).", "evidence": ["e1", "e2"],
+   "keywords": [["DEFAULT_INHERITED_ENV_VARS", "allow-list", "allowlist", "whitelist", "only"], ["LOGNAME", "SHELL", "TERM"]]},
+  {"id": "c2", "claim": "Values beginning with '()' (exported shell functions) are skipped as a security risk.", "evidence": ["e2"],
+   "keywords": [["()", "shell function", "function"]]},
+  {"id": "c3", "claim": "Extra variables must be passed through the server parameters' env, which is merged on top of the default environment.", "evidence": ["e3"],
+   "keywords": [["env"], ["merge", "merged", "on top", "**server.env", "StdioServerParameters"]]}
+ ],
+ "acceptable_alternatives": [],
+ "hard_negatives": []
+},
+{
+ "id": "s33dv_mcp_tool_name_validation_strict",
+ "repository": "mcp_sdk",
+ "category": "change_impact", "secondary_categories": [],
+ "difficulty": "medium",
+ "query": "Non-conforming tool names (spaces, commas, over-long names, odd characters) currently only produce log warnings. If we changed that check to raise an exception instead, which code paths would be affected?",
+ "required_symbols": [
+  {"file": "mcp/shared/tool_name_validation.py", "qualified_name": "validate_and_warn_tool_name"},
+  {"file": "mcp/server/fastmcp/tools/base.py", "qualified_name": "Tool.from_function"},
+  {"file": "mcp/server/lowlevel/server.py", "qualified_name": "Server.list_tools"}
+ ],
+ "evidence": [
+  {"id": "e1", "file": "mcp/shared/tool_name_validation.py",
+   "start": "def validate_and_warn_tool_name(name: str) -> bool:", "end": "return result.is_valid",
+   "anchors": ["result = validate_tool_name(name)", "issue_tool_name_warning(name, result.warnings)"]},
+  {"id": "e2", "file": "mcp/server/fastmcp/tools/base.py",
+   "start": "func_name = name or fn.__name__", "end": "raise ValueError(\"You must provide a name for lambda functions\")",
+   "within": "def from_function(",
+   "anchors": ["validate_and_warn_tool_name(func_name)"]},
+  {"id": "e3", "file": "mcp/server/lowlevel/server.py",
+   "start": "def list_tools(self):", "end": "return types.ServerResult(types.ListToolsResult(tools=result))",
+   "anchors": ["validate_and_warn_tool_name(tool.name)", "self._tool_cache[tool.name] = tool"]}
+ ],
+ "required_claims": [
+  {"id": "c1", "claim": "High-level tool registration is affected: Tool.from_function (used when adding a tool via the decorator/tool manager) validates the tool name before anything else, so a bad name would fail at registration time.", "evidence": ["e2"],
+   "keywords": [["from_function", "registration", "register", "add_tool", "decorator"]]},
+  {"id": "c2", "claim": "The low-level server's list_tools handler validates every tool name returned by the handler (both the ListToolsResult and plain list forms) before storing it in the tool cache, so listing tools would fail.", "evidence": ["e3"],
+   "keywords": [["list_tools", "list tools", "ListToolsRequest"], ["cache", "_tool_cache"]]},
+  {"id": "c3", "claim": "Today validate_and_warn_tool_name only logs warnings and returns a boolean; its callers ignore the result.", "evidence": ["e1", "e2"],
+   "keywords": [["warn", "log"], ["bool", "is_valid", "ignore", "True"]]}
+ ],
+ "acceptable_alternatives": [],
+ "hard_negatives": [{"file": "mcp/shared/tool_name_validation.py", "qualified_name": "validate_tool_name"}]
+},
+{
+ "id": "s33dv_mcp_session_group_name_clash",
+ "repository": "mcp_sdk",
+ "category": "ambiguous_terminology", "secondary_categories": [],
+ "difficulty": "medium",
+ "query": "I'm using one client to talk to several MCP servers at once. Two of the servers both offer a tool called 'search'. Does the second one silently replace the first, and is there a way to namespace them?",
+ "required_symbols": [
+  {"file": "mcp/client/session_group.py", "qualified_name": "ClientSessionGroup._aggregate_components"},
+  {"file": "mcp/client/session_group.py", "qualified_name": "ClientSessionGroup._component_name"}
+ ],
+ "evidence": [
+  {"id": "e1", "file": "mcp/client/session_group.py",
+   "start": "matching_tools = tools_temp.keys() & self._tools.keys()", "end": "self._tool_to_session.update(tool_to_session_temp)",
+   "anchors": ["already exist in group tools.", "code=types.INVALID_PARAMS"]},
+  {"id": "e2", "file": "mcp/client/session_group.py",
+   "start": "def _component_name(self, name: str, server_info: types.Implementation) -> str:", "end": "return name",
+   "anchors": ["return self._component_name_hook(name, server_info)"]},
+  {"id": "e3", "file": "mcp/client/session_group.py",
+   "start": "# Optional fn consuming (component_name, serverInfo) for custom names.", "end": "_component_name_hook: _ComponentNameHook | None",
+   "anchors": ["mitigate naming conflicts across servers"]}
+ ],
+ "required_claims": [
+  {"id": "c1", "claim": "No silent replacement: if a newly connected server's tool name already exists in the group, an McpError with INVALID_PARAMS ('already exist in group tools') is raised and none of that server's components are added.", "evidence": ["e1"],
+   "keywords": [["McpError", "error", "raise"], ["INVALID_PARAMS", "already exist"]]},
+  {"id": "c2", "claim": "A component_name_hook passed to the group's constructor receives the component name and the server info and can return a prefixed name (e.g. server name + tool name) to avoid conflicts.", "evidence": ["e2", "e3"],
+   "keywords": [["component_name_hook", "name hook", "hook"], ["server_info", "serverInfo", "server name", "prefix"]]}
+ ],
+ "acceptable_alternatives": [],
+ "hard_negatives": [{"file": "mcp/server/fastmcp/tools/tool_manager.py", "qualified_name": "ToolManager.add_tool"}]
+}
+]}

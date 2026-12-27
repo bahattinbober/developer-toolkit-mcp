@@ -1,0 +1,1191 @@
+{
+ "tasks": [
+  {
+   "id": "s33ho_cel_pidfile_remove_if_stale",
+   "repository": "celery",
+   "category": "exact_symbol_lookup",
+   "secondary_categories": [],
+   "difficulty": "easy",
+   "query": "What conditions make Pidfile.remove_if_stale delete an existing pidfile, and how does it check whether the recorded process is still running?",
+   "required_symbols": [
+    {
+     "file": "celery/platforms.py",
+     "qualified_name": "Pidfile.remove_if_stale"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/platforms.py",
+     "start": "def remove_if_stale(self):",
+     "end": "return False",
+     "anchors": [
+      "os.kill(pid, 0)",
+      "errno.ESRCH or exc.errno == errno.EPERM",
+      "if pid == os.getpid():"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "It probes the recorded process by sending signal 0 with os.kill and treats ESRCH or EPERM errors (and SystemError) as a stale pidfile to remove.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "os.kill",
+       "signal 0",
+       "kill(pid, 0)"
+      ],
+      [
+       "ESRCH",
+       "EPERM",
+       "SystemError"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "A broken (unparseable) or empty pidfile, or one containing the current process's own pid, is removed as well.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "broken",
+       "ValueError",
+       "empty",
+       "no pid",
+       "not pid"
+      ],
+      [
+       "getpid",
+       "own pid",
+       "current process",
+       "same pid"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "celery/platforms.py",
+     "qualified_name": "Pidfile.release"
+    }
+   ]
+  },
+  {
+   "id": "s33ho_cel_monitor_worker_offline",
+   "repository": "celery",
+   "category": "natural_language_discovery",
+   "secondary_categories": [],
+   "difficulty": "medium",
+   "query": "In the in-memory cluster state used by monitoring tools, how is it decided that a worker has gone offline, and when does it warn that clocks may be out of sync?",
+   "required_symbols": [
+    {
+     "file": "celery/events/state.py",
+     "qualified_name": "heartbeat_expires"
+    },
+    {
+     "file": "celery/events/state.py",
+     "qualified_name": "Worker.alive"
+    },
+    {
+     "file": "celery/events/state.py",
+     "qualified_name": "Worker._create_event_handler"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/events/state.py",
+     "start": "def heartbeat_expires(timestamp, freq=60,",
+     "end": "return timestamp + (freq * (expire_window / 1e2))",
+     "anchors": [
+      "expire_window=HEARTBEAT_EXPIRE_WINDOW"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/events/state.py",
+     "start": "HEARTBEAT_EXPIRE_WINDOW = 200",
+     "end": "HEARTBEAT_DRIFT_MAX = 16",
+     "anchors": [
+      "HEARTBEAT_EXPIRE_WINDOW = 200",
+      "HEARTBEAT_DRIFT_MAX = 16"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "celery/events/state.py",
+     "within": "def _create_event_handler(self):",
+     "start": "def event(type_, timestamp=None,",
+     "end": "insort(heartbeats, local_received)",
+     "anchors": [
+      "drift = abs(int(local_received) - int(timestamp))",
+      "_warn_drift(self.hostname, drift,",
+      "heartbeats[:] = []"
+     ]
+    },
+    {
+     "id": "e4",
+     "file": "celery/events/state.py",
+     "start": "def heartbeat_expires(self):",
+     "end": "return bool(self.heartbeats and nowfun() < self.heartbeat_expires)",
+     "anchors": [
+      "def alive(self, nowfun=time):"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "A worker is alive only if it has heartbeats and the current time is before the expiry computed from the last heartbeat plus the heartbeat frequency scaled by the expire window (200 percent by default).",
+     "evidence": [
+      "e1",
+      "e2",
+      "e4"
+     ],
+     "keywords": [
+      [
+       "heartbeat"
+      ],
+      [
+       "200",
+       "expire_window",
+       "HEARTBEAT_EXPIRE_WINDOW",
+       "twice",
+       "2x",
+       "double"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "When the difference between the local receive time and the event timestamp exceeds 16 seconds, a clock-drift warning is emitted.",
+     "evidence": [
+      "e2",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "drift"
+      ],
+      [
+       "16",
+       "HEARTBEAT_DRIFT_MAX"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "An 'offline' event clears the stored heartbeats, so the worker is immediately considered not alive.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "offline"
+      ],
+      [
+       "clear",
+       "empt",
+       "heartbeats[:] = []",
+       "reset"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "celery/events/state.py",
+     "qualified_name": "State.alive_workers"
+    }
+   ]
+  },
+  {
+   "id": "s33ho_cel_eager_apply_result",
+   "repository": "celery",
+   "category": "cross_module_trace",
+   "secondary_categories": [],
+   "difficulty": "medium",
+   "query": "When a task is executed locally and synchronously in the calling process instead of being sent to a broker, how is it run, what kind of result object is returned, and what happens when you fetch the value of a failed run?",
+   "required_symbols": [
+    {
+     "file": "celery/app/task.py",
+     "qualified_name": "Task.apply"
+    },
+    {
+     "file": "celery/result.py",
+     "qualified_name": "EagerResult.get"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/app/task.py",
+     "within": "def apply(self, args=None, kwargs=None,",
+     "start": "if throw is None:",
+     "end": "throw = app.conf.task_eager_propagates",
+     "anchors": [
+      "task_eager_propagates"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/app/task.py",
+     "within": "def apply(self, args=None, kwargs=None,",
+     "start": "tracer = build_tracer(",
+     "end": "return EagerResult(task_id, retval, state, traceback=tb, name=self.name)",
+     "anchors": [
+      "task.name, task, eager=True,",
+      "return retval.sig.apply(retries=retries + 1)"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "celery/result.py",
+     "within": "class EagerResult(AsyncResult):",
+     "start": "def get(self, timeout=None, propagate=True,",
+     "end": "wait = get",
+     "anchors": [
+      "elif self.state in states.PROPAGATE_STATES:"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The task is executed in-process by a tracer built with eager=True, and exceptions are propagated according to the task_eager_propagates setting when throw is not given.",
+     "evidence": [
+      "e1",
+      "e2"
+     ],
+     "keywords": [
+      [
+       "build_tracer",
+       "tracer"
+      ],
+      [
+       "eager"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "The call returns an EagerResult holding the return value, state and traceback.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "EagerResult"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "If the task raised a Retry carrying a signature, the signature is applied again with the retry count incremented.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "Retry",
+       "retry"
+      ],
+      [
+       "retries + 1",
+       "increment",
+       "again",
+       "re-appl",
+       "reapply"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "Getting the result of a failed eager run raises the stored exception when propagate is true (state in PROPAGATE_STATES), otherwise returns it.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "raise",
+       "re-raise",
+       "reraise"
+      ],
+      [
+       "propagate",
+       "PROPAGATE_STATES"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "celery/result.py",
+     "qualified_name": "AsyncResult.ready"
+    }
+   ]
+  },
+  {
+   "id": "s33ho_cel_prefetch_reduction_reconnect",
+   "repository": "celery",
+   "category": "configuration_runtime",
+   "secondary_categories": [
+    "multi_step_reasoning"
+   ],
+   "difficulty": "hard",
+   "query": "With the option that reduces prefetching after the broker connection drops enabled, how many messages does a worker prefetch right after reconnecting while tasks are still running, and how is the normal prefetch limit restored afterwards?",
+   "required_symbols": [
+    {
+     "file": "celery/worker/consumer/consumer.py",
+     "qualified_name": "Consumer.on_connection_error_after_connected"
+    },
+    {
+     "file": "celery/worker/consumer/consumer.py",
+     "qualified_name": "Consumer._restore_prefetch_count_after_connection_restart"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/worker/consumer/consumer.py",
+     "within": "def on_connection_error_after_connected(self, exc):",
+     "start": "if self.app.conf.worker_enable_prefetch_count_reduction:",
+     "end": "self._maximum_prefetch_restored = self.initial_prefetch_count == self.max_prefetch_count",
+     "anchors": [
+      "self.max_prefetch_count - len(tuple(active_requests)) * self.prefetch_multiplier"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/worker/consumer/consumer.py",
+     "start": "def _restore_prefetch_count_after_connection_restart(self, p, *args):",
+     "end": "self._maximum_prefetch_restored = new_prefetch_count == self.max_prefetch_count",
+     "anchors": [
+      "new_prefetch_count = min(self.max_prefetch_count, self._new_prefetch_count)",
+      "self.qos.set(self.qos.value)"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "celery/worker/consumer/consumer.py",
+     "start": "def max_prefetch_count(self):",
+     "end": "return self.qos.value + self.prefetch_multiplier",
+     "anchors": [
+      "return self.pool.num_processes * self.prefetch_multiplier"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "After a connection loss the initial prefetch count is set to the maximum prefetch (pool processes times prefetch multiplier) minus the number of active requests times the multiplier, but never below the multiplier.",
+     "evidence": [
+      "e1",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "active",
+       "running",
+       "in progress",
+       "currently"
+      ],
+      [
+       "multiplier",
+       "prefetch_multiplier"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Each time a task message is acknowledged or rejected, the prefetch count is raised by one multiplier step, capped at the maximum, until the maximum is restored.",
+     "evidence": [
+      "e2",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "ack",
+       "reject",
+       "complete",
+       "finish"
+      ],
+      [
+       "min(",
+       "cap",
+       "maximum",
+       "max_prefetch_count",
+       "up to"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "The maximum prefetch count is the number of pool processes multiplied by the prefetch multiplier.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "num_processes",
+       "processes",
+       "concurrency"
+      ],
+      [
+       "multipl"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "celery/worker/consumer/consumer.py",
+     "qualified_name": "Consumer._update_prefetch_count"
+    }
+   ]
+  },
+  {
+   "id": "s33ho_cel_root_pickle_refusal",
+   "repository": "celery",
+   "category": "error_handling_security",
+   "secondary_categories": [
+    "configuration_runtime"
+   ],
+   "difficulty": "easy",
+   "query": "Under what conditions does Celery refuse to start a worker because of the user or group it runs as, and how can that refusal be overridden?",
+   "required_symbols": [
+    {
+     "file": "celery/platforms.py",
+     "qualified_name": "check_privileges"
+    },
+    {
+     "file": "celery/platforms.py",
+     "qualified_name": "_warn_or_raise_security_error"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/platforms.py",
+     "within": "def check_privileges(accept_content):",
+     "start": "gids_in_use = (gid_grp_name, egid_grp_name)",
+     "end": "pickle_or_serialize)",
+     "anchors": [
+      "groups_with_security_risk = ('sudo', 'wheel')",
+      "is_root = uid == 0 or euid == 0"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/platforms.py",
+     "start": "def _warn_or_raise_security_error(egid, euid, gid, uid, pickle_or_serialize):",
+     "end": "uid=uid, euid=euid, gid=gid, egid=egid,",
+     "anchors": [
+      "c_force_root = os.environ.get('C_FORCE_ROOT', False)",
+      "if pickle_or_serialize and not c_force_root:"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "celery/platforms.py",
+     "within": "def check_privileges(accept_content):",
+     "start": "pickle_or_serialize = ('pickle' in accept_content",
+     "end": "or 'application/group-python-serialize' in accept_content)",
+     "anchors": [
+      "'pickle' in accept_content"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The check triggers when running as root (uid or euid 0) or when the real or effective group is sudo or wheel.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "root",
+       "uid == 0",
+       "euid"
+      ],
+      [
+       "sudo",
+       "wheel"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "It raises a SecurityError only if pickle serialization is accepted; otherwise it only emits a warning.",
+     "evidence": [
+      "e2",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "pickle"
+      ],
+      [
+       "SecurityError",
+       "raise",
+       "refuse"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "Setting the C_FORCE_ROOT environment variable downgrades the error to a warning.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "C_FORCE_ROOT"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "celery/platforms.py",
+     "qualified_name": "maybe_drop_privileges"
+    }
+   ]
+  },
+  {
+   "id": "s33ho_cel_chain_unroll_steps",
+   "repository": "celery",
+   "category": "large_function",
+   "secondary_categories": [],
+   "difficulty": "hard",
+   "query": "When a workflow is built by piping signatures together, including a nested pipeline or a parallel group followed by another task, how are those steps flattened and converted before sending, and in what order are they processed?",
+   "required_symbols": [
+    {
+     "file": "celery/canvas.py",
+     "qualified_name": "_chain.prepare_steps"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/canvas.py",
+     "within": "def prepare_steps(self, args, kwargs, tasks,",
+     "start": "# NOTE: We are doing this in reverse order.",
+     "end": "steps_extend(task.tasks)",
+     "anchors": [
+      "task = maybe_unroll_group(task)",
+      "task = task.clone(args, kwargs)",
+      "if isinstance(task, _chain):"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/canvas.py",
+     "within": "def prepare_steps(self, args, kwargs, tasks,",
+     "start": "if isinstance(task, group) and prev_task:",
+     "end": "root_id=root_id, app=app,",
+     "anchors": [
+      "# automatically upgrade group(...) | s to chord(group, s)",
+      "task, body=prev_task,"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "celery/canvas.py",
+     "within": "def prepare_steps(self, args, kwargs, tasks,",
+     "start": "if prev_task:",
+     "end": "task.link_error(errback)",
+     "anchors": [
+      "task.link(prev_task)",
+      "prev_res.parent = res"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Steps are processed in reverse order (popping from the end), so the resulting task list is reversed and the worker can pop the next task from the chain field.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "reverse",
+       "last to first",
+       "backwards",
+       "from the end"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "A nested chain is spliced (unrolled) into the remaining steps rather than kept as one step.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "splice",
+       "unroll",
+       "flatten",
+       "inline",
+       "extend"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "A group followed by another task is automatically upgraded to a chord whose body is that following task.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "chord"
+      ],
+      [
+       "body",
+       "callback"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "Only the first task receives the chain's partial args/kwargs when cloning; each result's parent is set to the previous step's result.",
+     "evidence": [
+      "e1",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "first task",
+       "first step",
+       "first signature"
+      ],
+      [
+       "parent",
+       "partial",
+       "args"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "celery/canvas.py",
+     "qualified_name": "_chain.run"
+    }
+   ]
+  },
+  {
+   "id": "s33ho_cel_unregistered_task_message",
+   "repository": "celery",
+   "category": "bug_localization",
+   "secondary_categories": [
+    "error_handling_security"
+   ],
+   "difficulty": "medium",
+   "query": "Users see the worker log 'Received unregistered task of type ...' and the task then shows up as failed even though it never ran. Where is this decided, and what happens to the message and to the task's result?",
+   "required_symbols": [
+    {
+     "file": "celery/worker/consumer/consumer.py",
+     "qualified_name": "Consumer.on_unknown_task"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/worker/consumer/consumer.py",
+     "start": "def on_unknown_task(self, body, message, exc):",
+     "end": "sender=self, message=message, exc=exc, name=name, id=id_,",
+     "anchors": [
+      "message.reject_log_error(logger, self.connection_errors)",
+      "id_, NotRegistered(name), request=request,",
+      "'task-failed', uuid=id_,"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/worker/consumer/consumer.py",
+     "start": "UNKNOWN_TASK_ERROR = \"\"\"\\",
+     "end": "Or maybe you're using relative imports?",
+     "anchors": [
+      "Received unregistered task of type %s."
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The consumer logs the unregistered-task error and rejects the message (it is discarded, not executed).",
+     "evidence": [
+      "e1",
+      "e2"
+     ],
+     "keywords": [
+      [
+       "reject",
+       "discard"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "The result backend marks the task id as failed with a NotRegistered exception.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "NotRegistered"
+      ],
+      [
+       "mark_as_failure",
+       "failure",
+       "failed"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "A task-failed event is sent if events are enabled and the task_unknown signal is dispatched.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "task-failed",
+       "event"
+      ],
+      [
+       "task_unknown"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "celery/worker/consumer/consumer.py",
+     "qualified_name": "Consumer.on_unknown_message"
+    }
+   ]
+  },
+  {
+   "id": "s33ho_cel_task_name_generation_impact",
+   "repository": "celery",
+   "category": "change_impact",
+   "secondary_categories": [
+    "dependency_analysis"
+   ],
+   "difficulty": "medium",
+   "query": "If we changed how a task's default name is derived from its function and module when no explicit name is given, which code paths that register or look up tasks would be affected, and what special case exists for tasks defined in the main script?",
+   "required_symbols": [
+    {
+     "file": "celery/utils/imports.py",
+     "qualified_name": "gen_task_name"
+    },
+    {
+     "file": "celery/app/base.py",
+     "qualified_name": "Celery._task_from_fun"
+    },
+    {
+     "file": "celery/app/base.py",
+     "qualified_name": "Celery.register_task"
+    },
+    {
+     "file": "celery/app/__init__.py",
+     "qualified_name": "shared_task"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/utils/imports.py",
+     "start": "def gen_task_name(app, name, module_name):",
+     "end": "return '.'.join(p for p in (module_name, name) if p)",
+     "anchors": [
+      "if module_name == '__main__' and app.main:",
+      "return '.'.join([app.main, name])"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/app/base.py",
+     "within": "def _task_from_fun(",
+     "start": "name = name or self.gen_task_name(fun.__name__, fun.__module__)",
+     "end": "if name not in self._tasks:",
+     "anchors": [
+      "self.gen_task_name(fun.__name__, fun.__module__)"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "celery/app/base.py",
+     "within": "def register_task(self, task, **options):",
+     "start": "if not task.name:",
+     "end": "self.tasks[task.name] = task",
+     "anchors": [
+      "task.name = self.gen_task_name("
+     ]
+    },
+    {
+     "id": "e4",
+     "file": "celery/app/__init__.py",
+     "start": "def task_by_cons():",
+     "end": "return Proxy(task_by_cons)",
+     "anchors": [
+      "name or app.gen_task_name(fun.__name__, fun.__module__)"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Default names are module path plus function name, but for tasks in the __main__ module the app's main name is used as prefix when set.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "__main__",
+       "main module",
+       "main script"
+      ],
+      [
+       "app.main",
+       "main name",
+       "main attribute",
+       "main="
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Decorator-created tasks (the app's task-from-function path) use the generated name as their registry key.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "_task_from_fun",
+       "decorator",
+       "@app.task"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "Class-based tasks registered without a name also get a generated name.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "register_task",
+       "class-based",
+       "task class"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "Shared tasks look up the task in the current app's registry by the generated name through a proxy, so the lookup must match the registration name.",
+     "evidence": [
+      "e4"
+     ],
+     "keywords": [
+      [
+       "shared_task",
+       "shared task"
+      ],
+      [
+       "proxy",
+       "lookup",
+       "look up",
+       "registry"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "celery/app/base.py",
+     "qualified_name": "Celery.gen_task_name"
+    }
+   ]
+  },
+  {
+   "id": "s33ho_cel_rate_limit_enforcement",
+   "repository": "celery",
+   "category": "multi_evidence",
+   "secondary_categories": [
+    "cross_module_trace"
+   ],
+   "difficulty": "hard",
+   "query": "How is a per-task throughput limit written as a string such as '10/m' interpreted, and how does the worker hold back task requests that exceed that limit until they may run?",
+   "required_symbols": [
+    {
+     "file": "celery/utils/time.py",
+     "qualified_name": "rate"
+    },
+    {
+     "file": "celery/worker/consumer/consumer.py",
+     "qualified_name": "Consumer.bucket_for_task"
+    },
+    {
+     "file": "celery/worker/consumer/consumer.py",
+     "qualified_name": "Consumer._schedule_bucket_request"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/utils/time.py",
+     "start": "RATE_MODIFIER_MAP = {",
+     "end": "'h': lambda n: n / 60.0 / 60.0,",
+     "anchors": [
+      "'m': lambda n: n / 60.0,"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/utils/time.py",
+     "start": "def rate(r: str) -> float:",
+     "end": "return 0",
+     "anchors": [
+      "ops, _, modifier = r.partition('/')",
+      "RATE_MODIFIER_MAP[modifier or 's'](float(ops))"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "celery/worker/consumer/consumer.py",
+     "start": "def bucket_for_task(self, type):",
+     "end": "return TokenBucket(limit, capacity=1) if limit else None",
+     "anchors": [
+      "TokenBucket(limit, capacity=1)"
+     ]
+    },
+    {
+     "id": "e4",
+     "file": "celery/worker/consumer/consumer.py",
+     "start": "def _schedule_bucket_request(self, bucket):",
+     "end": "# no tokens, break",
+     "anchors": [
+      "if bucket.can_consume(tokens):",
+      "bucket.contents.appendleft((request, tokens))",
+      "hold = bucket.expected_time(tokens)"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The rate string is split on '/' and converted to tasks per second, with suffixes s, m and h (seconds is the default).",
+     "evidence": [
+      "e1",
+      "e2"
+     ],
+     "keywords": [
+      [
+       "per second",
+       "/s",
+       "seconds"
+      ],
+      [
+       "60",
+       "minute",
+       "hour"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Each rate-limited task type gets a kombu TokenBucket with capacity 1.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "TokenBucket",
+       "token bucket"
+      ],
+      [
+       "capacity"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "If no token is available, the request is put back at the head of the bucket and a timer re-runs the scheduling after the bucket's expected wait time.",
+     "evidence": [
+      "e4"
+     ],
+     "keywords": [
+      [
+       "timer",
+       "call_after",
+       "expected_time",
+       "schedul"
+      ],
+      [
+       "appendleft",
+       "head",
+       "front",
+       "requeue"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "celery/worker/consumer/consumer.py",
+     "qualified_name": "Consumer.reset_rate_limits"
+    }
+   ]
+  },
+  {
+   "id": "s33ho_cel_beat_state_file_reset",
+   "repository": "celery",
+   "category": "ambiguous_terminology",
+   "secondary_categories": [
+    "root_cause"
+   ],
+   "difficulty": "medium",
+   "query": "After we changed the project's time zone, the periodic job runner seems to forget when each job last ran and its on-disk state file starts from scratch. Why does that happen, and what else wipes or recreates that state file?",
+   "required_symbols": [
+    {
+     "file": "celery/beat.py",
+     "qualified_name": "PersistentScheduler.setup_schedule"
+    },
+    {
+     "file": "celery/beat.py",
+     "qualified_name": "PersistentScheduler._create_schedule"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/beat.py",
+     "within": "class PersistentScheduler(Scheduler):",
+     "start": "tz = self.app.conf.timezone",
+     "end": "self._store.clear()   # UTC setting changed, reset db!",
+     "anchors": [
+      "self._store.clear()   # Timezone changed, reset db!",
+      "stored_utc != utc"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/beat.py",
+     "within": "class PersistentScheduler(Scheduler):",
+     "start": "def setup_schedule(self):",
+     "end": "self._store = self._destroy_open_corrupted_schedule(exc)",
+     "anchors": [
+      "self._store.keys()"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "celery/beat.py",
+     "start": "def _create_schedule(self):",
+     "end": "self._store.clear()   # remove schedule at 3.0.9 upgrade",
+     "anchors": [
+      "if '__version__' not in self._store:",
+      "warning('DB Reset: Account for new tz field')"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "On startup the stored timezone (and the stored enable_utc flag) are compared with the current configuration, and if they differ the shelve store is cleared, losing last-run information.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "tz",
+       "timezone",
+       "time zone"
+      ],
+      [
+       "clear",
+       "reset",
+       "wipe"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "A changed UTC setting (enable_utc) also resets the store.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "utc",
+       "enable_utc",
+       "utc_enabled"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "A corrupted schedule file that fails to open or read is removed and recreated.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "corrupt"
+      ],
+      [
+       "remove",
+       "delete",
+       "recreat"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "Stores missing the __version__, tz or utc_enabled keys (from older versions) are also cleared.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "__version__",
+       "version",
+       "older",
+       "upgrade"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "celery/beat.py",
+     "qualified_name": "Scheduler.merge_inplace"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1305 @@
+{
+  "tasks": [
+    {
+      "id": "s33ho_mcp_tool_name_validation_rules",
+      "repository": "mcp_sdk",
+      "category": "exact_symbol_lookup",
+      "difficulty": "easy",
+      "query": "What does `validate_tool_name` treat as a hard validation failure, and which naming problems only produce warnings while the name is still considered valid?",
+      "required_symbols": [
+        {
+          "file": "mcp/shared/tool_name_validation.py",
+          "qualified_name": "validate_tool_name"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "mcp/shared/tool_name_validation.py",
+          "start": "def validate_tool_name(name: str)",
+          "end": "return ToolNameValidationResult(is_valid=True, warnings=warnings)",
+          "anchors": [
+            "if len(name) > 128:",
+            "if name.startswith(\"-\") or name.endswith(\"-\"):",
+            "if not TOOL_NAME_REGEX.fullmatch(name):"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "mcp/shared/tool_name_validation.py",
+          "start": "# Regular expression for valid tool names",
+          "end": "TOOL_NAME_REGEX = re.compile",
+          "anchors": [
+            "[A-Za-z0-9._-]{1,128}"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "An empty name or a name longer than 128 characters is immediately invalid.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "128"
+            ],
+            [
+              "empty"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "A leading or trailing dash or dot only adds a warning; the name remains valid if its characters are allowed.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "warning",
+              "warn"
+            ],
+            [
+              "leading",
+              "trailing",
+              "starts or ends",
+              "start or end"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "Any character outside ASCII letters, digits, underscore, dash and dot makes the name invalid (the invalid characters are listed in the warnings).",
+          "evidence": [
+            "e1",
+            "e2"
+          ],
+          "keywords": [
+            [
+              "underscore",
+              "A-Za-z0-9._-",
+              "[A-Za-z0-9"
+            ],
+            [
+              "invalid",
+              "not valid",
+              "is_valid=False",
+              "fail"
+            ]
+          ]
+        }
+      ],
+      "hard_negatives": [
+        {
+          "file": "mcp/shared/tool_name_validation.py",
+          "qualified_name": "validate_and_warn_tool_name"
+        },
+        {
+          "file": "mcp/shared/tool_name_validation.py",
+          "qualified_name": "issue_tool_name_warning"
+        }
+      ],
+      "secondary_categories": [],
+      "acceptable_alternatives": []
+    },
+    {
+      "id": "s33ho_mcp_resource_uri_template_resolution",
+      "repository": "mcp_sdk",
+      "category": "natural_language_discovery",
+      "difficulty": "medium",
+      "query": "When a FastMCP server is asked to read a resource by URI, how does it choose between fixed resources and parameterized URI templates, and can a single template placeholder capture a value that contains a slash?",
+      "required_symbols": [
+        {
+          "file": "mcp/server/fastmcp/resources/templates.py",
+          "qualified_name": "ResourceTemplate.matches"
+        },
+        {
+          "file": "mcp/server/fastmcp/resources/resource_manager.py",
+          "qualified_name": "ResourceManager.get_resource"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "mcp/server/fastmcp/resources/templates.py",
+          "within": "class ResourceTemplate",
+          "start": "def matches(self, uri: str)",
+          "end": "return None",
+          "anchors": [
+            "[^/]+",
+            "re.fullmatch(pattern, uri)"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "mcp/server/fastmcp/resources/resource_manager.py",
+          "start": "async def get_resource(",
+          "end": "raise ValueError(f\"Unknown resource: {uri}\")",
+          "anchors": [
+            "if resource := self._resources.get(uri_str):",
+            "for template in self._templates.values():"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "Concrete resources are looked up first by exact URI string; templates are only tried afterwards, in registration order, and the first matching template creates the resource.",
+          "evidence": [
+            "e2"
+          ],
+          "keywords": [
+            [
+              "first",
+              "before"
+            ],
+            [
+              "concrete",
+              "exact",
+              "_resources",
+              "fixed"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "Each {placeholder} is turned into a named regex group matching [^/]+ and the whole URI must fullmatch, so a placeholder cannot span a slash.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "[^/]+",
+              "slash"
+            ],
+            [
+              "fullmatch",
+              "regex",
+              "regular expression",
+              "named group"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "If nothing matches, a ValueError 'Unknown resource' is raised.",
+          "evidence": [
+            "e2"
+          ],
+          "keywords": [
+            [
+              "Unknown resource",
+              "ValueError"
+            ]
+          ]
+        }
+      ],
+      "hard_negatives": [
+        {
+          "file": "mcp/server/fastmcp/resources/templates.py",
+          "qualified_name": "ResourceTemplate.create_resource"
+        },
+        {
+          "file": "mcp/server/fastmcp/server.py",
+          "qualified_name": "FastMCP.read_resource"
+        }
+      ],
+      "secondary_categories": [],
+      "acceptable_alternatives": []
+    },
+    {
+      "id": "s33ho_mcp_progress_report_path",
+      "repository": "mcp_sdk",
+      "category": "cross_module_trace",
+      "difficulty": "hard",
+      "query": "When a tool running inside a FastMCP server reports progress, how does that update travel to the progress callback that the caller registered on the other end of the connection, and what happens if the original request carried no progress token?",
+      "required_symbols": [
+        {
+          "file": "mcp/server/fastmcp/server.py",
+          "qualified_name": "Context.report_progress"
+        },
+        {
+          "file": "mcp/server/session.py",
+          "qualified_name": "ServerSession.send_progress_notification"
+        },
+        {
+          "file": "mcp/shared/session.py",
+          "qualified_name": "BaseSession._receive_loop"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "mcp/server/fastmcp/server.py",
+          "start": "async def report_progress(self, progress: float",
+          "end": "related_request_id=self.request_id,",
+          "anchors": [
+            "progressToken if self.request_context.meta else None",
+            "if progress_token is None:"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "mcp/server/session.py",
+          "within": "class ServerSession",
+          "start": "async def send_progress_notification(",
+          "end": "message=message,",
+          "anchors": [
+            "types.ProgressNotification(",
+            "progressToken=progress_token,"
+          ]
+        },
+        {
+          "id": "e3",
+          "file": "mcp/shared/session.py",
+          "within": "async def _receive_loop(self)",
+          "start": "# Handle progress notifications callback",
+          "end": "\"Progress callback raised an exception: %s\",",
+          "anchors": [
+            "if progress_token in self._progress_callbacks:",
+            "notification.root.params.total,"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "Context.report_progress takes the progressToken from the current request's _meta and silently returns without sending anything when there is none.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "progressToken",
+              "progress token",
+              "progress_token"
+            ],
+            [
+              "return",
+              "no-op",
+              "nothing",
+              "skip",
+              "silently",
+              "ignored",
+              "dropped"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "The server session sends a ProgressNotification (progress, total, message) as a notification tied to the originating request via related_request_id.",
+          "evidence": [
+            "e1",
+            "e2"
+          ],
+          "keywords": [
+            [
+              "ProgressNotification",
+              "notifications/progress"
+            ],
+            [
+              "related_request_id",
+              "related request",
+              "originating request"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "On the receiving side the session's receive loop looks up the callback in _progress_callbacks by the progress token and awaits it with progress, total and message.",
+          "evidence": [
+            "e3"
+          ],
+          "keywords": [
+            [
+              "_progress_callbacks",
+              "progress_callbacks",
+              "_receive_loop",
+              "receive loop"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "An exception raised by the progress callback is logged and does not break the receive loop.",
+          "evidence": [
+            "e3"
+          ],
+          "keywords": [
+            [
+              "log",
+              "logged",
+              "logging"
+            ]
+          ]
+        }
+      ],
+      "hard_negatives": [
+        {
+          "file": "mcp/shared/progress.py",
+          "qualified_name": "ProgressContext.progress"
+        },
+        {
+          "file": "mcp/client/session.py",
+          "qualified_name": "ClientSession.send_progress_notification"
+        }
+      ],
+      "secondary_categories": [],
+      "acceptable_alternatives": []
+    },
+    {
+      "id": "s33ho_mcp_dns_rebinding_defaults",
+      "repository": "mcp_sdk",
+      "category": "configuration_runtime",
+      "secondary_categories": [
+        "error_handling_security"
+      ],
+      "difficulty": "easy",
+      "query": "If I start a FastMCP server without passing any transport security settings, is DNS rebinding protection active, which Host header values are accepted, and does binding to 0.0.0.0 instead of the default change that?",
+      "required_symbols": [
+        {
+          "file": "mcp/server/fastmcp/server.py",
+          "qualified_name": "FastMCP.__init__"
+        },
+        {
+          "file": "mcp/server/transport_security.py",
+          "qualified_name": "TransportSecurityMiddleware.__init__"
+        },
+        {
+          "file": "mcp/server/transport_security.py",
+          "qualified_name": "TransportSecurityMiddleware._validate_host"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "mcp/server/fastmcp/server.py",
+          "within": "class FastMCP(",
+          "start": "# Auto-enable DNS rebinding protection for localhost",
+          "end": "allowed_origins=[\"http://127.0.0.1:*\"",
+          "anchors": [
+            "host in (\"127.0.0.1\", \"localhost\", \"::1\")",
+            "\"[::1]:*\""
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "mcp/server/fastmcp/server.py",
+          "within": "class FastMCP(",
+          "start": "host: str = \"127.0.0.1\",",
+          "end": "port: int = 8000,",
+          "anchors": [
+            "\"127.0.0.1\""
+          ]
+        },
+        {
+          "id": "e3",
+          "file": "mcp/server/transport_security.py",
+          "within": "class TransportSecurityMiddleware",
+          "start": "def __init__(self, settings: TransportSecuritySettings | None = None):",
+          "end": "self.settings = settings or TransportSecuritySettings(enable_dns_rebinding_protection=False)",
+          "anchors": [
+            "disable DNS rebinding protection by default"
+          ]
+        },
+        {
+          "id": "e4",
+          "file": "mcp/server/transport_security.py",
+          "start": "def _validate_host(self, host: str | None)",
+          "end": "logger.warning(f\"Invalid Host header: {host}\")",
+          "anchors": [
+            "if allowed.endswith(\":*\"):",
+            "host.startswith(base_host + \":\")"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "With the default host 127.0.0.1 (or localhost / ::1) and no explicit settings, FastMCP auto-enables DNS rebinding protection.",
+          "evidence": [
+            "e1",
+            "e2"
+          ],
+          "keywords": [
+            [
+              "127.0.0.1",
+              "localhost"
+            ],
+            [
+              "auto",
+              "automatic",
+              "default",
+              "enabled",
+              "enable"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "The allowed hosts are 127.0.0.1:*, localhost:* and [::1]:*, where the :* suffix accepts any port.",
+          "evidence": [
+            "e1",
+            "e4"
+          ],
+          "keywords": [
+            [
+              ":*",
+              "any port",
+              "wildcard"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "For any other bind host such as 0.0.0.0 no settings are created, and the middleware then falls back to settings with DNS rebinding protection disabled.",
+          "evidence": [
+            "e1",
+            "e3"
+          ],
+          "keywords": [
+            [
+              "0.0.0.0",
+              "other host",
+              "non-localhost",
+              "not localhost",
+              "any other"
+            ],
+            [
+              "disabled",
+              "off",
+              "not enabled",
+              "no protection",
+              "enable_dns_rebinding_protection=False",
+              "not active"
+            ]
+          ]
+        }
+      ],
+      "hard_negatives": [
+        {
+          "file": "mcp/server/transport_security.py",
+          "qualified_name": "TransportSecurityMiddleware._validate_origin"
+        }
+      ],
+      "acceptable_alternatives": []
+    },
+    {
+      "id": "s33ho_mcp_token_endpoint_code_exchange_checks",
+      "repository": "mcp_sdk",
+      "category": "error_handling_security",
+      "difficulty": "medium",
+      "query": "When a client exchanges an authorization code for tokens at the SDK's built-in OAuth authorization server, which checks can reject the request and which OAuth error codes and HTTP statuses come back for each?",
+      "required_symbols": [
+        {
+          "file": "mcp/server/auth/handlers/token.py",
+          "qualified_name": "TokenHandler.handle"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "mcp/server/auth/handlers/token.py",
+          "within": "async def handle(self, request: Request)",
+          "start": "except AuthenticationError as e:",
+          "end": "status_code=401,",
+          "anchors": [
+            "error=\"unauthorized_client\","
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "mcp/server/auth/handlers/token.py",
+          "within": "async def handle(self, request: Request)",
+          "start": "case AuthorizationCodeRequest():",
+          "end": "error_description=\"incorrect code_verifier\",",
+          "anchors": [
+            "if code belongs to different client, pretend it doesn't exist",
+            "if auth_code.expires_at < time.time():",
+            "hashlib.sha256(token_request.code_verifier.encode()).digest()"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "A client authentication failure returns HTTP 401 with error unauthorized_client.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "401"
+            ],
+            [
+              "unauthorized_client"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "A missing code, a code issued to a different client (treated as nonexistent) or an expired code yields invalid_grant.",
+          "evidence": [
+            "e2"
+          ],
+          "keywords": [
+            [
+              "invalid_grant"
+            ],
+            [
+              "different client",
+              "another client",
+              "other client",
+              "pretend",
+              "does not exist",
+              "doesn't exist",
+              "client_id"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "A redirect_uri that differs from the one used at authorization yields invalid_request.",
+          "evidence": [
+            "e2"
+          ],
+          "keywords": [
+            [
+              "redirect_uri",
+              "redirect uri"
+            ],
+            [
+              "invalid_request"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "PKCE is verified by base64url-encoding the SHA-256 of the code_verifier (padding stripped) and comparing it to the stored code_challenge; a mismatch yields invalid_grant.",
+          "evidence": [
+            "e2"
+          ],
+          "keywords": [
+            [
+              "sha256",
+              "SHA-256",
+              "S256"
+            ],
+            [
+              "code_verifier",
+              "code verifier",
+              "code_challenge"
+            ]
+          ]
+        }
+      ],
+      "hard_negatives": [
+        {
+          "file": "mcp/server/auth/handlers/authorize.py",
+          "qualified_name": "AuthorizationHandler.handle"
+        }
+      ],
+      "secondary_categories": [],
+      "acceptable_alternatives": []
+    },
+    {
+      "id": "s33ho_mcp_tool_signature_to_schema",
+      "repository": "mcp_sdk",
+      "category": "large_function",
+      "difficulty": "hard",
+      "query": "When a plain Python function is registered as a tool, how is its signature turned into an argument validation model and an output schema? Specifically, what happens to parameters without type hints, parameters whose names clash with pydantic BaseModel attributes, parameters starting with an underscore, and return annotations that put CallToolResult inside a Union or Optional?",
+      "required_symbols": [
+        {
+          "file": "mcp/server/fastmcp/utilities/func_metadata.py",
+          "qualified_name": "func_metadata"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "mcp/server/fastmcp/utilities/func_metadata.py",
+          "within": "def func_metadata(",
+          "start": "for param in params.values():",
+          "end": "__base__=ArgModelBase,",
+          "anchors": [
+            "cannot start with '_'",
+            "WithJsonSchema({\"title\": param.name, \"type\": \"string\"})",
+            "field_name = f\"field_{field_name}\""
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "mcp/server/fastmcp/utilities/func_metadata.py",
+          "within": "def func_metadata(",
+          "start": "if structured_output is False:",
+          "end": "\"To return empty results, use: CallToolResult(content=[])\"",
+          "anchors": [
+            "CallToolResult cannot be used in Union or Optional types"
+          ]
+        },
+        {
+          "id": "e3",
+          "file": "mcp/server/fastmcp/utilities/func_metadata.py",
+          "within": "def func_metadata(",
+          "start": "output_model, output_schema, wrap_output = _try_create_model_and_schema(",
+          "end": "wrap_output=wrap_output,",
+          "anchors": [
+            "is not serializable for structured output"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "A parameter whose name starts with an underscore raises InvalidSignature.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "InvalidSignature"
+            ],
+            [
+              "underscore",
+              "start with '_'",
+              "starts with '_'",
+              "starting with _"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "An unannotated parameter is typed as Any but given a JSON schema of type string.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "Any"
+            ],
+            [
+              "string"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "A parameter that shadows a callable BaseModel attribute is stored as field_<name> with the original name as its alias.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "field_"
+            ],
+            [
+              "alias"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "A return annotation with CallToolResult inside a Union/Optional raises InvalidSignature, and a non-serializable return type with structured_output=True also raises InvalidSignature.",
+          "evidence": [
+            "e2",
+            "e3"
+          ],
+          "keywords": [
+            [
+              "Union",
+              "Optional"
+            ],
+            [
+              "CallToolResult"
+            ]
+          ]
+        }
+      ],
+      "hard_negatives": [
+        {
+          "file": "mcp/server/fastmcp/utilities/func_metadata.py",
+          "qualified_name": "_try_create_model_and_schema"
+        },
+        {
+          "file": "mcp/server/fastmcp/tools/base.py",
+          "qualified_name": "Tool.from_function"
+        }
+      ],
+      "secondary_categories": [],
+      "acceptable_alternatives": []
+    },
+    {
+      "id": "s33ho_mcp_unsupported_protocol_version_400",
+      "repository": "mcp_sdk",
+      "category": "bug_localization",
+      "secondary_categories": [
+        "root_cause"
+      ],
+      "difficulty": "medium",
+      "query": "Users of an older MCP client report that after initialization every request to our Streamable HTTP server fails with HTTP 400 'Unsupported protocol version', yet a quick script that sends no version header at all works fine. Where is this decided and why do the two clients behave differently?",
+      "required_symbols": [
+        {
+          "file": "mcp/server/streamable_http.py",
+          "qualified_name": "StreamableHTTPServerTransport._validate_protocol_version"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "mcp/server/streamable_http.py",
+          "start": "async def _validate_protocol_version(self, request: Request, send: Send)",
+          "end": "return True",
+          "anchors": [
+            "protocol_version = DEFAULT_NEGOTIATED_VERSION",
+            "if protocol_version not in SUPPORTED_PROTOCOL_VERSIONS:",
+            "HTTPStatus.BAD_REQUEST"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "mcp/shared/version.py",
+          "start": "from mcp.types import LATEST_PROTOCOL_VERSION",
+          "end": "SUPPORTED_PROTOCOL_VERSIONS: list[str]",
+          "anchors": [
+            "\"2024-11-05\""
+          ]
+        },
+        {
+          "id": "e3",
+          "file": "mcp/types.py",
+          "start": "The default negotiated version of the Model Context Protocol",
+          "end": "DEFAULT_NEGOTIATED_VERSION = \"2025-03-26\"",
+          "anchors": [
+            "DEFAULT_NEGOTIATED_VERSION"
+          ]
+        },
+        {
+          "id": "e4",
+          "file": "mcp/server/streamable_http.py",
+          "within": "async def _handle_post_request(",
+          "start": "if is_initialization_request:  # pragma: no cover",
+          "end": "elif not await self._validate_request_headers(request, send):",
+          "anchors": [
+            "Not Found: Invalid or expired session ID"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "A request without the mcp-protocol-version header is treated as DEFAULT_NEGOTIATED_VERSION, 2025-03-26, which is supported.",
+          "evidence": [
+            "e1",
+            "e3"
+          ],
+          "keywords": [
+            [
+              "2025-03-26",
+              "DEFAULT_NEGOTIATED_VERSION"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "A header value not in SUPPORTED_PROTOCOL_VERSIONS (2024-11-05, 2025-03-26, 2025-06-18, latest) is rejected with 400 Bad Request listing the supported versions.",
+          "evidence": [
+            "e1",
+            "e2"
+          ],
+          "keywords": [
+            [
+              "SUPPORTED_PROTOCOL_VERSIONS",
+              "supported versions",
+              "supported protocol versions"
+            ],
+            [
+              "400",
+              "Bad Request",
+              "BAD_REQUEST"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "The initialize request itself skips this header validation; only subsequent (non-initialization) requests are checked, which is why failures start after initialization.",
+          "evidence": [
+            "e4"
+          ],
+          "keywords": [
+            [
+              "initializ"
+            ],
+            [
+              "skip",
+              "not validated",
+              "bypass",
+              "exempt",
+              "only after",
+              "except",
+              "not checked",
+              "subsequent"
+            ]
+          ]
+        }
+      ],
+      "hard_negatives": [
+        {
+          "file": "mcp/server/streamable_http.py",
+          "qualified_name": "StreamableHTTPServerTransport._validate_session"
+        }
+      ],
+      "acceptable_alternatives": []
+    },
+    {
+      "id": "s33ho_mcp_stringified_json_arguments",
+      "repository": "mcp_sdk",
+      "category": "ambiguous_terminology",
+      "difficulty": "medium",
+      "query": "Some LLM clients send list or object arguments to tools as stringified JSON text instead of real arrays or objects. Does the server unwrap those automatically before checking the arguments, and in which cases does it leave the string untouched?",
+      "required_symbols": [
+        {
+          "file": "mcp/server/fastmcp/utilities/func_metadata.py",
+          "qualified_name": "FuncMetadata.pre_parse_json"
+        },
+        {
+          "file": "mcp/server/fastmcp/utilities/func_metadata.py",
+          "qualified_name": "FuncMetadata.call_fn_with_arg_validation"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "mcp/server/fastmcp/utilities/func_metadata.py",
+          "within": "async def call_fn_with_arg_validation(",
+          "start": "arguments_pre_parsed = self.pre_parse_json(arguments_to_validate)",
+          "end": "arguments_parsed_dict = arguments_parsed_model.model_dump_one_level()",
+          "anchors": [
+            "self.arg_model.model_validate(arguments_pre_parsed)"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "mcp/server/fastmcp/utilities/func_metadata.py",
+          "within": "def pre_parse_json(self, data",
+          "start": "key_to_field_info: dict[str, FieldInfo] = {}",
+          "end": "new_data[data_key] = pre_parsed",
+          "anchors": [
+            "field_info.annotation is not str",
+            "except json.JSONDecodeError:",
+            "if isinstance(pre_parsed, str | int | float):"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "Arguments are pre-parsed from JSON before being validated against the pydantic argument model.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "before",
+              "prior",
+              "first"
+            ],
+            [
+              "validat",
+              "model_validate"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "Only string values for fields whose annotation is not str are passed to json.loads (field names and aliases are both recognised).",
+          "evidence": [
+            "e2"
+          ],
+          "keywords": [
+            [
+              "json.loads",
+              "JSON pars",
+              "parse"
+            ],
+            [
+              "annotation",
+              "str field",
+              "string field",
+              "not str",
+              "typed as str",
+              "type is str"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "If the string is not valid JSON it is left as is.",
+          "evidence": [
+            "e2"
+          ],
+          "keywords": [
+            [
+              "JSONDecodeError",
+              "invalid JSON",
+              "not valid JSON",
+              "not JSON",
+              "fails to parse"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "If parsing yields a plain scalar (str, int or float) the original string is kept; only lists/objects (and other non-scalar results) replace it.",
+          "evidence": [
+            "e2"
+          ],
+          "keywords": [
+            [
+              "scalar",
+              "int",
+              "float",
+              "number"
+            ],
+            [
+              "untouched",
+              "unchanged",
+              "original",
+              "kept",
+              "keep",
+              "skip",
+              "left"
+            ]
+          ]
+        }
+      ],
+      "hard_negatives": [
+        {
+          "file": "mcp/server/fastmcp/utilities/func_metadata.py",
+          "qualified_name": "ArgModelBase.model_dump_one_level"
+        }
+      ],
+      "secondary_categories": [],
+      "acceptable_alternatives": []
+    },
+    {
+      "id": "s33ho_mcp_oauth_resource_indicator_rule_impact",
+      "repository": "mcp_sdk",
+      "category": "change_impact",
+      "secondary_categories": [
+        "dependency_analysis"
+      ],
+      "difficulty": "hard",
+      "query": "If we changed the rule that decides whether the OAuth client attaches the RFC 8707 resource indicator to its requests (for example, to always send it regardless of protocol version), which client-side request-building paths would change behaviour, and what is the current rule?",
+      "required_symbols": [
+        {
+          "file": "mcp/client/auth/oauth2.py",
+          "qualified_name": "OAuthContext.should_include_resource_param"
+        },
+        {
+          "file": "mcp/client/auth/oauth2.py",
+          "qualified_name": "OAuthClientProvider._perform_authorization_code_grant"
+        },
+        {
+          "file": "mcp/client/auth/oauth2.py",
+          "qualified_name": "OAuthClientProvider._exchange_token_authorization_code"
+        },
+        {
+          "file": "mcp/client/auth/oauth2.py",
+          "qualified_name": "OAuthClientProvider._refresh_token"
+        },
+        {
+          "file": "mcp/client/auth/extensions/client_credentials.py",
+          "qualified_name": "ClientCredentialsOAuthProvider._exchange_token_client_credentials"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "mcp/client/auth/oauth2.py",
+          "start": "def should_include_resource_param(self, protocol_version: str | None = None)",
+          "end": "return protocol_version >= \"2025-06-18\"",
+          "anchors": [
+            "if self.protected_resource_metadata is not None:",
+            "if not protocol_version:"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "mcp/client/auth/oauth2.py",
+          "within": "async def _perform_authorization_code_grant(self)",
+          "start": "# Only include resource param if conditions are met",
+          "end": "token_data[\"resource\"] = self.context.get_resource_url()  # RFC 8707",
+          "anchors": [
+            "auth_params[\"resource\"] = self.context.get_resource_url()",
+            "\"grant_type\": \"authorization_code\","
+          ]
+        },
+        {
+          "id": "e3",
+          "file": "mcp/client/auth/oauth2.py",
+          "within": "async def _refresh_token(self)",
+          "start": "refresh_data: dict[str, str] = {",
+          "end": "refresh_data[\"resource\"] = self.context.get_resource_url()",
+          "anchors": [
+            "\"grant_type\": \"refresh_token\","
+          ]
+        },
+        {
+          "id": "e4",
+          "file": "mcp/client/auth/extensions/client_credentials.py",
+          "within": "class ClientCredentialsOAuthProvider",
+          "start": "async def _exchange_token_client_credentials(self) -> httpx.Request:",
+          "end": "token_data[\"resource\"] = self.context.get_resource_url()",
+          "anchors": [
+            "\"grant_type\": \"client_credentials\","
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "Currently the resource parameter is included when protected resource metadata was discovered, or otherwise when the protocol version is 2025-06-18 or later (string comparison); with no version it is omitted.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "2025-06-18"
+            ],
+            [
+              "protected resource metadata",
+              "protected_resource_metadata",
+              "PRM"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "The authorization redirect URL built for the authorization-code grant would change.",
+          "evidence": [
+            "e2"
+          ],
+          "keywords": [
+            [
+              "authorization url",
+              "authorize",
+              "_perform_authorization_code_grant",
+              "authorization request",
+              "redirect"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "The authorization-code token exchange request and the refresh-token request bodies would change.",
+          "evidence": [
+            "e2",
+            "e3"
+          ],
+          "keywords": [
+            [
+              "_exchange_token_authorization_code",
+              "code exchange",
+              "token exchange",
+              "exchanging",
+              "exchange"
+            ],
+            [
+              "refresh"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "The client-credentials grant token request in the client_credentials extension would change too.",
+          "evidence": [
+            "e4"
+          ],
+          "keywords": [
+            [
+              "client_credentials",
+              "client credentials",
+              "ClientCredentialsOAuthProvider"
+            ]
+          ]
+        }
+      ],
+      "acceptable_alternatives": [
+        {
+          "file": "mcp/client/auth/extensions/client_credentials.py",
+          "lines": [
+            397,
+            418
+          ],
+          "note": "PrivateKeyJWTOAuthProvider token request uses the same rule"
+        },
+        {
+          "file": "mcp/client/auth/extensions/client_credentials.py",
+          "lines": [
+            539,
+            562
+          ],
+          "note": "RFC7523 JWT bearer request uses the same rule"
+        }
+      ],
+      "hard_negatives": [
+        {
+          "file": "mcp/client/auth/oauth2.py",
+          "qualified_name": "OAuthContext.get_resource_url"
+        },
+        {
+          "file": "mcp/shared/auth_utils.py",
+          "qualified_name": "resource_url_from_server_url"
+        }
+      ]
+    },
+    {
+      "id": "s33ho_mcp_bearer_401_vs_403",
+      "repository": "mcp_sdk",
+      "category": "multi_evidence",
+      "secondary_categories": [
+        "error_handling_security"
+      ],
+      "difficulty": "medium",
+      "query": "On a FastMCP server protected with bearer tokens, when is a request rejected with 401 and when with 403, and which conditions cause a token that the verifier recognised to still be treated as unauthenticated?",
+      "required_symbols": [
+        {
+          "file": "mcp/server/auth/middleware/bearer_auth.py",
+          "qualified_name": "BearerAuthBackend.authenticate"
+        },
+        {
+          "file": "mcp/server/auth/middleware/bearer_auth.py",
+          "qualified_name": "BearerAuthBackend._issued_for_this_resource"
+        },
+        {
+          "file": "mcp/server/auth/middleware/bearer_auth.py",
+          "qualified_name": "RequireAuthMiddleware.__call__"
+        },
+        {
+          "file": "mcp/server/fastmcp/server.py",
+          "qualified_name": "FastMCP.streamable_http_app"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e1",
+          "file": "mcp/server/auth/middleware/bearer_auth.py",
+          "start": "async def authenticate(self, conn: HTTPConnection):",
+          "end": "return AuthCredentials(auth_info.scopes), AuthenticatedUser(auth_info)",
+          "anchors": [
+            "auth_header.lower().startswith(\"bearer \")",
+            "auth_info.expires_at < int(time.time())",
+            "not self._issued_for_this_resource(auth_info.resource)"
+          ]
+        },
+        {
+          "id": "e2",
+          "file": "mcp/server/auth/middleware/bearer_auth.py",
+          "start": "def _issued_for_this_resource(self, resource: str | None)",
+          "end": "return token_resource.removesuffix(\"/\") == str(self.resource_server_url).removesuffix(\"/\")",
+          "anchors": [
+            "except ValidationError:"
+          ]
+        },
+        {
+          "id": "e3",
+          "file": "mcp/server/auth/middleware/bearer_auth.py",
+          "within": "class RequireAuthMiddleware",
+          "start": "async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:",
+          "end": "await self.app(scope, receive, send)",
+          "anchors": [
+            "status_code=401, error=\"invalid_token\"",
+            "status_code=403, error=\"insufficient_scope\""
+          ]
+        },
+        {
+          "id": "e4",
+          "file": "mcp/server/fastmcp/server.py",
+          "within": "def streamable_http_app(self)",
+          "start": "required_scopes = self.settings.auth.required_scopes or []",
+          "end": "else None,",
+          "anchors": [
+            "if self.settings.auth.validate_token_resource"
+          ]
+        }
+      ],
+      "required_claims": [
+        {
+          "id": "c1",
+          "claim": "Without an authenticated user (missing or non-Bearer Authorization header, or the verifier returns nothing) the middleware responds 401 invalid_token.",
+          "evidence": [
+            "e1",
+            "e3"
+          ],
+          "keywords": [
+            [
+              "401"
+            ],
+            [
+              "invalid_token",
+              "Authentication required",
+              "unauthenticated"
+            ]
+          ]
+        },
+        {
+          "id": "c2",
+          "claim": "A verified token whose expires_at is in the past is treated as unauthenticated.",
+          "evidence": [
+            "e1"
+          ],
+          "keywords": [
+            [
+              "expire",
+              "expires_at"
+            ]
+          ]
+        },
+        {
+          "id": "c3",
+          "claim": "When resource validation is enabled (validate_token_resource with resource_server_url), a token whose resource does not equal the server URL (ignoring a trailing slash) is treated as unauthenticated.",
+          "evidence": [
+            "e1",
+            "e2",
+            "e4"
+          ],
+          "keywords": [
+            [
+              "resource_server_url",
+              "resource server url",
+              "audience",
+              "RFC 8707",
+              "validate_token_resource"
+            ]
+          ]
+        },
+        {
+          "id": "c4",
+          "claim": "An authenticated token lacking any of the configured required scopes gets 403 insufficient_scope.",
+          "evidence": [
+            "e3",
+            "e4"
+          ],
+          "keywords": [
+            [
+              "403"
+            ],
+            [
+              "insufficient_scope",
+              "scope"
+            ]
+          ]
+        }
+      ],
+      "hard_negatives": [
+        {
+          "file": "mcp/server/auth/middleware/client_auth.py",
+          "qualified_name": "ClientAuthenticator.authenticate_request"
+        }
+      ],
+      "acceptable_alternatives": []
+    }
+  ]
+}

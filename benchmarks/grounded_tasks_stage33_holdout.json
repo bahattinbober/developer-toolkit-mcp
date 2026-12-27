@@ -1,0 +1,3705 @@
+{
+ "schema": "grounded-retrieval-tasks/1",
+ "split": "final_holdout",
+ "created": "2026-12-27",
+ "provenance": "Stage 33 final held-out. Authored by isolated LLM sub-agents (separate from the dev/val authors) that read only the pinned repository source, not the toolkit or any retrieval results. Not read by the toolkit developer agent before freezing. Internally authored: not human-independent.",
+ "repositories": {
+  "celery": {
+   "local_path_hint": "~/AI/celery",
+   "revision": "3f4d8d795ad128bd7430cc5dc174a802cded425c"
+  },
+  "mcp_sdk": {
+   "local_path_hint": "~/AI/corpora/mcp-python-sdk-1.30.0",
+   "revision": "d4b987a43320f593821d8d49471547f49d4fbc91"
+  },
+  "openjarvis": {
+   "local_path_hint": "~/AI/OpenJarvis",
+   "revision": "70643a080198bac69313ba14b8c02759a6ba1918"
+  }
+ },
+ "tasks": [
+  {
+   "id": "s33ho_cel_pidfile_remove_if_stale",
+   "repository": "celery",
+   "category": "exact_symbol_lookup",
+   "secondary_categories": [],
+   "difficulty": "easy",
+   "query": "What conditions make Pidfile.remove_if_stale delete an existing pidfile, and how does it check whether the recorded process is still running?",
+   "required_symbols": [
+    {
+     "file": "celery/platforms.py",
+     "qualified_name": "Pidfile.remove_if_stale"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "It probes the recorded process by sending signal 0 with os.kill and treats ESRCH or EPERM errors (and SystemError) as a stale pidfile to remove.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "os.kill",
+       "signal 0",
+       "kill(pid, 0)"
+      ],
+      [
+       "ESRCH",
+       "EPERM",
+       "SystemError"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "A broken (unparseable) or empty pidfile, or one containing the current process's own pid, is removed as well.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "broken",
+       "ValueError",
+       "empty",
+       "no pid",
+       "not pid"
+      ],
+      [
+       "getpid",
+       "own pid",
+       "current process",
+       "same pid"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "celery/platforms.py",
+     "qualified_name": "Pidfile.release"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/platforms.py",
+     "lines": [
+      183,
+      213
+     ],
+     "anchors": [
+      "os.kill(pid, 0)",
+      "errno.ESRCH or exc.errno == errno.EPERM",
+      "if pid == os.getpid():"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33ho_cel_monitor_worker_offline",
+   "repository": "celery",
+   "category": "natural_language_discovery",
+   "secondary_categories": [],
+   "difficulty": "medium",
+   "query": "In the in-memory cluster state used by monitoring tools, how is it decided that a worker has gone offline, and when does it warn that clocks may be out of sync?",
+   "required_symbols": [
+    {
+     "file": "celery/events/state.py",
+     "qualified_name": "heartbeat_expires"
+    },
+    {
+     "file": "celery/events/state.py",
+     "qualified_name": "Worker.alive"
+    },
+    {
+     "file": "celery/events/state.py",
+     "qualified_name": "Worker._create_event_handler"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "A worker is alive only if it has heartbeats and the current time is before the expiry computed from the last heartbeat plus the heartbeat frequency scaled by the expire window (200 percent by default).",
+     "evidence": [
+      "e1",
+      "e2",
+      "e4"
+     ],
+     "keywords": [
+      [
+       "heartbeat"
+      ],
+      [
+       "200",
+       "expire_window",
+       "HEARTBEAT_EXPIRE_WINDOW",
+       "twice",
+       "2x",
+       "double"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "When the difference between the local receive time and the event timestamp exceeds 16 seconds, a clock-drift warning is emitted.",
+     "evidence": [
+      "e2",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "drift"
+      ],
+      [
+       "16",
+       "HEARTBEAT_DRIFT_MAX"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "An 'offline' event clears the stored heartbeats, so the worker is immediately considered not alive.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "offline"
+      ],
+      [
+       "clear",
+       "empt",
+       "heartbeats[:] = []",
+       "reset"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "celery/events/state.py",
+     "qualified_name": "State.alive_workers"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/events/state.py",
+     "lines": [
+      114,
+      123
+     ],
+     "anchors": [
+      "expire_window=HEARTBEAT_EXPIRE_WINDOW"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/events/state.py",
+     "lines": [
+      48,
+      52
+     ],
+     "anchors": [
+      "HEARTBEAT_EXPIRE_WINDOW = 200",
+      "HEARTBEAT_DRIFT_MAX = 16"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "celery/events/state.py",
+     "lines": [
+      190,
+      213
+     ],
+     "anchors": [
+      "drift = abs(int(local_received) - int(timestamp))",
+      "_warn_drift(self.hostname, drift,",
+      "heartbeats[:] = []"
+     ]
+    },
+    {
+     "id": "e4",
+     "file": "celery/events/state.py",
+     "lines": [
+      229,
+      235
+     ],
+     "anchors": [
+      "def alive(self, nowfun=time):"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33ho_cel_eager_apply_result",
+   "repository": "celery",
+   "category": "cross_module_trace",
+   "secondary_categories": [],
+   "difficulty": "medium",
+   "query": "When a task is executed locally and synchronously in the calling process instead of being sent to a broker, how is it run, what kind of result object is returned, and what happens when you fetch the value of a failed run?",
+   "required_symbols": [
+    {
+     "file": "celery/app/task.py",
+     "qualified_name": "Task.apply"
+    },
+    {
+     "file": "celery/result.py",
+     "qualified_name": "EagerResult.get"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The task is executed in-process by a tracer built with eager=True, and exceptions are propagated according to the task_eager_propagates setting when throw is not given.",
+     "evidence": [
+      "e1",
+      "e2"
+     ],
+     "keywords": [
+      [
+       "build_tracer",
+       "tracer"
+      ],
+      [
+       "eager"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "The call returns an EagerResult holding the return value, state and traceback.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "EagerResult"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "If the task raised a Retry carrying a signature, the signature is applied again with the retry count incremented.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "Retry",
+       "retry"
+      ],
+      [
+       "retries + 1",
+       "increment",
+       "again",
+       "re-appl",
+       "reapply"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "Getting the result of a failed eager run raises the stored exception when propagate is true (state in PROPAGATE_STATES), otherwise returns it.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "raise",
+       "re-raise",
+       "reraise"
+      ],
+      [
+       "propagate",
+       "PROPAGATE_STATES"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "celery/result.py",
+     "qualified_name": "AsyncResult.ready"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/app/task.py",
+     "lines": [
+      816,
+      817
+     ],
+     "anchors": [
+      "task_eager_propagates"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/app/task.py",
+     "lines": [
+      858,
+      871
+     ],
+     "anchors": [
+      "task.name, task, eager=True,",
+      "return retval.sig.apply(retries=retries + 1)"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "celery/result.py",
+     "lines": [
+      1019,
+      1031
+     ],
+     "anchors": [
+      "elif self.state in states.PROPAGATE_STATES:"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33ho_cel_prefetch_reduction_reconnect",
+   "repository": "celery",
+   "category": "configuration_runtime",
+   "secondary_categories": [
+    "multi_step_reasoning"
+   ],
+   "difficulty": "hard",
+   "query": "With the option that reduces prefetching after the broker connection drops enabled, how many messages does a worker prefetch right after reconnecting while tasks are still running, and how is the normal prefetch limit restored afterwards?",
+   "required_symbols": [
+    {
+     "file": "celery/worker/consumer/consumer.py",
+     "qualified_name": "Consumer.on_connection_error_after_connected"
+    },
+    {
+     "file": "celery/worker/consumer/consumer.py",
+     "qualified_name": "Consumer._restore_prefetch_count_after_connection_restart"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "After a connection loss the initial prefetch count is set to the maximum prefetch (pool processes times prefetch multiplier) minus the number of active requests times the multiplier, but never below the multiplier.",
+     "evidence": [
+      "e1",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "active",
+       "running",
+       "in progress",
+       "currently"
+      ],
+      [
+       "multiplier",
+       "prefetch_multiplier"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Each time a task message is acknowledged or rejected, the prefetch count is raised by one multiplier step, capped at the maximum, until the maximum is restored.",
+     "evidence": [
+      "e2",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "ack",
+       "reject",
+       "complete",
+       "finish"
+      ],
+      [
+       "min(",
+       "cap",
+       "maximum",
+       "max_prefetch_count",
+       "up to"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "The maximum prefetch count is the number of pool processes multiplied by the prefetch multiplier.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "num_processes",
+       "processes",
+       "concurrency"
+      ],
+      [
+       "multipl"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "celery/worker/consumer/consumer.py",
+     "qualified_name": "Consumer._update_prefetch_count"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/worker/consumer/consumer.py",
+     "lines": [
+      399,
+      405
+     ],
+     "anchors": [
+      "self.max_prefetch_count - len(tuple(active_requests)) * self.prefetch_multiplier"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/worker/consumer/consumer.py",
+     "lines": [
+      707,
+      720
+     ],
+     "anchors": [
+      "new_prefetch_count = min(self.max_prefetch_count, self._new_prefetch_count)",
+      "self.qos.set(self.qos.value)"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "celery/worker/consumer/consumer.py",
+     "lines": [
+      729,
+      734
+     ],
+     "anchors": [
+      "return self.pool.num_processes * self.prefetch_multiplier"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33ho_cel_root_pickle_refusal",
+   "repository": "celery",
+   "category": "error_handling_security",
+   "secondary_categories": [
+    "configuration_runtime"
+   ],
+   "difficulty": "easy",
+   "query": "Under what conditions does Celery refuse to start a worker because of the user or group it runs as, and how can that refusal be overridden?",
+   "required_symbols": [
+    {
+     "file": "celery/platforms.py",
+     "qualified_name": "check_privileges"
+    },
+    {
+     "file": "celery/platforms.py",
+     "qualified_name": "_warn_or_raise_security_error"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The check triggers when running as root (uid or euid 0) or when the real or effective group is sudo or wheel.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "root",
+       "uid == 0",
+       "euid"
+      ],
+      [
+       "sudo",
+       "wheel"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "It raises a SecurityError only if pickle serialization is accepted; otherwise it only emits a warning.",
+     "evidence": [
+      "e2",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "pickle"
+      ],
+      [
+       "SecurityError",
+       "raise",
+       "refuse"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "Setting the C_FORCE_ROOT environment variable downgrades the error to a warning.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "C_FORCE_ROOT"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "celery/platforms.py",
+     "qualified_name": "maybe_drop_privileges"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/platforms.py",
+     "lines": [
+      821,
+      830
+     ],
+     "anchors": [
+      "groups_with_security_risk = ('sudo', 'wheel')",
+      "is_root = uid == 0 or euid == 0"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/platforms.py",
+     "lines": [
+      833,
+      838
+     ],
+     "anchors": [
+      "c_force_root = os.environ.get('C_FORCE_ROOT', False)",
+      "if pickle_or_serialize and not c_force_root:"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "celery/platforms.py",
+     "lines": [
+      791,
+      792
+     ],
+     "anchors": [
+      "'pickle' in accept_content"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33ho_cel_chain_unroll_steps",
+   "repository": "celery",
+   "category": "large_function",
+   "secondary_categories": [],
+   "difficulty": "hard",
+   "query": "When a workflow is built by piping signatures together, including a nested pipeline or a parallel group followed by another task, how are those steps flattened and converted before sending, and in what order are they processed?",
+   "required_symbols": [
+    {
+     "file": "celery/canvas.py",
+     "qualified_name": "_chain.prepare_steps"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Steps are processed in reverse order (popping from the end), so the resulting task list is reversed and the worker can pop the next task from the chain field.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "reverse",
+       "last to first",
+       "backwards",
+       "from the end"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "A nested chain is spliced (unrolled) into the remaining steps rather than kept as one step.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "splice",
+       "unroll",
+       "flatten",
+       "inline",
+       "extend"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "A group followed by another task is automatically upgraded to a chord whose body is that following task.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "chord"
+      ],
+      [
+       "body",
+       "callback"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "Only the first task receives the chain's partial args/kwargs when cloning; each result's parent is set to the previous step's result.",
+     "evidence": [
+      "e1",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "first task",
+       "first step",
+       "first signature"
+      ],
+      [
+       "parent",
+       "partial",
+       "args"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "celery/canvas.py",
+     "qualified_name": "_chain.run"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/canvas.py",
+     "lines": [
+      1173,
+      1202
+     ],
+     "anchors": [
+      "task = maybe_unroll_group(task)",
+      "task = task.clone(args, kwargs)",
+      "if isinstance(task, _chain):"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/canvas.py",
+     "lines": [
+      1206,
+      1215
+     ],
+     "anchors": [
+      "# automatically upgrade group(...) | s to chord(group, s)",
+      "task, body=prev_task,"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "celery/canvas.py",
+     "lines": [
+      1249,
+      1259
+     ],
+     "anchors": [
+      "task.link(prev_task)",
+      "prev_res.parent = res"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33ho_cel_unregistered_task_message",
+   "repository": "celery",
+   "category": "bug_localization",
+   "secondary_categories": [
+    "error_handling_security"
+   ],
+   "difficulty": "medium",
+   "query": "Users see the worker log 'Received unregistered task of type ...' and the task then shows up as failed even though it never ran. Where is this decided, and what happens to the message and to the task's result?",
+   "required_symbols": [
+    {
+     "file": "celery/worker/consumer/consumer.py",
+     "qualified_name": "Consumer.on_unknown_task"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The consumer logs the unregistered-task error and rejects the message (it is discarded, not executed).",
+     "evidence": [
+      "e1",
+      "e2"
+     ],
+     "keywords": [
+      [
+       "reject",
+       "discard"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "The result backend marks the task id as failed with a NotRegistered exception.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "NotRegistered"
+      ],
+      [
+       "mark_as_failure",
+       "failure",
+       "failed"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "A task-failed event is sent if events are enabled and the task_unknown signal is dispatched.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "task-failed",
+       "event"
+      ],
+      [
+       "task_unknown"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "celery/worker/consumer/consumer.py",
+     "qualified_name": "Consumer.on_unknown_message"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/worker/consumer/consumer.py",
+     "lines": [
+      596,
+      626
+     ],
+     "anchors": [
+      "message.reject_log_error(logger, self.connection_errors)",
+      "id_, NotRegistered(name), request=request,",
+      "'task-failed', uuid=id_,"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/worker/consumer/consumer.py",
+     "lines": [
+      71,
+      76
+     ],
+     "anchors": [
+      "Received unregistered task of type %s."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33ho_cel_task_name_generation_impact",
+   "repository": "celery",
+   "category": "change_impact",
+   "secondary_categories": [
+    "dependency_analysis"
+   ],
+   "difficulty": "medium",
+   "query": "If we changed how a task's default name is derived from its function and module when no explicit name is given, which code paths that register or look up tasks would be affected, and what special case exists for tasks defined in the main script?",
+   "required_symbols": [
+    {
+     "file": "celery/utils/imports.py",
+     "qualified_name": "gen_task_name"
+    },
+    {
+     "file": "celery/app/base.py",
+     "qualified_name": "Celery._task_from_fun"
+    },
+    {
+     "file": "celery/app/base.py",
+     "qualified_name": "Celery.register_task"
+    },
+    {
+     "file": "celery/app/__init__.py",
+     "qualified_name": "shared_task"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Default names are module path plus function name, but for tasks in the __main__ module the app's main name is used as prefix when set.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "__main__",
+       "main module",
+       "main script"
+      ],
+      [
+       "app.main",
+       "main name",
+       "main attribute",
+       "main="
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Decorator-created tasks (the app's task-from-function path) use the generated name as their registry key.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "_task_from_fun",
+       "decorator",
+       "@app.task"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "Class-based tasks registered without a name also get a generated name.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "register_task",
+       "class-based",
+       "task class"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "Shared tasks look up the task in the current app's registry by the generated name through a proxy, so the lookup must match the registration name.",
+     "evidence": [
+      "e4"
+     ],
+     "keywords": [
+      [
+       "shared_task",
+       "shared task"
+      ],
+      [
+       "proxy",
+       "lookup",
+       "look up",
+       "registry"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "celery/app/base.py",
+     "qualified_name": "Celery.gen_task_name"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/utils/imports.py",
+     "lines": [
+      122,
+      141
+     ],
+     "anchors": [
+      "if module_name == '__main__' and app.main:",
+      "return '.'.join([app.main, name])"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/app/base.py",
+     "lines": [
+      600,
+      603
+     ],
+     "anchors": [
+      "self.gen_task_name(fun.__name__, fun.__module__)"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "celery/app/base.py",
+     "lines": [
+      640,
+      645
+     ],
+     "anchors": [
+      "task.name = self.gen_task_name("
+     ]
+    },
+    {
+     "id": "e4",
+     "file": "celery/app/__init__.py",
+     "lines": [
+      66,
+      71
+     ],
+     "anchors": [
+      "name or app.gen_task_name(fun.__name__, fun.__module__)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33ho_cel_rate_limit_enforcement",
+   "repository": "celery",
+   "category": "multi_evidence",
+   "secondary_categories": [
+    "cross_module_trace"
+   ],
+   "difficulty": "hard",
+   "query": "How is a per-task throughput limit written as a string such as '10/m' interpreted, and how does the worker hold back task requests that exceed that limit until they may run?",
+   "required_symbols": [
+    {
+     "file": "celery/utils/time.py",
+     "qualified_name": "rate"
+    },
+    {
+     "file": "celery/worker/consumer/consumer.py",
+     "qualified_name": "Consumer.bucket_for_task"
+    },
+    {
+     "file": "celery/worker/consumer/consumer.py",
+     "qualified_name": "Consumer._schedule_bucket_request"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The rate string is split on '/' and converted to tasks per second, with suffixes s, m and h (seconds is the default).",
+     "evidence": [
+      "e1",
+      "e2"
+     ],
+     "keywords": [
+      [
+       "per second",
+       "/s",
+       "seconds"
+      ],
+      [
+       "60",
+       "minute",
+       "hour"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Each rate-limited task type gets a kombu TokenBucket with capacity 1.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "TokenBucket",
+       "token bucket"
+      ],
+      [
+       "capacity"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "If no token is available, the request is put back at the head of the bucket and a timer re-runs the scheduling after the bucket's expected wait time.",
+     "evidence": [
+      "e4"
+     ],
+     "keywords": [
+      [
+       "timer",
+       "call_after",
+       "expected_time",
+       "schedul"
+      ],
+      [
+       "appendleft",
+       "head",
+       "front",
+       "requeue"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "celery/worker/consumer/consumer.py",
+     "qualified_name": "Consumer.reset_rate_limits"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/utils/time.py",
+     "lines": [
+      50,
+      53
+     ],
+     "anchors": [
+      "'m': lambda n: n / 60.0,"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/utils/time.py",
+     "lines": [
+      253,
+      260
+     ],
+     "anchors": [
+      "ops, _, modifier = r.partition('/')",
+      "RATE_MODIFIER_MAP[modifier or 's'](float(ops))"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "celery/worker/consumer/consumer.py",
+     "lines": [
+      260,
+      262
+     ],
+     "anchors": [
+      "TokenBucket(limit, capacity=1)"
+     ]
+    },
+    {
+     "id": "e4",
+     "file": "celery/worker/consumer/consumer.py",
+     "lines": [
+      297,
+      318
+     ],
+     "anchors": [
+      "if bucket.can_consume(tokens):",
+      "bucket.contents.appendleft((request, tokens))",
+      "hold = bucket.expected_time(tokens)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33ho_cel_beat_state_file_reset",
+   "repository": "celery",
+   "category": "ambiguous_terminology",
+   "secondary_categories": [
+    "root_cause"
+   ],
+   "difficulty": "medium",
+   "query": "After we changed the project's time zone, the periodic job runner seems to forget when each job last ran and its on-disk state file starts from scratch. Why does that happen, and what else wipes or recreates that state file?",
+   "required_symbols": [
+    {
+     "file": "celery/beat.py",
+     "qualified_name": "PersistentScheduler.setup_schedule"
+    },
+    {
+     "file": "celery/beat.py",
+     "qualified_name": "PersistentScheduler._create_schedule"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "On startup the stored timezone (and the stored enable_utc flag) are compared with the current configuration, and if they differ the shelve store is cleared, losing last-run information.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "tz",
+       "timezone",
+       "time zone"
+      ],
+      [
+       "clear",
+       "reset",
+       "wipe"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "A changed UTC setting (enable_utc) also resets the store.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "utc",
+       "enable_utc",
+       "utc_enabled"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "A corrupted schedule file that fails to open or read is removed and recreated.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "corrupt"
+      ],
+      [
+       "remove",
+       "delete",
+       "recreat"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "Stores missing the __version__, tz or utc_enabled keys (from older versions) are also cleared.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "__version__",
+       "version",
+       "older",
+       "upgrade"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "celery/beat.py",
+     "qualified_name": "Scheduler.merge_inplace"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/beat.py",
+     "lines": [
+      545,
+      556
+     ],
+     "anchors": [
+      "self._store.clear()   # Timezone changed, reset db!",
+      "stored_utc != utc"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/beat.py",
+     "lines": [
+      531,
+      541
+     ],
+     "anchors": [
+      "self._store.keys()"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "celery/beat.py",
+     "lines": [
+      569,
+      589
+     ],
+     "anchors": [
+      "if '__version__' not in self._store:",
+      "warning('DB Reset: Account for new tz field')"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33ho_mcp_tool_name_validation_rules",
+   "repository": "mcp_sdk",
+   "category": "exact_symbol_lookup",
+   "difficulty": "easy",
+   "query": "What does `validate_tool_name` treat as a hard validation failure, and which naming problems only produce warnings while the name is still considered valid?",
+   "required_symbols": [
+    {
+     "file": "mcp/shared/tool_name_validation.py",
+     "qualified_name": "validate_tool_name"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "An empty name or a name longer than 128 characters is immediately invalid.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "128"
+      ],
+      [
+       "empty"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "A leading or trailing dash or dot only adds a warning; the name remains valid if its characters are allowed.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "warning",
+       "warn"
+      ],
+      [
+       "leading",
+       "trailing",
+       "starts or ends",
+       "start or end"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "Any character outside ASCII letters, digits, underscore, dash and dot makes the name invalid (the invalid characters are listed in the warnings).",
+     "evidence": [
+      "e1",
+      "e2"
+     ],
+     "keywords": [
+      [
+       "underscore",
+       "A-Za-z0-9._-",
+       "[A-Za-z0-9"
+      ],
+      [
+       "invalid",
+       "not valid",
+       "is_valid=False",
+       "fail"
+      ]
+     ]
+    }
+   ],
+   "hard_negatives": [
+    {
+     "file": "mcp/shared/tool_name_validation.py",
+     "qualified_name": "validate_and_warn_tool_name"
+    },
+    {
+     "file": "mcp/shared/tool_name_validation.py",
+     "qualified_name": "issue_tool_name_warning"
+    }
+   ],
+   "secondary_categories": [],
+   "acceptable_alternatives": [],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "mcp/shared/tool_name_validation.py",
+     "lines": [
+      40,
+      94
+     ],
+     "anchors": [
+      "if len(name) > 128:",
+      "if name.startswith(\"-\") or name.endswith(\"-\"):",
+      "if not TOOL_NAME_REGEX.fullmatch(name):"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "mcp/shared/tool_name_validation.py",
+     "lines": [
+      20,
+      21
+     ],
+     "anchors": [
+      "[A-Za-z0-9._-]{1,128}"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33ho_mcp_resource_uri_template_resolution",
+   "repository": "mcp_sdk",
+   "category": "natural_language_discovery",
+   "difficulty": "medium",
+   "query": "When a FastMCP server is asked to read a resource by URI, how does it choose between fixed resources and parameterized URI templates, and can a single template placeholder capture a value that contains a slash?",
+   "required_symbols": [
+    {
+     "file": "mcp/server/fastmcp/resources/templates.py",
+     "qualified_name": "ResourceTemplate.matches"
+    },
+    {
+     "file": "mcp/server/fastmcp/resources/resource_manager.py",
+     "qualified_name": "ResourceManager.get_resource"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Concrete resources are looked up first by exact URI string; templates are only tried afterwards, in registration order, and the first matching template creates the resource.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "first",
+       "before"
+      ],
+      [
+       "concrete",
+       "exact",
+       "_resources",
+       "fixed"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Each {placeholder} is turned into a named regex group matching [^/]+ and the whole URI must fullmatch, so a placeholder cannot span a slash.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "[^/]+",
+       "slash"
+      ],
+      [
+       "fullmatch",
+       "regex",
+       "regular expression",
+       "named group"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "If nothing matches, a ValueError 'Unknown resource' is raised.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "Unknown resource",
+       "ValueError"
+      ]
+     ]
+    }
+   ],
+   "hard_negatives": [
+    {
+     "file": "mcp/server/fastmcp/resources/templates.py",
+     "qualified_name": "ResourceTemplate.create_resource"
+    },
+    {
+     "file": "mcp/server/fastmcp/server.py",
+     "qualified_name": "FastMCP.read_resource"
+    }
+   ],
+   "secondary_categories": [],
+   "acceptable_alternatives": [],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "mcp/server/fastmcp/resources/templates.py",
+     "lines": [
+      85,
+      92
+     ],
+     "anchors": [
+      "[^/]+",
+      "re.fullmatch(pattern, uri)"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "mcp/server/fastmcp/resources/resource_manager.py",
+     "lines": [
+      84,
+      105
+     ],
+     "anchors": [
+      "if resource := self._resources.get(uri_str):",
+      "for template in self._templates.values():"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33ho_mcp_progress_report_path",
+   "repository": "mcp_sdk",
+   "category": "cross_module_trace",
+   "difficulty": "hard",
+   "query": "When a tool running inside a FastMCP server reports progress, how does that update travel to the progress callback that the caller registered on the other end of the connection, and what happens if the original request carried no progress token?",
+   "required_symbols": [
+    {
+     "file": "mcp/server/fastmcp/server.py",
+     "qualified_name": "Context.report_progress"
+    },
+    {
+     "file": "mcp/server/session.py",
+     "qualified_name": "ServerSession.send_progress_notification"
+    },
+    {
+     "file": "mcp/shared/session.py",
+     "qualified_name": "BaseSession._receive_loop"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Context.report_progress takes the progressToken from the current request's _meta and silently returns without sending anything when there is none.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "progressToken",
+       "progress token",
+       "progress_token"
+      ],
+      [
+       "return",
+       "no-op",
+       "nothing",
+       "skip",
+       "silently",
+       "ignored",
+       "dropped"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "The server session sends a ProgressNotification (progress, total, message) as a notification tied to the originating request via related_request_id.",
+     "evidence": [
+      "e1",
+      "e2"
+     ],
+     "keywords": [
+      [
+       "ProgressNotification",
+       "notifications/progress"
+      ],
+      [
+       "related_request_id",
+       "related request",
+       "originating request"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "On the receiving side the session's receive loop looks up the callback in _progress_callbacks by the progress token and awaits it with progress, total and message.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "_progress_callbacks",
+       "progress_callbacks",
+       "_receive_loop",
+       "receive loop"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "An exception raised by the progress callback is logged and does not break the receive loop.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "log",
+       "logged",
+       "logging"
+      ]
+     ]
+    }
+   ],
+   "hard_negatives": [
+    {
+     "file": "mcp/shared/progress.py",
+     "qualified_name": "ProgressContext.progress"
+    },
+    {
+     "file": "mcp/client/session.py",
+     "qualified_name": "ClientSession.send_progress_notification"
+    }
+   ],
+   "secondary_categories": [],
+   "acceptable_alternatives": [],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "mcp/server/fastmcp/server.py",
+     "lines": [
+      1197,
+      1215
+     ],
+     "anchors": [
+      "progressToken if self.request_context.meta else None",
+      "if progress_token is None:"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "mcp/server/session.py",
+     "lines": [
+      462,
+      478
+     ],
+     "anchors": [
+      "types.ProgressNotification(",
+      "progressToken=progress_token,"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "mcp/shared/session.py",
+     "lines": [
+      408,
+      423
+     ],
+     "anchors": [
+      "if progress_token in self._progress_callbacks:",
+      "notification.root.params.total,"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33ho_mcp_dns_rebinding_defaults",
+   "repository": "mcp_sdk",
+   "category": "configuration_runtime",
+   "secondary_categories": [
+    "error_handling_security"
+   ],
+   "difficulty": "easy",
+   "query": "If I start a FastMCP server without passing any transport security settings, is DNS rebinding protection active, which Host header values are accepted, and does binding to 0.0.0.0 instead of the default change that?",
+   "required_symbols": [
+    {
+     "file": "mcp/server/fastmcp/server.py",
+     "qualified_name": "FastMCP.__init__"
+    },
+    {
+     "file": "mcp/server/transport_security.py",
+     "qualified_name": "TransportSecurityMiddleware.__init__"
+    },
+    {
+     "file": "mcp/server/transport_security.py",
+     "qualified_name": "TransportSecurityMiddleware._validate_host"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "With the default host 127.0.0.1 (or localhost / ::1) and no explicit settings, FastMCP auto-enables DNS rebinding protection.",
+     "evidence": [
+      "e1",
+      "e2"
+     ],
+     "keywords": [
+      [
+       "127.0.0.1",
+       "localhost"
+      ],
+      [
+       "auto",
+       "automatic",
+       "default",
+       "enabled",
+       "enable"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "The allowed hosts are 127.0.0.1:*, localhost:* and [::1]:*, where the :* suffix accepts any port.",
+     "evidence": [
+      "e1",
+      "e4"
+     ],
+     "keywords": [
+      [
+       ":*",
+       "any port",
+       "wildcard"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "For any other bind host such as 0.0.0.0 no settings are created, and the middleware then falls back to settings with DNS rebinding protection disabled.",
+     "evidence": [
+      "e1",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "0.0.0.0",
+       "other host",
+       "non-localhost",
+       "not localhost",
+       "any other"
+      ],
+      [
+       "disabled",
+       "off",
+       "not enabled",
+       "no protection",
+       "enable_dns_rebinding_protection=False",
+       "not active"
+      ]
+     ]
+    }
+   ],
+   "hard_negatives": [
+    {
+     "file": "mcp/server/transport_security.py",
+     "qualified_name": "TransportSecurityMiddleware._validate_origin"
+    }
+   ],
+   "acceptable_alternatives": [],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "mcp/server/fastmcp/server.py",
+     "lines": [
+      190,
+      195
+     ],
+     "anchors": [
+      "host in (\"127.0.0.1\", \"localhost\", \"::1\")",
+      "\"[::1]:*\""
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "mcp/server/fastmcp/server.py",
+     "lines": [
+      171,
+      172
+     ],
+     "anchors": [
+      "\"127.0.0.1\""
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "mcp/server/transport_security.py",
+     "lines": [
+      47,
+      50
+     ],
+     "anchors": [
+      "disable DNS rebinding protection by default"
+     ]
+    },
+    {
+     "id": "e4",
+     "file": "mcp/server/transport_security.py",
+     "lines": [
+      52,
+      71
+     ],
+     "anchors": [
+      "if allowed.endswith(\":*\"):",
+      "host.startswith(base_host + \":\")"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33ho_mcp_token_endpoint_code_exchange_checks",
+   "repository": "mcp_sdk",
+   "category": "error_handling_security",
+   "difficulty": "medium",
+   "query": "When a client exchanges an authorization code for tokens at the SDK's built-in OAuth authorization server, which checks can reject the request and which OAuth error codes and HTTP statuses come back for each?",
+   "required_symbols": [
+    {
+     "file": "mcp/server/auth/handlers/token.py",
+     "qualified_name": "TokenHandler.handle"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "A client authentication failure returns HTTP 401 with error unauthorized_client.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "401"
+      ],
+      [
+       "unauthorized_client"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "A missing code, a code issued to a different client (treated as nonexistent) or an expired code yields invalid_grant.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "invalid_grant"
+      ],
+      [
+       "different client",
+       "another client",
+       "other client",
+       "pretend",
+       "does not exist",
+       "doesn't exist",
+       "client_id"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "A redirect_uri that differs from the one used at authorization yields invalid_request.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "redirect_uri",
+       "redirect uri"
+      ],
+      [
+       "invalid_request"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "PKCE is verified by base64url-encoding the SHA-256 of the code_verifier (padding stripped) and comparing it to the stored code_challenge; a mismatch yields invalid_grant.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "sha256",
+       "SHA-256",
+       "S256"
+      ],
+      [
+       "code_verifier",
+       "code verifier",
+       "code_challenge"
+      ]
+     ]
+    }
+   ],
+   "hard_negatives": [
+    {
+     "file": "mcp/server/auth/handlers/authorize.py",
+     "qualified_name": "AuthorizationHandler.handle"
+    }
+   ],
+   "secondary_categories": [],
+   "acceptable_alternatives": [],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "mcp/server/auth/handlers/token.py",
+     "lines": [
+      96,
+      103
+     ],
+     "anchors": [
+      "error=\"unauthorized_client\","
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "mcp/server/auth/handlers/token.py",
+     "lines": [
+      132,
+      183
+     ],
+     "anchors": [
+      "if code belongs to different client, pretend it doesn't exist",
+      "if auth_code.expires_at < time.time():",
+      "hashlib.sha256(token_request.code_verifier.encode()).digest()"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33ho_mcp_tool_signature_to_schema",
+   "repository": "mcp_sdk",
+   "category": "large_function",
+   "difficulty": "hard",
+   "query": "When a plain Python function is registered as a tool, how is its signature turned into an argument validation model and an output schema? Specifically, what happens to parameters without type hints, parameters whose names clash with pydantic BaseModel attributes, parameters starting with an underscore, and return annotations that put CallToolResult inside a Union or Optional?",
+   "required_symbols": [
+    {
+     "file": "mcp/server/fastmcp/utilities/func_metadata.py",
+     "qualified_name": "func_metadata"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "A parameter whose name starts with an underscore raises InvalidSignature.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "InvalidSignature"
+      ],
+      [
+       "underscore",
+       "start with '_'",
+       "starts with '_'",
+       "starting with _"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "An unannotated parameter is typed as Any but given a JSON schema of type string.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "Any"
+      ],
+      [
+       "string"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "A parameter that shadows a callable BaseModel attribute is stored as field_<name> with the original name as its alias.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "field_"
+      ],
+      [
+       "alias"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "A return annotation with CallToolResult inside a Union/Optional raises InvalidSignature, and a non-serializable return type with structured_output=True also raises InvalidSignature.",
+     "evidence": [
+      "e2",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "Union",
+       "Optional"
+      ],
+      [
+       "CallToolResult"
+      ]
+     ]
+    }
+   ],
+   "hard_negatives": [
+    {
+     "file": "mcp/server/fastmcp/utilities/func_metadata.py",
+     "qualified_name": "_try_create_model_and_schema"
+    },
+    {
+     "file": "mcp/server/fastmcp/tools/base.py",
+     "qualified_name": "Tool.from_function"
+    }
+   ],
+   "secondary_categories": [],
+   "acceptable_alternatives": [],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "mcp/server/fastmcp/utilities/func_metadata.py",
+     "lines": [
+      248,
+      279
+     ],
+     "anchors": [
+      "cannot start with '_'",
+      "WithJsonSchema({\"title\": param.name, \"type\": \"string\"})",
+      "field_name = f\"field_{field_name}\""
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "mcp/server/fastmcp/utilities/func_metadata.py",
+     "lines": [
+      283,
+      308
+     ],
+     "anchors": [
+      "CallToolResult cannot be used in Union or Optional types"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "mcp/server/fastmcp/utilities/func_metadata.py",
+     "lines": [
+      333,
+      347
+     ],
+     "anchors": [
+      "is not serializable for structured output"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33ho_mcp_unsupported_protocol_version_400",
+   "repository": "mcp_sdk",
+   "category": "bug_localization",
+   "secondary_categories": [
+    "root_cause"
+   ],
+   "difficulty": "medium",
+   "query": "Users of an older MCP client report that after initialization every request to our Streamable HTTP server fails with HTTP 400 'Unsupported protocol version', yet a quick script that sends no version header at all works fine. Where is this decided and why do the two clients behave differently?",
+   "required_symbols": [
+    {
+     "file": "mcp/server/streamable_http.py",
+     "qualified_name": "StreamableHTTPServerTransport._validate_protocol_version"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "A request without the mcp-protocol-version header is treated as DEFAULT_NEGOTIATED_VERSION, 2025-03-26, which is supported.",
+     "evidence": [
+      "e1",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "2025-03-26",
+       "DEFAULT_NEGOTIATED_VERSION"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "A header value not in SUPPORTED_PROTOCOL_VERSIONS (2024-11-05, 2025-03-26, 2025-06-18, latest) is rejected with 400 Bad Request listing the supported versions.",
+     "evidence": [
+      "e1",
+      "e2"
+     ],
+     "keywords": [
+      [
+       "SUPPORTED_PROTOCOL_VERSIONS",
+       "supported versions",
+       "supported protocol versions"
+      ],
+      [
+       "400",
+       "Bad Request",
+       "BAD_REQUEST"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "The initialize request itself skips this header validation; only subsequent (non-initialization) requests are checked, which is why failures start after initialization.",
+     "evidence": [
+      "e4"
+     ],
+     "keywords": [
+      [
+       "initializ"
+      ],
+      [
+       "skip",
+       "not validated",
+       "bypass",
+       "exempt",
+       "only after",
+       "except",
+       "not checked",
+       "subsequent"
+      ]
+     ]
+    }
+   ],
+   "hard_negatives": [
+    {
+     "file": "mcp/server/streamable_http.py",
+     "qualified_name": "StreamableHTTPServerTransport._validate_session"
+    }
+   ],
+   "acceptable_alternatives": [],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "mcp/server/streamable_http.py",
+     "lines": [
+      907,
+      927
+     ],
+     "anchors": [
+      "protocol_version = DEFAULT_NEGOTIATED_VERSION",
+      "if protocol_version not in SUPPORTED_PROTOCOL_VERSIONS:",
+      "HTTPStatus.BAD_REQUEST"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "mcp/shared/version.py",
+     "lines": [
+      1,
+      3
+     ],
+     "anchors": [
+      "\"2024-11-05\""
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "mcp/types.py",
+     "lines": [
+      30,
+      35
+     ],
+     "anchors": [
+      "DEFAULT_NEGOTIATED_VERSION"
+     ]
+    },
+    {
+     "id": "e4",
+     "file": "mcp/server/streamable_http.py",
+     "lines": [
+      557,
+      571
+     ],
+     "anchors": [
+      "Not Found: Invalid or expired session ID"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33ho_mcp_stringified_json_arguments",
+   "repository": "mcp_sdk",
+   "category": "ambiguous_terminology",
+   "difficulty": "medium",
+   "query": "Some LLM clients send list or object arguments to tools as stringified JSON text instead of real arrays or objects. Does the server unwrap those automatically before checking the arguments, and in which cases does it leave the string untouched?",
+   "required_symbols": [
+    {
+     "file": "mcp/server/fastmcp/utilities/func_metadata.py",
+     "qualified_name": "FuncMetadata.pre_parse_json"
+    },
+    {
+     "file": "mcp/server/fastmcp/utilities/func_metadata.py",
+     "qualified_name": "FuncMetadata.call_fn_with_arg_validation"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Arguments are pre-parsed from JSON before being validated against the pydantic argument model.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "before",
+       "prior",
+       "first"
+      ],
+      [
+       "validat",
+       "model_validate"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Only string values for fields whose annotation is not str are passed to json.loads (field names and aliases are both recognised).",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "json.loads",
+       "JSON pars",
+       "parse"
+      ],
+      [
+       "annotation",
+       "str field",
+       "string field",
+       "not str",
+       "typed as str",
+       "type is str"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "If the string is not valid JSON it is left as is.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "JSONDecodeError",
+       "invalid JSON",
+       "not valid JSON",
+       "not JSON",
+       "fails to parse"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "If parsing yields a plain scalar (str, int or float) the original string is kept; only lists/objects (and other non-scalar results) replace it.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "scalar",
+       "int",
+       "float",
+       "number"
+      ],
+      [
+       "untouched",
+       "unchanged",
+       "original",
+       "kept",
+       "keep",
+       "skip",
+       "left"
+      ]
+     ]
+    }
+   ],
+   "hard_negatives": [
+    {
+     "file": "mcp/server/fastmcp/utilities/func_metadata.py",
+     "qualified_name": "ArgModelBase.model_dump_one_level"
+    }
+   ],
+   "secondary_categories": [],
+   "acceptable_alternatives": [],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "mcp/server/fastmcp/utilities/func_metadata.py",
+     "lines": [
+      106,
+      108
+     ],
+     "anchors": [
+      "self.arg_model.model_validate(arguments_pre_parsed)"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "mcp/server/fastmcp/utilities/func_metadata.py",
+     "lines": [
+      167,
+      189
+     ],
+     "anchors": [
+      "field_info.annotation is not str",
+      "except json.JSONDecodeError:",
+      "if isinstance(pre_parsed, str | int | float):"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33ho_mcp_oauth_resource_indicator_rule_impact",
+   "repository": "mcp_sdk",
+   "category": "change_impact",
+   "secondary_categories": [
+    "dependency_analysis"
+   ],
+   "difficulty": "hard",
+   "query": "If we changed the rule that decides whether the OAuth client attaches the RFC 8707 resource indicator to its requests (for example, to always send it regardless of protocol version), which client-side request-building paths would change behaviour, and what is the current rule?",
+   "required_symbols": [
+    {
+     "file": "mcp/client/auth/oauth2.py",
+     "qualified_name": "OAuthContext.should_include_resource_param"
+    },
+    {
+     "file": "mcp/client/auth/oauth2.py",
+     "qualified_name": "OAuthClientProvider._perform_authorization_code_grant"
+    },
+    {
+     "file": "mcp/client/auth/oauth2.py",
+     "qualified_name": "OAuthClientProvider._exchange_token_authorization_code"
+    },
+    {
+     "file": "mcp/client/auth/oauth2.py",
+     "qualified_name": "OAuthClientProvider._refresh_token"
+    },
+    {
+     "file": "mcp/client/auth/extensions/client_credentials.py",
+     "qualified_name": "ClientCredentialsOAuthProvider._exchange_token_client_credentials"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Currently the resource parameter is included when protected resource metadata was discovered, or otherwise when the protocol version is 2025-06-18 or later (string comparison); with no version it is omitted.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "2025-06-18"
+      ],
+      [
+       "protected resource metadata",
+       "protected_resource_metadata",
+       "PRM"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "The authorization redirect URL built for the authorization-code grant would change.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "authorization url",
+       "authorize",
+       "_perform_authorization_code_grant",
+       "authorization request",
+       "redirect"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "The authorization-code token exchange request and the refresh-token request bodies would change.",
+     "evidence": [
+      "e2",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "_exchange_token_authorization_code",
+       "code exchange",
+       "token exchange",
+       "exchanging",
+       "exchange"
+      ],
+      [
+       "refresh"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "The client-credentials grant token request in the client_credentials extension would change too.",
+     "evidence": [
+      "e4"
+     ],
+     "keywords": [
+      [
+       "client_credentials",
+       "client credentials",
+       "ClientCredentialsOAuthProvider"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [
+    {
+     "file": "mcp/client/auth/extensions/client_credentials.py",
+     "lines": [
+      397,
+      418
+     ],
+     "note": "PrivateKeyJWTOAuthProvider token request uses the same rule"
+    },
+    {
+     "file": "mcp/client/auth/extensions/client_credentials.py",
+     "lines": [
+      539,
+      562
+     ],
+     "note": "RFC7523 JWT bearer request uses the same rule"
+    }
+   ],
+   "hard_negatives": [
+    {
+     "file": "mcp/client/auth/oauth2.py",
+     "qualified_name": "OAuthContext.get_resource_url"
+    },
+    {
+     "file": "mcp/shared/auth_utils.py",
+     "qualified_name": "resource_url_from_server_url"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "mcp/client/auth/oauth2.py",
+     "lines": [
+      164,
+      181
+     ],
+     "anchors": [
+      "if self.protected_resource_metadata is not None:",
+      "if not protocol_version:"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "mcp/client/auth/oauth2.py",
+     "lines": [
+      359,
+      412
+     ],
+     "anchors": [
+      "auth_params[\"resource\"] = self.context.get_resource_url()",
+      "\"grant_type\": \"authorization_code\","
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "mcp/client/auth/oauth2.py",
+     "lines": [
+      451,
+      459
+     ],
+     "anchors": [
+      "\"grant_type\": \"refresh_token\","
+     ]
+    },
+    {
+     "id": "e4",
+     "file": "mcp/client/auth/extensions/client_credentials.py",
+     "lines": [
+      148,
+      162
+     ],
+     "anchors": [
+      "\"grant_type\": \"client_credentials\","
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33ho_mcp_bearer_401_vs_403",
+   "repository": "mcp_sdk",
+   "category": "multi_evidence",
+   "secondary_categories": [
+    "error_handling_security"
+   ],
+   "difficulty": "medium",
+   "query": "On a FastMCP server protected with bearer tokens, when is a request rejected with 401 and when with 403, and which conditions cause a token that the verifier recognised to still be treated as unauthenticated?",
+   "required_symbols": [
+    {
+     "file": "mcp/server/auth/middleware/bearer_auth.py",
+     "qualified_name": "BearerAuthBackend.authenticate"
+    },
+    {
+     "file": "mcp/server/auth/middleware/bearer_auth.py",
+     "qualified_name": "BearerAuthBackend._issued_for_this_resource"
+    },
+    {
+     "file": "mcp/server/auth/middleware/bearer_auth.py",
+     "qualified_name": "RequireAuthMiddleware.__call__"
+    },
+    {
+     "file": "mcp/server/fastmcp/server.py",
+     "qualified_name": "FastMCP.streamable_http_app"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Without an authenticated user (missing or non-Bearer Authorization header, or the verifier returns nothing) the middleware responds 401 invalid_token.",
+     "evidence": [
+      "e1",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "401"
+      ],
+      [
+       "invalid_token",
+       "Authentication required",
+       "unauthenticated"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "A verified token whose expires_at is in the past is treated as unauthenticated.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "expire",
+       "expires_at"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "When resource validation is enabled (validate_token_resource with resource_server_url), a token whose resource does not equal the server URL (ignoring a trailing slash) is treated as unauthenticated.",
+     "evidence": [
+      "e1",
+      "e2",
+      "e4"
+     ],
+     "keywords": [
+      [
+       "resource_server_url",
+       "resource server url",
+       "audience",
+       "RFC 8707",
+       "validate_token_resource"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "An authenticated token lacking any of the configured required scopes gets 403 insufficient_scope.",
+     "evidence": [
+      "e3",
+      "e4"
+     ],
+     "keywords": [
+      [
+       "403"
+      ],
+      [
+       "insufficient_scope",
+       "scope"
+      ]
+     ]
+    }
+   ],
+   "hard_negatives": [
+    {
+     "file": "mcp/server/auth/middleware/client_auth.py",
+     "qualified_name": "ClientAuthenticator.authenticate_request"
+    }
+   ],
+   "acceptable_alternatives": [],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "mcp/server/auth/middleware/bearer_auth.py",
+     "lines": [
+      61,
+      86
+     ],
+     "anchors": [
+      "auth_header.lower().startswith(\"bearer \")",
+      "auth_info.expires_at < int(time.time())",
+      "not self._issued_for_this_resource(auth_info.resource)"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "mcp/server/auth/middleware/bearer_auth.py",
+     "lines": [
+      88,
+      94
+     ],
+     "anchors": [
+      "except ValidationError:"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "mcp/server/auth/middleware/bearer_auth.py",
+     "lines": [
+      123,
+      141
+     ],
+     "anchors": [
+      "status_code=401, error=\"invalid_token\"",
+      "status_code=403, error=\"insufficient_scope\""
+     ]
+    },
+    {
+     "id": "e4",
+     "file": "mcp/server/fastmcp/server.py",
+     "lines": [
+      1000,
+      1011
+     ],
+     "anchors": [
+      "if self.settings.auth.validate_token_resource"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33ho_oj_registry_duplicate_key",
+   "repository": "openjarvis",
+   "category": "exact_symbol_lookup",
+   "secondary_categories": [],
+   "difficulty": "easy",
+   "query": "What does RegistryBase.register do if the same key is registered twice, and how does each typed registry (engines, agents, tools, ...) keep its entries separate from the others?",
+   "required_symbols": [
+    {
+     "file": "src/openjarvis/core/registry.py",
+     "qualified_name": "RegistryBase.register"
+    },
+    {
+     "file": "src/openjarvis/core/registry.py",
+     "qualified_name": "RegistryBase._entries"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Registering a key that already exists raises a ValueError saying the registry already has an entry for that key.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "ValueError"
+      ],
+      [
+       "already has an entry",
+       "duplicate",
+       "already registered",
+       "already exists"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Each registry subclass stores its entries in its own class attribute named after the class (_registry_entries_<ClassName>), created lazily, so registrations do not leak between registries.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "_registry_entries_",
+       "class name",
+       "__name__",
+       "per-class",
+       "per class"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "src/openjarvis/core/registry.py",
+     "qualified_name": "RegistryBase.register_value"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "src/openjarvis/core/registry.py",
+     "lines": [
+      24,
+      43
+     ],
+     "anchors": [
+      "_registry_entries_{cls.__name__}",
+      "already has an entry for"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33ho_oj_memory_flush_before_reset",
+   "repository": "openjarvis",
+   "category": "natural_language_discovery",
+   "secondary_categories": [],
+   "difficulty": "easy",
+   "query": "Before a chat session is reset, the assistant is supposed to save anything important it learned. Where does that happen, which tools does it get, and when is the save step skipped?",
+   "required_symbols": [
+    {
+     "file": "src/openjarvis/daemon/session_expiry.py",
+     "qualified_name": "SessionExpiryHook.on_session_expiry"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The flush is skipped when the session has fewer messages than flush_min_turns, which defaults to 6.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "flush_min_turns",
+       "6",
+       "six"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Otherwise it runs an ephemeral 'simple' agent over the transcript with only the memory_manage and skill_manage tools.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "memory_manage"
+      ],
+      [
+       "skill_manage"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "The input is the flush prompt followed by the transcript formatted as [role]: content lines.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "transcript",
+       "FLUSH_PROMPT",
+       "conversation"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "src/openjarvis/daemon/session_expiry.py",
+     "lines": [
+      17,
+      32
+     ],
+     "anchors": [
+      "if len(messages) < self._flush_min_turns:",
+      "run_ephemeral(",
+      "agent_type=\"simple\""
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33ho_oj_workflow_parallel_stages",
+   "repository": "openjarvis",
+   "category": "cross_module_trace",
+   "secondary_categories": [
+    "multi_step_reasoning"
+   ],
+   "difficulty": "hard",
+   "query": "In the workflow (DAG) feature, how is it decided which steps run at the same time, how many run concurrently at most, and what happens to the run when one step in a concurrent group fails?",
+   "required_symbols": [
+    {
+     "file": "src/openjarvis/workflow/graph.py",
+     "qualified_name": "WorkflowGraph.execution_stages"
+    },
+    {
+     "file": "src/openjarvis/workflow/engine.py",
+     "qualified_name": "WorkflowEngine.run"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Steps are grouped into stages by repeatedly taking all nodes whose remaining in-degree is zero (a layered topological sort); nodes in one stage have no dependencies on each other.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "in-degree",
+       "in_degree",
+       "indegree",
+       "topolog",
+       "dependencies"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "A stage with more than one node runs in a ThreadPoolExecutor with at most min(stage size, max_parallel) workers, max_parallel defaulting to 4.",
+     "evidence": [
+      "e2",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "ThreadPoolExecutor",
+       "thread pool",
+       "threads"
+      ],
+      [
+       "max_parallel",
+       "4"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "When a node in a parallel stage fails, the other nodes of that stage still finish, then the run stops after the stage and is marked unsuccessful; a single-node stage failure stops immediately.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "fail",
+       "success = False",
+       "unsuccessful"
+      ],
+      [
+       "break",
+       "stop",
+       "stops",
+       "halt",
+       "abort"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "src/openjarvis/workflow/graph.py",
+     "qualified_name": "WorkflowGraph.topological_sort"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "src/openjarvis/workflow/graph.py",
+     "lines": [
+      95,
+      118
+     ],
+     "anchors": [
+      "stages.append(sorted(ready))",
+      "in_degree[neighbor] -= 1"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "src/openjarvis/workflow/engine.py",
+     "lines": [
+      69,
+      118
+     ],
+     "anchors": [
+      "max_workers=min(len(stage), self._max_parallel)",
+      "timeout=self._default_node_timeout",
+      "Node execution error"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "src/openjarvis/workflow/engine.py",
+     "lines": [
+      31,
+      33
+     ],
+     "anchors": [
+      "max_parallel: int = 4"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33ho_oj_credential_env_precedence",
+   "repository": "openjarvis",
+   "category": "configuration_runtime",
+   "secondary_categories": [
+    "bug_localization"
+   ],
+   "difficulty": "medium",
+   "query": "I stored an API key through the settings/credentials store, but when the server starts it keeps using the old value I exported in my shell. Why, and when does the stored value win over the environment?",
+   "required_symbols": [
+    {
+     "file": "src/openjarvis/core/credentials.py",
+     "qualified_name": "inject_credentials"
+    },
+    {
+     "file": "src/openjarvis/core/credentials.py",
+     "qualified_name": "get_tool_credential"
+    },
+    {
+     "file": "src/openjarvis/core/credentials.py",
+     "qualified_name": "save_credential"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "At server startup inject_credentials copies values from credentials.toml into os.environ only for keys that are not already set, so an exported environment variable takes precedence.",
+     "evidence": [
+      "e1",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "not in os.environ",
+       "already set",
+       "already present",
+       "already exists",
+       "does not override",
+       "doesn't override",
+       "not overwrite",
+       "won't overwrite",
+       "skip"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "get_tool_credential reads credentials.toml first and only falls back to the environment variable if the key is missing from the file.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "get_tool_credential"
+      ],
+      [
+       "fall back",
+       "falls back",
+       "fallback"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "Saving a credential writes it to the file and immediately sets os.environ for the running process, overwriting the old value there.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "save_credential"
+      ],
+      [
+       "os.environ",
+       "environment"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "src/openjarvis/core/credentials.py",
+     "qualified_name": "get_credential_status"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "src/openjarvis/core/credentials.py",
+     "lines": [
+      206,
+      231
+     ],
+     "anchors": [
+      "if k not in os.environ:",
+      "Falls back to ``os.environ``"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "src/openjarvis/core/credentials.py",
+     "lines": [
+      151,
+      172
+     ],
+     "anchors": [
+      "creds[tool_name][key] = stripped"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "src/openjarvis/cli/serve.py",
+     "lines": [
+      235,
+      235
+     ],
+     "anchors": [
+      "inject_credentials()"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33ho_oj_sandboxed_subprocess_env",
+   "repository": "openjarvis",
+   "category": "error_handling_security",
+   "secondary_categories": [],
+   "difficulty": "medium",
+   "query": "When a command is executed through the sandboxed subprocess helper, which environment variables does the child process get, and what happens when the command runs too long or prints too much?",
+   "required_symbols": [
+    {
+     "file": "src/openjarvis/security/subprocess_sandbox.py",
+     "qualified_name": "build_safe_env"
+    },
+    {
+     "file": "src/openjarvis/security/subprocess_sandbox.py",
+     "qualified_name": "run_sandboxed"
+    },
+    {
+     "file": "src/openjarvis/security/subprocess_sandbox.py",
+     "qualified_name": "kill_process_tree"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The child gets a clean environment containing only an allowlist of safe variables (PATH, HOME, USER, LANG, TERM, SHELL, locale, TMPDIR, TZ) plus explicitly passed-through names and extra values.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "_SAFE_ENV_VARS",
+       "allowlist",
+       "whitelist",
+       "safe"
+      ],
+      [
+       "PATH",
+       "HOME"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "On timeout the whole process group is killed (SIGTERM to the group, then SIGKILL), timed_out/killed are set, return code is -1 and stdout becomes '(timed out)'.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "SIGTERM",
+       "SIGKILL",
+       "killpg",
+       "process group",
+       "process tree"
+      ],
+      [
+       "timed out",
+       "timeout",
+       "timed_out"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "stdout and stderr are truncated to max_output_bytes, 102,400 by default.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "max_output_bytes",
+       "102400",
+       "102_400",
+       "100 KB",
+       "100KB",
+       "102,400"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "src/openjarvis/security/credential_stripper.py",
+     "qualified_name": "CredentialStripper.strip"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "src/openjarvis/security/subprocess_sandbox.py",
+     "lines": [
+      15,
+      59
+     ],
+     "anchors": [
+      "\"PATH\",",
+      "allowed = _SAFE_ENV_VARS | frozenset(passthrough or [])"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "src/openjarvis/security/subprocess_sandbox.py",
+     "lines": [
+      62,
+      124
+     ],
+     "anchors": [
+      "os.killpg(os.getpgid(pid), signal.SIGTERM)",
+      "max_output_bytes: int = 102_400",
+      "result.stdout = \"(timed out)\""
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33ho_oj_apply_patch_backup_eol",
+   "repository": "openjarvis",
+   "category": "large_function",
+   "secondary_categories": [
+    "error_handling_security"
+   ],
+   "difficulty": "medium",
+   "query": "When the agent applies a unified diff to a file, does it keep a copy of the previous version, how does it handle Windows line endings and relative target paths, and when does it refuse to create a new file?",
+   "required_symbols": [
+    {
+     "file": "src/openjarvis/tools/apply_patch.py",
+     "qualified_name": "ApplyPatchTool.execute"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "If the target file already existed and backup is enabled (default true), it copies the original to <file>.bak before writing.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       ".bak",
+       "backup"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Line endings follow the original file: CRLF is used if the original contains \\r\\n; for an empty or new file the patch text decides.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "\\r\\n",
+       "CRLF",
+       "carriage return"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "A relative target path is resolved against the first allowed directory.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "first allowed",
+       "allowed_dirs[0]",
+       "_allowed_dirs",
+       "allowed director"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "A file-creation patch is rejected if the target already exists.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "already exists",
+       "already exist"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "src/openjarvis/tools/apply_patch.py",
+     "lines": [
+      278,
+      280
+     ],
+     "anchors": [
+      "self._allowed_dirs[0] / path"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "src/openjarvis/tools/apply_patch.py",
+     "lines": [
+      301,
+      305
+     ],
+     "anchors": [
+      "if file_existed and is_creation:"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "src/openjarvis/tools/apply_patch.py",
+     "lines": [
+      336,
+      359
+     ],
+     "anchors": [
+      "eol = \"\\r\\n\" if \"\\r\\n\" in original else \"\\n\"",
+      "backup = params.get(\"backup\", True)",
+      "shutil.copy2(str(path), str(bak))"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33ho_oj_chunker_events_not_split",
+   "repository": "openjarvis",
+   "category": "bug_localization",
+   "secondary_categories": [],
+   "difficulty": "medium",
+   "query": "Users notice that very long calendar entries and address-book records end up as one giant unsplit piece in the deep-research index, while long emails are split into several overlapping pieces. Where is this decided and what splitting is used for emails?",
+   "required_symbols": [
+    {
+     "file": "src/openjarvis/connectors/chunker.py",
+     "qualified_name": "SemanticChunker.chunk"
+    },
+    {
+     "file": "src/openjarvis/connectors/chunker.py",
+     "qualified_name": "SemanticChunker._chunk_email"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "SemanticChunker.chunk returns doc types 'event' and 'contact' as a single chunk without size caps or overlap, by design.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "event"
+      ],
+      [
+       "contact"
+      ],
+      [
+       "single chunk",
+       "one chunk",
+       "never split",
+       "not split",
+       "single"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Emails are first split on reply boundaries matching lines like 'On ... wrote:', then each part is packed by paragraphs, sentences and force-splitting.",
+     "evidence": [
+      "e2",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "wrote:",
+       "reply boundar",
+       "reply"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "Overlap between consecutive chunks is applied after splitting for non-event/contact types.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "overlap"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "src/openjarvis/tools/storage/chunking.py",
+     "qualified_name": "chunk_text"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "src/openjarvis/connectors/chunker.py",
+     "lines": [
+      253,
+      271
+     ],
+     "anchors": [
+      "if doc_type in (\"event\", \"contact\"):",
+      "raw_chunks = self._chunk_email(text)"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "src/openjarvis/connectors/chunker.py",
+     "lines": [
+      333,
+      354
+     ],
+     "anchors": [
+      "_REPLY_BOUNDARY_RE.split(text)",
+      "self._pack_text(part)"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "src/openjarvis/connectors/chunker.py",
+     "lines": [
+      36,
+      36
+     ],
+     "anchors": [
+      "wrote:"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33ho_oj_safe_eval_change_impact",
+   "repository": "openjarvis",
+   "category": "change_impact",
+   "secondary_categories": [
+    "dependency_analysis"
+   ],
+   "difficulty": "hard",
+   "query": "If we changed the restricted (no-eval) expression interpreter so that it returned None for unknown names instead of raising, which features would be affected and how would each caller's behaviour change?",
+   "required_symbols": [
+    {
+     "file": "src/openjarvis/tools/templates/loader.py",
+     "qualified_name": "_eval_node"
+    },
+    {
+     "file": "src/openjarvis/tools/templates/loader.py",
+     "qualified_name": "ToolTemplate._execute_python"
+    },
+    {
+     "file": "src/openjarvis/workflow/engine.py",
+     "qualified_name": "WorkflowEngine._run_condition_node"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "TOML-defined template tools with a python action evaluate their expression through safe_eval_expr; today an unknown name makes the tool return a failed result ('Rejected unsafe or invalid expression'), after the change it would succeed with 'None'.",
+     "evidence": [
+      "e1",
+      "e2"
+     ],
+     "keywords": [
+      [
+       "template"
+      ],
+      [
+       "Rejected",
+       "fail",
+       "error"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Workflow condition nodes evaluate condition_expr with safe_eval_expr against prior outputs and treat any exception as 'false'; after the change the result would be the string 'None' instead.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "workflow"
+      ],
+      [
+       "condition"
+      ],
+      [
+       "false"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "src/openjarvis/tools/templates/loader.py",
+     "qualified_name": "ToolTemplate._execute_shell"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "src/openjarvis/tools/templates/loader.py",
+     "lines": [
+      93,
+      100
+     ],
+     "anchors": [
+      "raise ValueError(f\"unknown name: {node.id}\")"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "src/openjarvis/tools/templates/loader.py",
+     "lines": [
+      215,
+      235
+     ],
+     "anchors": [
+      "result = safe_eval_expr(expr, params)",
+      "Rejected unsafe or invalid expression"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "src/openjarvis/workflow/engine.py",
+     "lines": [
+      285,
+      294
+     ],
+     "anchors": [
+      "safe_eval_expr(expr, {\"outputs\": outputs})",
+      "result = \"false\""
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33ho_oj_analytics_property_filtering",
+   "repository": "openjarvis",
+   "category": "multi_evidence",
+   "secondary_categories": [
+    "error_handling_security",
+    "cross_module_trace"
+   ],
+   "difficulty": "hard",
+   "query": "Before a product usage-analytics event leaves the machine, what filtering is applied to its properties and in which order? Which kinds of values or events are dropped?",
+   "required_symbols": [
+    {
+     "file": "src/openjarvis/analytics/client.py",
+     "qualified_name": "AnalyticsClient.capture"
+    },
+    {
+     "file": "src/openjarvis/analytics/redaction.py",
+     "qualified_name": "redact"
+    },
+    {
+     "file": "src/openjarvis/analytics/events.py",
+     "qualified_name": "validate_event"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "capture first runs value-level redaction and then event-spec validation before sending; any exception is swallowed.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "redact",
+       "redaction"
+      ],
+      [
+       "validate_event",
+       "validation",
+       "spec"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Redaction drops empty strings, strings longer than 200 characters, strings matching PII patterns (emails, IPs, home paths, API keys, JWTs, bearer tokens), and all composite values (lists, dicts, sets, tuples).",
+     "evidence": [
+      "e2",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "200",
+       "MAX_STR_LEN"
+      ],
+      [
+       "PII",
+       "looks_like_pii",
+       "email"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "Events whose name is not in the event registry are dropped entirely, and properties not declared for that event or failing their validator are removed.",
+     "evidence": [
+      "e4"
+     ],
+     "keywords": [
+      [
+       "unknown event",
+       "not in the registry",
+       "REGISTRY",
+       "unknown"
+      ],
+      [
+       "validator",
+       "not declared",
+       "undeclared",
+       "allowlist"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "src/openjarvis/security/credential_stripper.py",
+     "qualified_name": "CredentialStripper.strip"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "src/openjarvis/analytics/client.py",
+     "lines": [
+      91,
+      106
+     ],
+     "anchors": [
+      "cleaned = redact(raw)",
+      "validated = validate_event(event_name, cleaned)"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "src/openjarvis/analytics/redaction.py",
+     "lines": [
+      69,
+      91
+     ],
+     "anchors": [
+      "if len(value) > MAX_STR_LEN:",
+      "if looks_like_pii(value):",
+      "elif isinstance(value, (list, dict, set, tuple)):"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "src/openjarvis/analytics/redaction.py",
+     "lines": [
+      22,
+      22
+     ],
+     "anchors": [
+      "MAX_STR_LEN = 200"
+     ]
+    },
+    {
+     "id": "e4",
+     "file": "src/openjarvis/analytics/events.py",
+     "lines": [
+      364,
+      382
+     ],
+     "anchors": [
+      "if spec is None:",
+      "validator = spec.properties.get(key)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33ho_oj_local_model_no_hosted_fallback",
+   "repository": "openjarvis",
+   "category": "ambiguous_terminology",
+   "secondary_categories": [
+    "root_cause"
+   ],
+   "difficulty": "medium",
+   "query": "When my self-hosted model server is briefly down, requests fail with a 'model not found' error instead of quietly switching to the hosted API provider, but requests for GPT or Claude models do go to the hosted provider. Where is that routing decided, and why does it behave like this?",
+   "required_symbols": [
+    {
+     "file": "src/openjarvis/engine/multi.py",
+     "qualified_name": "MultiEngine._engine_for"
+    },
+    {
+     "file": "src/openjarvis/engine/multi.py",
+     "qualified_name": "MultiEngine._refresh_map"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "MultiEngine looks the model up in its model-to-engine map, refreshing the map once and retrying if it is missing.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "refresh",
+       "_refresh_map"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Only model names with cloud prefixes (gpt-, o1-, o3-, o4-, claude-, gemini-, openrouter/) are routed to the engine registered under the 'cloud' key.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "_CLOUD_PREFIXES",
+       "prefix"
+      ],
+      [
+       "cloud"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "Other unknown models raise a ValueError on purpose, so a transient local (e.g. vLLM) outage does not silently send every call to the cloud.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "ValueError",
+       "raise",
+       "error"
+      ],
+      [
+       "transient",
+       "outage",
+       "silently",
+       "fall back",
+       "fallback"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "If listing models from an engine fails during refresh, the previously known models of that engine are kept so ownership is not lost.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "previously known",
+       "keep",
+       "keeps",
+       "kept",
+       "preserve",
+       "retain"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "src/openjarvis/engine/multi.py",
+     "qualified_name": "MultiEngine.engine_key_for"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "src/openjarvis/engine/multi.py",
+     "lines": [
+      32,
+      51
+     ],
+     "anchors": [
+      "except Exception as exc:",
+      "if owner is engine and self._model_key_map.get(model) == key"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "src/openjarvis/engine/multi.py",
+     "lines": [
+      53,
+      79
+     ],
+     "anchors": [
+      "self._refresh_map()",
+      "if key == \"cloud\":",
+      "not found in any engine"
+     ]
+    }
+   ]
+  }
+ ]
+}

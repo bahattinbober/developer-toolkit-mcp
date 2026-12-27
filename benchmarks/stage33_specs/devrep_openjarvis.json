@@ -1,0 +1,84 @@
+{"tasks": [
+ {
+  "id": "s33dv2_oj_empty_allowed_dirs_impact",
+  "repository": "openjarvis",
+  "category": "change_impact",
+  "secondary_categories": ["multi_evidence", "error_handling_security"],
+  "difficulty": "hard",
+  "query": "Right now, configuring an explicitly empty list of allowed directories for the filesystem tools means no restriction at all. If we changed that so an empty list denies everything instead, which tools' path checks would change behaviour, and where is the empty-list rule decided?",
+  "required_symbols": [
+   {"file": "src/openjarvis/tools/_paths.py", "qualified_name": "resolve_allowed_dirs"},
+   {"file": "src/openjarvis/tools/file_write.py", "qualified_name": "FileWriteTool._is_path_allowed"},
+   {"file": "src/openjarvis/tools/apply_patch.py", "qualified_name": "ApplyPatchTool._is_path_allowed"},
+   {"file": "src/openjarvis/tools/browser.py", "qualified_name": "BrowserScreenshotTool.execute"}
+  ],
+  "evidence": [
+   {"id": "e1", "file": "src/openjarvis/tools/_paths.py",
+    "start": "def resolve_allowed_dirs(", "end": "return validate_allowed_dirs(allowed_dirs)",
+    "anchors": ["An explicit empty list keeps the historical unrestricted behaviour", "load_config().security.allowed_dirs"]},
+   {"id": "e2", "file": "src/openjarvis/tools/file_write.py",
+    "start": "def _is_path_allowed(self, path: Path) -> bool:", "end": "resolved == d or resolved.is_relative_to(d) for d in self._allowed_dirs",
+    "anchors": ["if not self._allowed_dirs:", "return True"]},
+   {"id": "e3", "file": "src/openjarvis/tools/apply_patch.py",
+    "start": "def _is_path_allowed(self, path: Path) -> bool:", "end": "resolved == d or resolved.is_relative_to(d) for d in self._allowed_dirs",
+    "anchors": ["if not self._allowed_dirs:", "return True"]},
+   {"id": "e4", "file": "src/openjarvis/tools/browser.py",
+    "within": "class BrowserScreenshotTool(", "start": "if not save_path.is_absolute() and self._allowed_dirs:", "end": "Access denied: {path} is outside allowed directories.",
+    "anchors": ["if self._allowed_dirs and not any(", "save_path = self._allowed_dirs[0] / save_path"]}
+  ],
+  "required_claims": [
+   {"id": "c1", "claim": "The shared resolver loads security.allowed_dirs from the config only when allowed_dirs is None; an explicit empty list is kept and documented as the historical unrestricted behaviour.", "evidence": ["e1"],
+    "keywords": [["resolve_allowed_dirs", "_paths"], ["none", "load_config", "allowed_dirs"]]},
+   {"id": "c2", "claim": "The file write and apply-patch tools return True from their path check whenever their allowed directory list is empty, so they would start denying all paths.", "evidence": ["e2", "e3"],
+    "keywords": [["file_write", "FileWriteTool", "file write"], ["apply_patch", "ApplyPatchTool", "apply patch", "patch"]]},
+   {"id": "c3", "claim": "The browser screenshot tool only enforces the outside-allowed-directories denial when its allowed list is non-empty, so screenshot saving is also affected.", "evidence": ["e4"],
+    "keywords": [["screenshot", "BrowserScreenshotTool"]]},
+   {"id": "c4", "claim": "When the allowed list is non-empty, relative paths are joined to the first allowed directory, so that behaviour also depends on the list being empty or not.", "evidence": ["e4"],
+    "keywords": [["relative"], ["first", "[0]"]]}
+  ],
+  "acceptable_alternatives": [],
+  "hard_negatives": [
+   {"file": "src/openjarvis/tools/_paths.py", "qualified_name": "file_tool_kwargs"}
+  ]
+ },
+ {
+  "id": "s33dv2_oj_constant_time_secret_checks",
+  "repository": "openjarvis",
+  "category": "similar_implementations",
+  "secondary_categories": ["error_handling_security", "multi_evidence"],
+  "difficulty": "medium",
+  "query": "Several HTTP entry points check a shared secret or signature sent by the caller. Where are these comparisons done in constant time, and how do the API-key check and the inbound messaging webhooks differ in how they handle non-ASCII keys or a secret that was never configured?",
+  "required_symbols": [
+   {"file": "src/openjarvis/server/auth_middleware.py", "qualified_name": "_api_keys_match"},
+   {"file": "src/openjarvis/server/webhook_routes.py", "qualified_name": "create_webhook_router"}
+  ],
+  "evidence": [
+   {"id": "e1", "file": "src/openjarvis/server/auth_middleware.py",
+    "start": "def _api_keys_match(presented: str, expected: str) -> bool:", "end": "return secrets.compare_digest(presented_bytes, expected_bytes)",
+    "anchors": ["except UnicodeEncodeError:", "presented.encode(\"utf-8\")"]},
+   {"id": "e2", "file": "src/openjarvis/server/webhook_routes.py",
+    "start": "auth = request.headers.get(\"Authorization\", \"\")", "end": "return Response(\"Invalid password\", status_code=403)",
+    "anchors": ["if not bluebubbles_password:", "hmac.compare_digest(auth, bluebubbles_password)"]},
+   {"id": "e3", "file": "src/openjarvis/server/webhook_routes.py",
+    "start": "if not whatsapp_app_secret:", "end": "return Response(\"Invalid signature\", status_code=403)",
+    "anchors": ["X-Hub-Signature-256", "hashlib.sha256", "hmac.compare_digest(signature, expected)"]},
+   {"id": "e4", "file": "src/openjarvis/server/webhook_routes.py",
+    "start": "if sb is None or not getattr(sb, \"webhook_secret\", \"\"):", "end": "return Response(\"Invalid secret\", status_code=403)",
+    "anchors": ["x-sendblue-secret", "hmac.compare_digest(header_secret, sb.webhook_secret)"]}
+  ],
+  "required_claims": [
+   {"id": "c1", "claim": "The API-key middleware encodes both keys as UTF-8 bytes and compares them with secrets.compare_digest, returning False on UnicodeEncodeError instead of raising TypeError.", "evidence": ["e1"],
+    "keywords": [["secrets.compare_digest", "compare_digest"], ["utf-8", "bytes", "UnicodeEncodeError", "encode"]]},
+   {"id": "c2", "claim": "The webhook routes compare the configured secrets with hmac.compare_digest (BlueBubbles password, WhatsApp HMAC signature, SendBlue header secret).", "evidence": ["e2", "e3", "e4"],
+    "keywords": [["hmac.compare_digest", "hmac"], ["bluebubbles", "whatsapp", "sendblue"]]},
+   {"id": "c3", "claim": "The webhooks fail closed: if the secret/password is not configured they reject the request with HTTP 403 before comparing.", "evidence": ["e2", "e3", "e4"],
+    "keywords": [["fail closed", "fails closed", "not configured", "unconfigured", "reject"], ["403"]]},
+   {"id": "c4", "claim": "The WhatsApp webhook recomputes an HMAC-SHA256 over the raw request body with the app secret and compares it to the X-Hub-Signature-256 header.", "evidence": ["e3"],
+    "keywords": [["sha256", "hmac-sha256"], ["X-Hub-Signature-256", "body"]]}
+  ],
+  "acceptable_alternatives": [],
+  "hard_negatives": [
+   {"file": "src/openjarvis/server/webhook_routes.py", "qualified_name": "_validate_twilio_signature"}
+  ]
+ }
+]}

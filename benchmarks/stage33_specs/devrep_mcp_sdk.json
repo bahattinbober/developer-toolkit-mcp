@@ -1,0 +1,120 @@
+{"tasks": [
+{
+ "id": "s33dv2_mcp_fastmcp_env_settings",
+ "repository": "mcp_sdk",
+ "category": "configuration_runtime", "secondary_categories": [],
+ "difficulty": "easy",
+ "query": "Can I configure the high-level decorator-based server (debug flag, host, port, log level, etc.) through environment variables or a dotenv file instead of constructor arguments? What naming convention do the variables use, and how would I set a nested option such as a field of the auth settings?",
+ "required_symbols": [{"file": "mcp/server/fastmcp/server.py", "qualified_name": "Settings"}],
+ "evidence": [
+  {"id": "e1", "file": "mcp/server/fastmcp/server.py",
+   "start": "class Settings(BaseSettings, Generic[LifespanResultT]):",
+   "end": "port: int",
+   "anchors": ["env_prefix=\"FASTMCP_\"", "env_file=\".env\"", "env_nested_delimiter=\"__\""]}
+ ],
+ "required_claims": [
+  {"id": "c1", "claim": "Settings are read from environment variables with the prefix FASTMCP_ (e.g. FASTMCP_DEBUG=true).", "evidence": ["e1"],
+   "keywords": [["FASTMCP_"]]},
+  {"id": "c2", "claim": "A .env file is also loaded as a settings source.", "evidence": ["e1"],
+   "keywords": [[".env", "dotenv"]]},
+  {"id": "c3", "claim": "Nested settings use a double underscore '__' as the delimiter between the field and sub-field names.", "evidence": ["e1"],
+   "keywords": [["__", "double underscore", "env_nested_delimiter"]]}
+ ],
+ "acceptable_alternatives": [],
+ "hard_negatives": [{"file": "mcp/server/fastmcp/server.py", "qualified_name": "FastMCP.run"}]
+},
+{
+ "id": "s33dv2_mcp_oauth_discovery_order",
+ "repository": "mcp_sdk",
+ "category": "multi_step_reasoning", "secondary_categories": ["cross_module_trace"],
+ "difficulty": "hard",
+ "query": "Our MCP client gets a 401 from a server at https://api.example.com/mcp whose WWW-Authenticate header has no resource metadata link. The protected resource metadata, once found, names the authorization server https://auth.example.com/tenant1. In what order does the client try the well-known metadata URLs for the resource and then for the authorization server, and what happens if the resource metadata requests only get HTTP 500 responses?",
+ "required_symbols": [
+  {"file": "mcp/client/auth/utils.py", "qualified_name": "build_protected_resource_metadata_discovery_urls"},
+  {"file": "mcp/client/auth/utils.py", "qualified_name": "build_oauth_authorization_server_metadata_discovery_urls"},
+  {"file": "mcp/client/auth/oauth2.py", "qualified_name": "OAuthClientProvider._auth_flow"}
+ ],
+ "evidence": [
+  {"id": "e1", "file": "mcp/client/auth/utils.py",
+   "start": "    urls: list[str] = []",
+   "within": "def build_protected_resource_metadata_discovery_urls(",
+   "end": "    return urls",
+   "anchors": ["/.well-known/oauth-protected-resource{parsed.path}", "root_based_url = urljoin(base_url, \"/.well-known/oauth-protected-resource\")"]},
+  {"id": "e2", "file": "mcp/client/auth/utils.py",
+   "start": "    if not auth_server_url:",
+   "within": "def build_oauth_authorization_server_metadata_discovery_urls(",
+   "end": "        return urls",
+   "anchors": ["oauth_path = f\"/.well-known/oauth-authorization-server{parsed.path.rstrip('/')}\"", "oidc_path = f\"{parsed.path.rstrip('/')}/.well-known/openid-configuration\""]},
+  {"id": "e3", "file": "mcp/client/auth/oauth2.py",
+   "start": "                        prm_request_failed: int | None = None",
+   "end": "                                    f\"Protected resource metadata request failed: HTTP {prm_request_failed}\"",
+   "anchors": ["discovery_response.status_code >= 500 or discovery_response.status_code == 429", "raise OAuthFlowError("]}
+ ],
+ "required_claims": [
+  {"id": "c1", "claim": "Without a resource_metadata URL from the header, the client first tries the path-based /.well-known/oauth-protected-resource/mcp and then the root /.well-known/oauth-protected-resource.", "evidence": ["e1"],
+   "keywords": [["/.well-known/oauth-protected-resource/mcp", "path-based"], ["root"]]},
+  {"id": "c2", "claim": "For an authorization server URL with a path, it tries /.well-known/oauth-authorization-server/tenant1, then /.well-known/openid-configuration/tenant1, then /tenant1/.well-known/openid-configuration.", "evidence": ["e2"],
+   "keywords": [["oauth-authorization-server/tenant1", "oauth-authorization-server{path}", "path-aware"], ["openid-configuration"]]},
+  {"id": "c3", "claim": "If no resource metadata is found and a request failed with a 5xx or 429 status, the flow raises an OAuthFlowError instead of falling back to the legacy discovery path.", "evidence": ["e3"],
+   "keywords": [["OAuthFlowError", "raises", "error is raised", "fails"], ["500", "5xx", "server error", "429"]]}
+ ],
+ "acceptable_alternatives": [],
+ "hard_negatives": [{"file": "mcp/client/auth/utils.py", "qualified_name": "get_client_metadata_scopes"}]
+},
+{
+ "id": "s33dv2_mcp_dcr_rejections",
+ "repository": "mcp_sdk",
+ "category": "error_handling_security", "secondary_categories": [],
+ "difficulty": "medium",
+ "query": "When a client dynamically registers itself with the built-in OAuth authorization server, which registration requests get rejected and with what error code and HTTP status? And how is the client secret generated, and when is no secret issued?",
+ "required_symbols": [{"file": "mcp/server/auth/handlers/register.py", "qualified_name": "RegistrationHandler.handle"}],
+ "evidence": [
+  {"id": "e1", "file": "mcp/server/auth/handlers/register.py",
+   "start": "        client_secret = None",
+   "end": "            client_secret = secrets.token_hex(32)",
+   "anchors": ["!= \"none\""]},
+  {"id": "e2", "file": "mcp/server/auth/handlers/register.py",
+   "start": "        if client_metadata.scope is None and self.options.default_scopes is not None:",
+   "end": "response_types must include 'code' for authorization_code grant",
+   "anchors": ["requested_scopes.issubset(valid_scopes)", "grant_types must be authorization_code and refresh_token", "error=\"invalid_client_metadata\""]}
+ ],
+ "required_claims": [
+  {"id": "c1", "claim": "Rejected registrations return an invalid_client_metadata error with HTTP status 400.", "evidence": ["e2"],
+   "keywords": [["invalid_client_metadata"], ["400"]]},
+  {"id": "c2", "claim": "Registration is rejected if requested scopes are not a subset of the configured valid scopes, if grant_types do not include both authorization_code and refresh_token, or if response_types do not include 'code'.", "evidence": ["e2"],
+   "keywords": [["valid_scopes", "valid scopes", "scopes are not valid"], ["refresh_token"], ["response_types", "response type"]]},
+  {"id": "c3", "claim": "The client secret is a random 32-byte hex string from secrets.token_hex(32), and none is issued when token_endpoint_auth_method is 'none'.", "evidence": ["e1"],
+   "keywords": [["token_hex", "secrets", "32"], ["none"]]}
+ ],
+ "acceptable_alternatives": [],
+ "hard_negatives": [{"file": "mcp/server/auth/handlers/token.py", "qualified_name": "TokenHandler.handle"}]
+},
+{
+ "id": "s33dv2_mcp_val_authorize_error_redirect",
+ "repository": "mcp_sdk",
+ "category": "large_function", "secondary_categories": ["error_handling_security"],
+ "difficulty": "medium",
+ "query": "On the server-side OAuth authorization endpoint, when a request is invalid, when is the error sent back to the client as a redirect to its redirect URI and when is it returned directly as a JSON response? Which validation failure is reported as unsupported_response_type, and which failure is redirected with invalid_scope?",
+ "required_symbols": [{"file": "mcp/server/auth/handlers/authorize.py", "qualified_name": "AuthorizationHandler.handle"}],
+ "evidence": [
+  {"id": "e1", "file": "mcp/server/auth/handlers/authorize.py",
+   "start": "            if redirect_uri and client:",
+   "end": "                    status_code=400,",
+   "anchors": ["status_code=302", "PydanticJSONResponse("]},
+  {"id": "e2", "file": "mcp/server/auth/handlers/authorize.py",
+   "start": "                auth_request = AuthorizationRequest.model_validate(params)",
+   "end": "                    error=\"invalid_scope\",",
+   "anchors": ["e[\"loc\"] == (\"response_type\",) and e[\"type\"] == \"literal_error\"", "attempt_load_client=False", "client.validate_redirect_uri(auth_request.redirect_uri)"]}
+ ],
+ "required_claims": [
+  {"id": "c1", "claim": "An error is redirected (HTTP 302 to the redirect URI with error query parameters) only when both a client and a valid redirect URI are known; otherwise a JSON error response with status 400 is returned.", "evidence": ["e1"],
+   "keywords": [["302", "redirect"], ["400", "json"]]},
+  {"id": "c2", "claim": "A validation error on response_type of type literal_error is reported as unsupported_response_type; other validation errors are invalid_request.", "evidence": ["e2"],
+   "keywords": [["unsupported_response_type"], ["response_type"]]},
+  {"id": "c3", "claim": "An unknown client ID or a redirect URI not registered for the client yields a direct (non-redirect) invalid_request error, while a scope validation failure is redirected with invalid_scope.", "evidence": ["e2"],
+   "keywords": [["invalid_scope"], ["client id", "client_id", "unknown client", "not found"]]}
+ ],
+ "acceptable_alternatives": [],
+ "hard_negatives": [{"file": "mcp/server/auth/handlers/register.py", "qualified_name": "RegistrationHandler.handle"}]
+}
+]}

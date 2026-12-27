@@ -1,0 +1,951 @@
+{
+ "tasks": [
+  {
+   "id": "s33dv_cel_chunks_iterator",
+   "category": "exact_symbol_lookup",
+   "difficulty": "easy",
+   "query": "What does the `chunks` helper in celery's functional utilities yield, and why must it be given an iterator rather than a list or range?",
+   "required_symbols": [
+    {
+     "file": "celery/utils/functional.py",
+     "qualified_name": "chunks"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/utils/functional.py",
+     "start": "def chunks(it, n):",
+     "end": "yield [item] + list(islice(it, n - 1))",
+     "anchors": [
+      "must be an actual iterator",
+      "list(islice(it, n - 1))"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Each chunk is a list made of the current item plus the next n-1 items taken from the same iterator with islice, so the final chunk may be shorter.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "islice",
+       "n - 1",
+       "n-1"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Passing a concrete sequence instead of an iterator produces repeating elements, because islice restarts from the beginning of the sequence each time.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "repeat",
+       "duplicate",
+       "same elements"
+      ]
+     ]
+    }
+   ],
+   "hard_negatives": [
+    {
+     "file": "celery/utils/functional.py",
+     "qualified_name": "padlist"
+    }
+   ],
+   "secondary_categories": [],
+   "acceptable_alternatives": [],
+   "repository": "celery"
+  },
+  {
+   "id": "s33dv_cel_worker_shutdown_flags",
+   "category": "natural_language_discovery",
+   "difficulty": "easy",
+   "query": "Once a worker has been asked to stop, either gracefully or immediately, what code turns that pending request into an actual exception inside the worker, and which kind of stop wins if both were requested?",
+   "required_symbols": [
+    {
+     "file": "celery/worker/state.py",
+     "qualified_name": "maybe_shutdown"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/worker/state.py",
+     "start": "def maybe_shutdown():",
+     "end": "raise WorkerShutdown(should_stop)",
+     "anchors": [
+      "raise WorkerTerminate(should_terminate)",
+      "should_stop is not None"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "If the should_terminate flag is set, WorkerTerminate is raised (cold shutdown).",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "WorkerTerminate"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "If the should_stop flag is set, WorkerShutdown is raised (warm shutdown).",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "WorkerShutdown"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "The terminate flag is checked first, so termination takes precedence over a warm shutdown.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "first",
+       "precedence",
+       "before",
+       "priority",
+       "wins"
+      ]
+     ]
+    }
+   ],
+   "secondary_categories": [],
+   "acceptable_alternatives": [],
+   "hard_negatives": [],
+   "repository": "celery"
+  },
+  {
+   "id": "s33dv_cel_autodiscover_lazy_flow",
+   "category": "cross_module_trace",
+   "difficulty": "hard",
+   "query": "When an app is told to auto-discover task modules in a list of packages without forcing it, when does the import actually happen, and how does celery tell a package that simply has no tasks submodule apart from a tasks module that fails to import?",
+   "required_symbols": [
+    {
+     "file": "celery/app/base.py",
+     "qualified_name": "Celery.autodiscover_tasks"
+    },
+    {
+     "file": "celery/loaders/base.py",
+     "qualified_name": "BaseLoader.import_default_modules"
+    },
+    {
+     "file": "celery/loaders/base.py",
+     "qualified_name": "find_related_module"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/app/base.py",
+     "within": "def autodiscover_tasks(self, packages=None,",
+     "start": "if force:",
+     "end": "), weak=False, sender=self)",
+     "anchors": [
+      "signals.import_modules.connect(starpromise("
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/loaders/base.py",
+     "start": "def import_default_modules(self):",
+     "end": "return [self.import_task_module(m) for m in self.default_modules]",
+     "anchors": [
+      "signals.import_modules.send(sender=self.app)",
+      "raise response"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "celery/loaders/base.py",
+     "start": "def find_related_module(package, related_name):",
+     "end": "raise e",
+     "anchors": [
+      "module_name == import_exc_name",
+      "package.rpartition('.')"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Without force, autodiscovery is deferred by connecting a promise to the import_modules signal instead of importing immediately.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "import_modules"
+      ],
+      [
+       "signal",
+       "connect"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "The loader's import_default_modules sends the import_modules signal (e.g. when the worker initializes) and re-raises any exception returned by a receiver so it is not silenced.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "import_default_modules"
+      ],
+      [
+       "raise",
+       "re-raise",
+       "reraise"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "find_related_module returns None only when the ModuleNotFoundError's name equals the candidate module name; otherwise the error came from a nested import and is re-raised.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "ModuleNotFoundError"
+      ],
+      [
+       "name",
+       "import_exc_name"
+      ]
+     ]
+    }
+   ],
+   "hard_negatives": [
+    {
+     "file": "celery/fixups/django.py",
+     "qualified_name": "DjangoFixup.autodiscover_tasks"
+    }
+   ],
+   "secondary_categories": [],
+   "acceptable_alternatives": [],
+   "repository": "celery"
+  },
+  {
+   "id": "s33dv_cel_initial_prefetch_count",
+   "category": "configuration_runtime",
+   "difficulty": "medium",
+   "query": "How many messages does a worker initially ask the broker to prefetch, which setting controls it, and how does running with an autoscale maximum change that number?",
+   "required_symbols": [
+    {
+     "file": "celery/worker/components.py",
+     "qualified_name": "Consumer.create"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/worker/components.py",
+     "within": "class Consumer(bootsteps.StartStopStep):",
+     "start": "def create(self, w):",
+     "end": "prefetch_multiplier=w.prefetch_multiplier,",
+     "anchors": [
+      "max(w.max_concurrency, 1) * w.prefetch_multiplier",
+      "w.concurrency * w.prefetch_multiplier",
+      "initial_prefetch_count=prefetch_count"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/worker/worker.py",
+     "start": "self.prefetch_multiplier = int(either(",
+     "end": "))",
+     "anchors": [
+      "'worker_prefetch_multiplier', prefetch_multiplier"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The initial prefetch count is the worker concurrency multiplied by the prefetch multiplier.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "multiplier",
+       "prefetch_multiplier"
+      ],
+      [
+       "concurrency"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "When a maximum concurrency (autoscale) is set, max(max_concurrency, 1) is multiplied by the prefetch multiplier instead.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "max_concurrency",
+       "maximum concurrency",
+       "max concurrency",
+       "autoscale maximum"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "The multiplier comes from the worker_prefetch_multiplier setting (or the corresponding argument) and is converted to int.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "worker_prefetch_multiplier"
+      ]
+     ]
+    }
+   ],
+   "hard_negatives": [
+    {
+     "file": "celery/worker/consumer/consumer.py",
+     "qualified_name": "Consumer._update_prefetch_count"
+    }
+   ],
+   "secondary_categories": [],
+   "acceptable_alternatives": [],
+   "repository": "celery"
+  },
+  {
+   "id": "s33dv_cel_root_privilege_check",
+   "category": "error_handling_security",
+   "difficulty": "medium",
+   "query": "Under what conditions does a worker refuse to start because of the user or group it runs as, when is it only a warning, and how can the refusal be overridden?",
+   "required_symbols": [
+    {
+     "file": "celery/platforms.py",
+     "qualified_name": "check_privileges"
+    },
+    {
+     "file": "celery/platforms.py",
+     "qualified_name": "_warn_or_raise_security_error"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/platforms.py",
+     "within": "def check_privileges(accept_content):",
+     "start": "pickle_or_serialize = ('pickle' in accept_content",
+     "end": "or 'application/group-python-serialize' in accept_content)",
+     "anchors": [
+      "'pickle' in accept_content"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/platforms.py",
+     "within": "def check_privileges(accept_content):",
+     "start": "groups_with_security_risk = ('sudo', 'wheel')",
+     "end": "pickle_or_serialize)",
+     "anchors": [
+      "is_root = uid == 0 or euid == 0"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "celery/platforms.py",
+     "start": "def _warn_or_raise_security_error(",
+     "end": "warnings.warn(SecurityWarning(ROOT_DISCOURAGED.format(",
+     "anchors": [
+      "os.environ.get('C_FORCE_ROOT', False)",
+      "raise SecurityError(ROOT_DISALLOWED.format("
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Running with uid or euid 0 (root), or with a group/effective group of sudo or wheel, is treated as a security risk.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "root",
+       "uid == 0",
+       "euid"
+      ],
+      [
+       "sudo",
+       "wheel"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "A SecurityError is raised only if pickle (or application/group-python-serialize) is in the accepted content; otherwise just a SecurityWarning is emitted.",
+     "evidence": [
+      "e1",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "pickle"
+      ],
+      [
+       "SecurityError"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "Setting the C_FORCE_ROOT environment variable downgrades the refusal to a warning.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "C_FORCE_ROOT"
+      ]
+     ]
+    }
+   ],
+   "hard_negatives": [
+    {
+     "file": "celery/platforms.py",
+     "qualified_name": "maybe_drop_privileges"
+    }
+   ],
+   "secondary_categories": [],
+   "acceptable_alternatives": [],
+   "repository": "celery"
+  },
+  {
+   "id": "s33dv_cel_redis_chord_completion",
+   "category": "large_function",
+   "difficulty": "hard",
+   "query": "With the Redis result backend, how does a chord detect that all of its header tasks have finished, how are the header results gathered for the callback, and what happens if sending the callback fails?",
+   "required_symbols": [
+    {
+     "file": "celery/backends/redis.py",
+     "qualified_name": "RedisBackend.on_chord_part_return"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/backends/redis.py",
+     "within": "def on_chord_part_return(self, request, state, result,",
+     "start": "with client.pipeline() as pipe:",
+     "end": "_, readycount, totaldiff, chord_size_bytes = pipeline.execute()[:4]",
+     "anchors": [
+      "pipe.zadd(jkey, {encoded: group_index})",
+      "pipe.rpush(jkey, encoded).llen(jkey)"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/backends/redis.py",
+     "within": "def on_chord_part_return(self, request, state, result,",
+     "start": "total = int(chord_size_bytes) + totaldiff",
+     "end": "resl = [unpack(tup, decode) for tup in resl]",
+     "anchors": [
+      "if readycount == total:",
+      "GroupResult.restore(gid, app=app)",
+      "timeout=app.conf.result_chord_join_timeout"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "celery/backends/redis.py",
+     "within": "def on_chord_part_return(self, request, state, result,",
+     "start": "callback.delay(resl)",
+     "end": ".delete(skey)",
+     "anchors": [
+      "ChordError(f'Callback error: {exc!r}')",
+      "return self.chord_error_from_stack("
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "Each finished header task appends its encoded result to the group's Redis sorted set (zadd) or list (rpush), and the resulting count is compared with the chord size plus a stored adjustment to decide readiness.",
+     "evidence": [
+      "e1",
+      "e2"
+     ],
+     "keywords": [
+      [
+       "zadd",
+       "rpush",
+       "sorted set",
+       "list"
+      ],
+      [
+       "chord size",
+       "chord_size",
+       "size"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "If a GroupResult can be restored it is joined (join_native when supported) with result_chord_join_timeout; otherwise the stashed results are read back with zrange/lrange and decoded.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "GroupResult",
+       "restore"
+      ],
+      [
+       "zrange",
+       "lrange",
+       "stashed"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "If calling the callback raises, the error is logged and the chord is failed via chord_error_from_stack with a ChordError, and the group keys are deleted in a finally block.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "ChordError",
+       "chord_error_from_stack"
+      ],
+      [
+       "delete",
+       "clean"
+      ]
+     ]
+    }
+   ],
+   "hard_negatives": [
+    {
+     "file": "celery/backends/redis.py",
+     "qualified_name": "RedisBackend.apply_chord"
+    }
+   ],
+   "secondary_categories": [],
+   "acceptable_alternatives": [],
+   "repository": "celery"
+  },
+  {
+   "id": "s33dv_cel_unregistered_task_failure",
+   "category": "bug_localization",
+   "difficulty": "medium",
+   "query": "Users report that when a producer sends a task name that the worker does not have registered, the message disappears from the queue and the caller's result shows FAILURE instead of staying PENDING. Where is this decided and why does it happen?",
+   "required_symbols": [
+    {
+     "file": "celery/worker/consumer/consumer.py",
+     "qualified_name": "Consumer.on_unknown_task"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/worker/consumer/consumer.py",
+     "start": "def on_unknown_task(self, body, message, exc):",
+     "end": "signals.task_unknown.send(",
+     "anchors": [
+      "message.reject_log_error(logger, self.connection_errors)",
+      "self.app.backend.mark_as_failure(",
+      "NotRegistered(name)"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The worker rejects the message (reject_log_error), so it is removed from the queue rather than requeued.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "reject"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "The result backend marks the task id as failed with a NotRegistered exception, which is why the caller sees FAILURE.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "mark_as_failure"
+      ],
+      [
+       "NotRegistered"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "It also sends a task-failed event (if events are enabled) and the task_unknown signal.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "task-failed",
+       "task_unknown"
+      ]
+     ]
+    }
+   ],
+   "hard_negatives": [
+    {
+     "file": "celery/worker/consumer/consumer.py",
+     "qualified_name": "Consumer.on_unknown_message"
+    },
+    {
+     "file": "celery/worker/consumer/consumer.py",
+     "qualified_name": "Consumer.on_invalid_task"
+    }
+   ],
+   "secondary_categories": [],
+   "acceptable_alternatives": [],
+   "repository": "celery"
+  },
+  {
+   "id": "s33dv_cel_statedb_format_impact",
+   "category": "change_impact",
+   "difficulty": "hard",
+   "query": "If we changed the on-disk format the worker uses to remember revoked tasks across restarts (the state database file), which code paths would be affected when the file is written and when it is loaded at startup?",
+   "required_symbols": [
+    {
+     "file": "celery/worker/state.py",
+     "qualified_name": "Persistent._sync_with"
+    },
+    {
+     "file": "celery/worker/state.py",
+     "qualified_name": "Persistent._merge_revoked"
+    },
+    {
+     "file": "celery/worker/components.py",
+     "qualified_name": "StateDB.create"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/worker/state.py",
+     "start": "def _sync_with(self, d):",
+     "end": "return d",
+     "anchors": [
+      "'__proto__': 3",
+      "'zrevoked': self.compress(self._dumps(self._revoked_tasks))"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/worker/state.py",
+     "start": "def _merge_revoked(self, d):",
+     "end": "add(item)",
+     "anchors": [
+      "self._merge_revoked_v3(d['zrevoked'])",
+      "pickle.loads(self.decompress(zrevoked))",
+      "def _merge_revoked_v1(self, saved):"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "celery/worker/components.py",
+     "within": "class StateDB(bootsteps.Step):",
+     "start": "def create(self, w):",
+     "end": "atexit.register(w._persistence.save)",
+     "anchors": [
+      "w.state.Persistent(w.state, w.statedb, w.app.clock)"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "On write, _sync_with stores the revoked set pickled and zlib-compressed under the 'zrevoked' key, together with '__proto__' 3 and the logical clock.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "zrevoked"
+      ],
+      [
+       "zlib",
+       "compress"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "On load, _merge_revoked reads 'zrevoked' (v3) and falls back to the legacy 'revoked' key, handled as a LimitedSet (v2) or an older plain collection (v1), then purges expired entries.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "revoked"
+      ],
+      [
+       "v2",
+       "v1",
+       "legacy",
+       "older",
+       "fallback",
+       "fall back"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "The StateDB worker bootstep creates the Persistent object at startup and registers its save method with atexit so the file is written on exit.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "atexit"
+      ]
+     ]
+    }
+   ],
+   "hard_negatives": [
+    {
+     "file": "celery/worker/state.py",
+     "qualified_name": "reset_state"
+    }
+   ],
+   "secondary_categories": [],
+   "acceptable_alternatives": [],
+   "repository": "celery"
+  },
+  {
+   "id": "s33dv_cel_result_expiry_redis",
+   "category": "multi_evidence",
+   "difficulty": "medium",
+   "query": "By default how long does the Redis result backend keep a task's stored result, and where is that duration normalized and applied when the result is written?",
+   "required_symbols": [
+    {
+     "file": "celery/backends/base.py",
+     "qualified_name": "Backend.prepare_expires"
+    },
+    {
+     "file": "celery/backends/redis.py",
+     "qualified_name": "RedisBackend._set"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/app/defaults.py",
+     "within": "result=Namespace(",
+     "start": "expires=Option(",
+     "end": "type='float', old={'celery_task_result_expires'},",
+     "anchors": [
+      "timedelta(days=1)"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/backends/base.py",
+     "start": "def prepare_expires(self, value, type=None):",
+     "end": "return value",
+     "anchors": [
+      "value = self.app.conf.result_expires",
+      "value.total_seconds()"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "celery/backends/redis.py",
+     "start": "def _set(self, key, value):",
+     "end": "pipe.execute()",
+     "anchors": [
+      "pipe.setex(key, self.expires, value)",
+      "pipe.publish(key, value)"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The default result_expires setting is one day.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "1 day",
+       "one day",
+       "days=1",
+       "24 hours",
+       "86400"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "prepare_expires falls back to result_expires when no value is given and converts a timedelta to seconds with total_seconds.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "total_seconds",
+       "seconds"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "The Redis backend writes the value with SETEX using the expiry when one is configured, otherwise a plain SET, and publishes the value on the same key.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "setex"
+      ]
+     ]
+    }
+   ],
+   "hard_negatives": [
+    {
+     "file": "celery/backends/redis.py",
+     "qualified_name": "RedisBackend.expire"
+    }
+   ],
+   "secondary_categories": [],
+   "acceptable_alternatives": [],
+   "repository": "celery"
+  },
+  {
+   "id": "s33dv_cel_cron_ranges_steps",
+   "category": "ambiguous_terminology",
+   "difficulty": "medium",
+   "query": "For periodic jobs written in cron style, how are wrap-around spans like 'fri-mon' or hours '22-2' and step values like '*/15' turned into the concrete set of allowed values, and how are names such as 'mon' or 'jan' accepted?",
+   "required_symbols": [
+    {
+     "file": "celery/schedules.py",
+     "qualified_name": "crontab_parser._expand_range"
+    },
+    {
+     "file": "celery/schedules.py",
+     "qualified_name": "crontab_parser._star_steps"
+    },
+    {
+     "file": "celery/schedules.py",
+     "qualified_name": "crontab_parser._expand_number"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/schedules.py",
+     "start": "def _expand_range(self, toks: Sequence[str]) -> list[int]:",
+     "end": "return self._expand_star()[::int(toks[0])]",
+     "anchors": [
+      "if to < fr:  # Wrap around max_ if necessary",
+      "[::int(toks[2])]"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/schedules.py",
+     "start": "def _expand_number(self, s: str) -> int:",
+     "end": "raise ValueError(f'Invalid weekday literal {s!r}.')",
+     "anchors": [
+      "i = yearmonth(s)",
+      "i = weekday(s)"
+     ]
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "When the end of a range is smaller than its start, the values run from the start up to the field maximum and then from the field minimum up to the end.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "max_",
+       "maximum",
+       "upper bound",
+       "upper limit",
+       "end of the field"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Step values are applied by slicing the expanded range or full star range with [::step].",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "slice",
+       "slicing",
+       "[::"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "A token that is not an integer is resolved first as a month name (yearmonth) and then as a weekday name, raising ValueError if neither matches.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "yearmonth",
+       "month"
+      ],
+      [
+       "weekday",
+       "day of week",
+       "day name"
+      ]
+     ]
+    }
+   ],
+   "hard_negatives": [
+    {
+     "file": "celery/schedules.py",
+     "qualified_name": "crontab._expand_cronspec"
+    }
+   ],
+   "secondary_categories": [],
+   "acceptable_alternatives": [],
+   "repository": "celery"
+  }
+ ]
+}

@@ -1,0 +1,1138 @@
+{
+ "schema": "grounded-retrieval-tasks/1",
+ "split": "validation",
+ "created": "2026-12-27",
+ "provenance": "Stage 33. Authored by isolated LLM sub-agents (same model family as the toolkit's developer agent) that read only the pinned repository source, not the toolkit or any retrieval results. Dev/val split per repository by sha256(task id) order, at most one validation task per category; tasks sharing a required symbol with the held-out set were removed and replaced by tasks from a second isolated author batch (s33dv2_*). Internally authored: not human-independent.",
+ "repositories": {
+  "celery": {
+   "local_path_hint": "~/AI/celery",
+   "revision": "3f4d8d795ad128bd7430cc5dc174a802cded425c"
+  },
+  "mcp_sdk": {
+   "local_path_hint": "~/AI/corpora/mcp-python-sdk-1.30.0",
+   "revision": "d4b987a43320f593821d8d49471547f49d4fbc91"
+  },
+  "openjarvis": {
+   "local_path_hint": "~/AI/OpenJarvis",
+   "revision": "70643a080198bac69313ba14b8c02759a6ba1918"
+  }
+ },
+ "tasks": [
+  {
+   "id": "s33dv_oj_workflow_transform_unrelated_outputs",
+   "repository": "openjarvis",
+   "category": "bug_localization",
+   "secondary_categories": [],
+   "difficulty": "medium",
+   "query": "Users report that a workflow's text-transform step outputs text from steps it is not connected to (including steps on other branches), while agent steps only see what their direct upstream steps produced. Where is this decided and why does it happen?",
+   "required_symbols": [
+    {
+     "file": "src/openjarvis/workflow/engine.py",
+     "qualified_name": "WorkflowEngine._run_transform_node"
+    },
+    {
+     "file": "src/openjarvis/workflow/engine.py",
+     "qualified_name": "WorkflowEngine._get_node_input"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The transform node builds its input from every entry in the shared outputs dict (all previously executed nodes) except _input, instead of from the node's graph predecessors.",
+     "evidence": [
+      "e1",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "all outputs",
+       "every output",
+       "all previous",
+       "all prior",
+       "every previous",
+       "every prior",
+       "all executed",
+       "every executed",
+       "all keys",
+       "every key",
+       "all earlier",
+       "every earlier",
+       "all upstream",
+       "all nodes",
+       "every node",
+       "all steps",
+       "every step",
+       "entire outputs",
+       "whole outputs",
+       "all entries",
+       "every entry"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Agent and loop nodes get their input through a helper that only joins outputs of the node's graph predecessors, falling back to the initial input.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "predecessor"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "The transform expression supports concatenate and first_line; anything else returns the combined text.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "concatenate",
+       "first_line"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "src/openjarvis/workflow/graph.py",
+     "qualified_name": "WorkflowGraph.predecessors"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "src/openjarvis/workflow/engine.py",
+     "lines": [
+      297,
+      307
+     ],
+     "anchors": [
+      "preds = [outputs.get(p, \"\") for p in outputs if p != \"_input\"]",
+      "if expr == \"concatenate\":"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "src/openjarvis/workflow/engine.py",
+     "lines": [
+      193,
+      204
+     ],
+     "anchors": [
+      "preds = graph.predecessors(node.id)"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "src/openjarvis/workflow/engine.py",
+     "lines": [
+      64,
+      81
+     ],
+     "anchors": [
+      "stages = graph.execution_stages()"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33dv_oj_log_credential_redaction",
+   "repository": "openjarvis",
+   "category": "error_handling_security",
+   "secondary_categories": [],
+   "difficulty": "easy",
+   "query": "Do CLI log messages get secrets scrubbed before they are written to the console or log file? Which kinds of secrets are recognised and what does the redacted text look like?",
+   "required_symbols": [
+    {
+     "file": "src/openjarvis/security/credential_stripper.py",
+     "qualified_name": "CredentialStripper.strip"
+    },
+    {
+     "file": "src/openjarvis/cli/log_config.py",
+     "qualified_name": "SanitizingFormatter.format"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "A logging formatter runs every formatted log message through the credential stripper.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "SanitizingFormatter",
+       "formatter"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Recognised secrets are regex patterns for sk- API keys, AWS AKIA keys, GitHub ghp_/gho_ tokens, Slack xoxb- tokens and Bearer tokens.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "AKIA",
+       "AWS"
+      ],
+      [
+       "ghp_",
+       "gho_",
+       "GitHub"
+      ],
+      [
+       "xoxb",
+       "Slack",
+       "Bearer"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "Matches are replaced with a [REDACTED:<label>] marker naming the secret type.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "REDACTED"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "The sanitizing formatter is installed on both the console handler and the rotating file handler.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "console"
+      ],
+      [
+       "file"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "src/openjarvis/security/credential_stripper.py",
+     "lines": [
+      6,
+      25
+     ],
+     "anchors": [
+      "AKIA[0-9A-Z]{16}",
+      "f\"[REDACTED:{label}]\""
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "src/openjarvis/cli/log_config.py",
+     "lines": [
+      16,
+      21
+     ],
+     "anchors": [
+      "msg = super().format(record)"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "src/openjarvis/cli/log_config.py",
+     "lines": [
+      63,
+      84
+     ],
+     "anchors": [
+      "console_handler.setFormatter(fmt)",
+      "file_fmt = SanitizingFormatter("
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33dv_oj_nim_cloud_or_local",
+   "repository": "openjarvis",
+   "category": "cross_module_trace",
+   "secondary_categories": [],
+   "difficulty": "medium",
+   "query": "How does the NVIDIA NIM inference backend decide whether it counts as a cloud engine or a local one, and which kinds of host addresses make it count as local?",
+   "required_symbols": [
+    {
+     "file": "src/openjarvis/engine/nim.py",
+     "qualified_name": "NIMEngine.__init__"
+    },
+    {
+     "file": "src/openjarvis/engine/nim.py",
+     "qualified_name": "_host_is_local"
+    },
+    {
+     "file": "src/openjarvis/core/_network.py",
+     "qualified_name": "endpoint_is_local_network"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The engine's is_cloud flag is set to the negation of the local-host check on the host taken from the argument, the NIM_HOST environment variable, or the default NVIDIA hosted URL; the class default is cloud.",
+     "evidence": [
+      "e1",
+      "e2"
+     ],
+     "keywords": [
+      [
+       "is_cloud"
+      ],
+      [
+       "NIM_HOST",
+       "integrate.api.nvidia.com"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Hosts in private networks (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7) count as local.",
+     "evidence": [
+      "e3",
+      "e4"
+     ],
+     "keywords": [
+      [
+       "10.0.0.0",
+       "192.168",
+       "172.16",
+       "fc00",
+       "private"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "Loopback hosts such as localhost and hostnames ending in .local also count as local.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "loopback",
+       "localhost",
+       "127.0.0.1"
+      ],
+      [
+       ".local"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "src/openjarvis/core/_network.py",
+     "qualified_name": "endpoint_is_loopback"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "src/openjarvis/engine/nim.py",
+     "lines": [
+      43,
+      54
+     ],
+     "anchors": [
+      "is_cloud = True",
+      "os.environ.get(\"NIM_HOST\")"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "src/openjarvis/engine/nim.py",
+     "lines": [
+      27,
+      29
+     ],
+     "anchors": [
+      "endpoint_is_local_network(host)"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "src/openjarvis/core/_network.py",
+     "lines": [
+      69,
+      86
+     ],
+     "anchors": [
+      "hostname.endswith(\".local\")",
+      "endpoint_is_loopback(endpoint)"
+     ]
+    },
+    {
+     "id": "e4",
+     "file": "src/openjarvis/core/_network.py",
+     "lines": [
+      8,
+      12
+     ],
+     "anchors": [
+      "10.0.0.0/8",
+      "192.168.0.0/16"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33dv_oj_sandbox_mount_denylist",
+   "repository": "openjarvis",
+   "category": "natural_language_discovery",
+   "secondary_categories": [],
+   "difficulty": "medium",
+   "query": "When a sandboxed container run is given host directories to mount, which directories get refused, how is a path matched against the deny rules, and what happens when no allowed root directories are configured?",
+   "required_symbols": [
+    {
+     "file": "src/openjarvis/sandbox/mount_security.py",
+     "qualified_name": "_is_blocked"
+    },
+    {
+     "file": "src/openjarvis/sandbox/mount_security.py",
+     "qualified_name": "_is_under_allowed_root"
+    },
+    {
+     "file": "src/openjarvis/sandbox/mount_security.py",
+     "qualified_name": "validate_mounts"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The default deny list contains sensitive names such as .ssh, .gnupg, .env, .aws, id_rsa and key/certificate globs like *.pem and *.key.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       ".ssh"
+      ],
+      [
+       ".pem",
+       ".env",
+       "id_rsa",
+       ".aws",
+       ".gnupg"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "The path is resolved and its final name and every path component are matched against each pattern with fnmatch glob matching.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "fnmatch",
+       "glob",
+       "wildcard"
+      ],
+      [
+       "component",
+       "part",
+       "segment"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "If no allowed roots are configured, every mount that is not blocked is allowed.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "no roots",
+       "not roots",
+       "empty",
+       "no allowed root",
+       "none configured",
+       "not configured",
+       "no root"
+      ]
+     ]
+    },
+    {
+     "id": "c4",
+     "claim": "A blocked mount or a mount outside the allowed roots raises ValueError when validating the mount list.",
+     "evidence": [
+      "e4"
+     ],
+     "keywords": [
+      [
+       "ValueError",
+       "raise",
+       "exception"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "src/openjarvis/sandbox/mount_security.py",
+     "qualified_name": "validate_mount"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "src/openjarvis/sandbox/mount_security.py",
+     "lines": [
+      22,
+      43
+     ],
+     "anchors": [
+      "\".ssh\",",
+      "\"*.pem\","
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "src/openjarvis/sandbox/mount_security.py",
+     "lines": [
+      106,
+      120
+     ],
+     "anchors": [
+      "fnmatch.fnmatch(part, pattern)",
+      "Path(mount_path).resolve()"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "src/openjarvis/sandbox/mount_security.py",
+     "lines": [
+      123,
+      139
+     ],
+     "anchors": [
+      "No roots configured = allow all non-blocked"
+     ]
+    },
+    {
+     "id": "e4",
+     "file": "src/openjarvis/sandbox/mount_security.py",
+     "lines": [
+      169,
+      185
+     ],
+     "anchors": [
+      "Mount path blocked by security policy",
+      "Mount path not under any allowed root"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33dv_cel_statedb_format_impact",
+   "category": "change_impact",
+   "difficulty": "hard",
+   "query": "If we changed the on-disk format the worker uses to remember revoked tasks across restarts (the state database file), which code paths would be affected when the file is written and when it is loaded at startup?",
+   "required_symbols": [
+    {
+     "file": "celery/worker/state.py",
+     "qualified_name": "Persistent._sync_with"
+    },
+    {
+     "file": "celery/worker/state.py",
+     "qualified_name": "Persistent._merge_revoked"
+    },
+    {
+     "file": "celery/worker/components.py",
+     "qualified_name": "StateDB.create"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "On write, _sync_with stores the revoked set pickled and zlib-compressed under the 'zrevoked' key, together with '__proto__' 3 and the logical clock.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "zrevoked"
+      ],
+      [
+       "zlib",
+       "compress"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "On load, _merge_revoked reads 'zrevoked' (v3) and falls back to the legacy 'revoked' key, handled as a LimitedSet (v2) or an older plain collection (v1), then purges expired entries.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "revoked"
+      ],
+      [
+       "v2",
+       "v1",
+       "legacy",
+       "older",
+       "fallback",
+       "fall back"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "The StateDB worker bootstep creates the Persistent object at startup and registers its save method with atexit so the file is written on exit.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "atexit"
+      ]
+     ]
+    }
+   ],
+   "hard_negatives": [
+    {
+     "file": "celery/worker/state.py",
+     "qualified_name": "reset_state"
+    }
+   ],
+   "secondary_categories": [],
+   "acceptable_alternatives": [],
+   "repository": "celery",
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/worker/state.py",
+     "lines": [
+      239,
+      246
+     ],
+     "anchors": [
+      "'__proto__': 3",
+      "'zrevoked': self.compress(self._dumps(self._revoked_tasks))"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/worker/state.py",
+     "lines": [
+      252,
+      276
+     ],
+     "anchors": [
+      "self._merge_revoked_v3(d['zrevoked'])",
+      "pickle.loads(self.decompress(zrevoked))",
+      "def _merge_revoked_v1(self, saved):"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "celery/worker/components.py",
+     "lines": [
+      216,
+      218
+     ],
+     "anchors": [
+      "w.state.Persistent(w.state, w.statedb, w.app.clock)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33dv_cel_initial_prefetch_count",
+   "category": "configuration_runtime",
+   "difficulty": "medium",
+   "query": "How many messages does a worker initially ask the broker to prefetch, which setting controls it, and how does running with an autoscale maximum change that number?",
+   "required_symbols": [
+    {
+     "file": "celery/worker/components.py",
+     "qualified_name": "Consumer.create"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The initial prefetch count is the worker concurrency multiplied by the prefetch multiplier.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "multiplier",
+       "prefetch_multiplier"
+      ],
+      [
+       "concurrency"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "When a maximum concurrency (autoscale) is set, max(max_concurrency, 1) is multiplied by the prefetch multiplier instead.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "max_concurrency",
+       "maximum concurrency",
+       "max concurrency",
+       "autoscale maximum"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "The multiplier comes from the worker_prefetch_multiplier setting (or the corresponding argument) and is converted to int.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "worker_prefetch_multiplier"
+      ]
+     ]
+    }
+   ],
+   "hard_negatives": [
+    {
+     "file": "celery/worker/consumer/consumer.py",
+     "qualified_name": "Consumer._update_prefetch_count"
+    }
+   ],
+   "secondary_categories": [],
+   "acceptable_alternatives": [],
+   "repository": "celery",
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/worker/components.py",
+     "lines": [
+      226,
+      244
+     ],
+     "anchors": [
+      "max(w.max_concurrency, 1) * w.prefetch_multiplier",
+      "w.concurrency * w.prefetch_multiplier",
+      "initial_prefetch_count=prefetch_count"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/worker/worker.py",
+     "lines": [
+      404,
+      406
+     ],
+     "anchors": [
+      "'worker_prefetch_multiplier', prefetch_multiplier"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33dv_cel_result_expiry_redis",
+   "category": "multi_evidence",
+   "difficulty": "medium",
+   "query": "By default how long does the Redis result backend keep a task's stored result, and where is that duration normalized and applied when the result is written?",
+   "required_symbols": [
+    {
+     "file": "celery/backends/base.py",
+     "qualified_name": "Backend.prepare_expires"
+    },
+    {
+     "file": "celery/backends/redis.py",
+     "qualified_name": "RedisBackend._set"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The default result_expires setting is one day.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "1 day",
+       "one day",
+       "days=1",
+       "24 hours",
+       "86400"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "prepare_expires falls back to result_expires when no value is given and converts a timedelta to seconds with total_seconds.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "total_seconds",
+       "seconds"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "The Redis backend writes the value with SETEX using the expiry when one is configured, otherwise a plain SET, and publishes the value on the same key.",
+     "evidence": [
+      "e3"
+     ],
+     "keywords": [
+      [
+       "setex"
+      ]
+     ]
+    }
+   ],
+   "hard_negatives": [
+    {
+     "file": "celery/backends/redis.py",
+     "qualified_name": "RedisBackend.expire"
+    }
+   ],
+   "secondary_categories": [],
+   "acceptable_alternatives": [],
+   "repository": "celery",
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "celery/app/defaults.py",
+     "lines": [
+      215,
+      217
+     ],
+     "anchors": [
+      "timedelta(days=1)"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "celery/backends/base.py",
+     "lines": [
+      535,
+      542
+     ],
+     "anchors": [
+      "value = self.app.conf.result_expires",
+      "value.total_seconds()"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "celery/backends/redis.py",
+     "lines": [
+      431,
+      438
+     ],
+     "anchors": [
+      "pipe.setex(key, self.expires, value)",
+      "pipe.publish(key, value)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33dv_mcp_check_resource_allowed",
+   "repository": "mcp_sdk",
+   "category": "exact_symbol_lookup",
+   "secondary_categories": [],
+   "difficulty": "easy",
+   "query": "What does check_resource_allowed treat as a matching resource URL? For example, would a token configured for https://example.com/api be accepted for https://example.com/api123 or for https://example.com/api/v1?",
+   "required_symbols": [
+    {
+     "file": "mcp/shared/auth_utils.py",
+     "qualified_name": "check_resource_allowed"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "The scheme and the network location (host and port) must match case-insensitively, otherwise the resource is rejected.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "scheme"
+      ],
+      [
+       "netloc",
+       "host",
+       "origin"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "Both paths get a trailing slash appended before comparison, and the requested path must start with the configured path, so child paths like /api/v1 match while /api123 does not.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "trailing slash",
+       "\"/\"",
+       "endswith"
+      ],
+      [
+       "startswith",
+       "prefix",
+       "starts with"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "mcp/shared/auth_utils.py",
+     "qualified_name": "resource_url_from_server_url"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "mcp/shared/auth_utils.py",
+     "lines": [
+      31,
+      65
+     ],
+     "anchors": [
+      "requested.netloc.lower() != configured.netloc.lower()",
+      "requested_path += \"/\"",
+      "requested_path.startswith(configured_path)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33dv_mcp_session_group_name_clash",
+   "repository": "mcp_sdk",
+   "category": "ambiguous_terminology",
+   "secondary_categories": [],
+   "difficulty": "medium",
+   "query": "I'm using one client to talk to several MCP servers at once. Two of the servers both offer a tool called 'search'. Does the second one silently replace the first, and is there a way to namespace them?",
+   "required_symbols": [
+    {
+     "file": "mcp/client/session_group.py",
+     "qualified_name": "ClientSessionGroup._aggregate_components"
+    },
+    {
+     "file": "mcp/client/session_group.py",
+     "qualified_name": "ClientSessionGroup._component_name"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "No silent replacement: if a newly connected server's tool name already exists in the group, an McpError with INVALID_PARAMS ('already exist in group tools') is raised and none of that server's components are added.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "McpError",
+       "error",
+       "raise"
+      ],
+      [
+       "INVALID_PARAMS",
+       "already exist"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "A component_name_hook passed to the group's constructor receives the component name and the server info and can return a prefixed name (e.g. server name + tool name) to avoid conflicts.",
+     "evidence": [
+      "e2",
+      "e3"
+     ],
+     "keywords": [
+      [
+       "component_name_hook",
+       "name hook",
+       "hook"
+      ],
+      [
+       "server_info",
+       "serverInfo",
+       "server name",
+       "prefix"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "mcp/server/fastmcp/tools/tool_manager.py",
+     "qualified_name": "ToolManager.add_tool"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "mcp/client/session_group.py",
+     "lines": [
+      428,
+      442
+     ],
+     "anchors": [
+      "already exist in group tools.",
+      "code=types.INVALID_PARAMS"
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "mcp/client/session_group.py",
+     "lines": [
+      444,
+      447
+     ],
+     "anchors": [
+      "return self._component_name_hook(name, server_info)"
+     ]
+    },
+    {
+     "id": "e3",
+     "file": "mcp/client/session_group.py",
+     "lines": [
+      124,
+      128
+     ],
+     "anchors": [
+      "mitigate naming conflicts across servers"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s33dv2_mcp_val_authorize_error_redirect",
+   "repository": "mcp_sdk",
+   "category": "large_function",
+   "secondary_categories": [
+    "error_handling_security"
+   ],
+   "difficulty": "medium",
+   "query": "On the server-side OAuth authorization endpoint, when a request is invalid, when is the error sent back to the client as a redirect to its redirect URI and when is it returned directly as a JSON response? Which validation failure is reported as unsupported_response_type, and which failure is redirected with invalid_scope?",
+   "required_symbols": [
+    {
+     "file": "mcp/server/auth/handlers/authorize.py",
+     "qualified_name": "AuthorizationHandler.handle"
+    }
+   ],
+   "required_claims": [
+    {
+     "id": "c1",
+     "claim": "An error is redirected (HTTP 302 to the redirect URI with error query parameters) only when both a client and a valid redirect URI are known; otherwise a JSON error response with status 400 is returned.",
+     "evidence": [
+      "e1"
+     ],
+     "keywords": [
+      [
+       "302",
+       "redirect"
+      ],
+      [
+       "400",
+       "json"
+      ]
+     ]
+    },
+    {
+     "id": "c2",
+     "claim": "A validation error on response_type of type literal_error is reported as unsupported_response_type; other validation errors are invalid_request.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "unsupported_response_type"
+      ],
+      [
+       "response_type"
+      ]
+     ]
+    },
+    {
+     "id": "c3",
+     "claim": "An unknown client ID or a redirect URI not registered for the client yields a direct (non-redirect) invalid_request error, while a scope validation failure is redirected with invalid_scope.",
+     "evidence": [
+      "e2"
+     ],
+     "keywords": [
+      [
+       "invalid_scope"
+      ],
+      [
+       "client id",
+       "client_id",
+       "unknown client",
+       "not found"
+      ]
+     ]
+    }
+   ],
+   "acceptable_alternatives": [],
+   "hard_negatives": [
+    {
+     "file": "mcp/server/auth/handlers/register.py",
+     "qualified_name": "RegistrationHandler.handle"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "e1",
+     "file": "mcp/server/auth/handlers/authorize.py",
+     "lines": [
+      129,
+      137
+     ],
+     "anchors": [
+      "status_code=302",
+      "PydanticJSONResponse("
+     ]
+    },
+    {
+     "id": "e2",
+     "file": "mcp/server/auth/handlers/authorize.py",
+     "lines": [
+      155,
+      193
+     ],
+     "anchors": [
+      "e[\"loc\"] == (\"response_type\",) and e[\"type\"] == \"literal_error\"",
+      "attempt_load_client=False",
+      "client.validate_redirect_uri(auth_request.redirect_uri)"
+     ]
+    }
+   ]
+  }
+ ]
+}

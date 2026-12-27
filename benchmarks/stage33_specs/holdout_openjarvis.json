@@ -1,0 +1,340 @@
+{"tasks": [
+{
+ "id": "s33ho_oj_registry_duplicate_key",
+ "repository": "openjarvis",
+ "category": "exact_symbol_lookup", "secondary_categories": [],
+ "difficulty": "easy",
+ "query": "What does RegistryBase.register do if the same key is registered twice, and how does each typed registry (engines, agents, tools, ...) keep its entries separate from the others?",
+ "required_symbols": [
+  {"file": "src/openjarvis/core/registry.py", "qualified_name": "RegistryBase.register"},
+  {"file": "src/openjarvis/core/registry.py", "qualified_name": "RegistryBase._entries"}
+ ],
+ "evidence": [
+  {"id": "e1", "file": "src/openjarvis/core/registry.py",
+   "start": "    def _entries(cls) -> Dict[str, T]:",
+   "end": "        return decorator",
+   "anchors": ["_registry_entries_{cls.__name__}", "already has an entry for"]}
+ ],
+ "required_claims": [
+  {"id": "c1", "claim": "Registering a key that already exists raises a ValueError saying the registry already has an entry for that key.", "evidence": ["e1"],
+   "keywords": [["ValueError"], ["already has an entry", "duplicate", "already registered", "already exists"]]},
+  {"id": "c2", "claim": "Each registry subclass stores its entries in its own class attribute named after the class (_registry_entries_<ClassName>), created lazily, so registrations do not leak between registries.", "evidence": ["e1"],
+   "keywords": [["_registry_entries_", "class name", "__name__", "per-class", "per class"]]}
+ ],
+ "acceptable_alternatives": [],
+ "hard_negatives": [{"file": "src/openjarvis/core/registry.py", "qualified_name": "RegistryBase.register_value"}]
+},
+{
+ "id": "s33ho_oj_memory_flush_before_reset",
+ "repository": "openjarvis",
+ "category": "natural_language_discovery", "secondary_categories": [],
+ "difficulty": "easy",
+ "query": "Before a chat session is reset, the assistant is supposed to save anything important it learned. Where does that happen, which tools does it get, and when is the save step skipped?",
+ "required_symbols": [
+  {"file": "src/openjarvis/daemon/session_expiry.py", "qualified_name": "SessionExpiryHook.on_session_expiry"}
+ ],
+ "evidence": [
+  {"id": "e1", "file": "src/openjarvis/daemon/session_expiry.py",
+   "start": "    def __init__(self, executor: Any, flush_min_turns: int = 6) -> None:",
+   "end": "            tools=[\"memory_manage\", \"skill_manage\"],",
+   "anchors": ["if len(messages) < self._flush_min_turns:", "run_ephemeral(", "agent_type=\"simple\""]}
+ ],
+ "required_claims": [
+  {"id": "c1", "claim": "The flush is skipped when the session has fewer messages than flush_min_turns, which defaults to 6.", "evidence": ["e1"],
+   "keywords": [["flush_min_turns", "6", "six"]]},
+  {"id": "c2", "claim": "Otherwise it runs an ephemeral 'simple' agent over the transcript with only the memory_manage and skill_manage tools.", "evidence": ["e1"],
+   "keywords": [["memory_manage"], ["skill_manage"]]},
+  {"id": "c3", "claim": "The input is the flush prompt followed by the transcript formatted as [role]: content lines.", "evidence": ["e1"],
+   "keywords": [["transcript", "FLUSH_PROMPT", "conversation"]]}
+ ],
+ "acceptable_alternatives": [],
+ "hard_negatives": []
+},
+{
+ "id": "s33ho_oj_workflow_parallel_stages",
+ "repository": "openjarvis",
+ "category": "cross_module_trace", "secondary_categories": ["multi_step_reasoning"],
+ "difficulty": "hard",
+ "query": "In the workflow (DAG) feature, how is it decided which steps run at the same time, how many run concurrently at most, and what happens to the run when one step in a concurrent group fails?",
+ "required_symbols": [
+  {"file": "src/openjarvis/workflow/graph.py", "qualified_name": "WorkflowGraph.execution_stages"},
+  {"file": "src/openjarvis/workflow/engine.py", "qualified_name": "WorkflowEngine.run"}
+ ],
+ "evidence": [
+  {"id": "e1", "file": "src/openjarvis/workflow/graph.py",
+   "start": "    def execution_stages(self) -> List[List[str]]:",
+   "end": "        return stages",
+   "anchors": ["stages.append(sorted(ready))", "in_degree[neighbor] -= 1"]},
+  {"id": "e2", "file": "src/openjarvis/workflow/engine.py",
+   "start": "        stages = graph.execution_stages()",
+   "end": "            if not success:",
+   "anchors": ["max_workers=min(len(stage), self._max_parallel)", "timeout=self._default_node_timeout", "Node execution error"]},
+  {"id": "e3", "file": "src/openjarvis/workflow/engine.py",
+   "start": "        bus: Optional[EventBus] = None,",
+   "end": "        default_node_timeout: int = 300,",
+   "anchors": ["max_parallel: int = 4"]}
+ ],
+ "required_claims": [
+  {"id": "c1", "claim": "Steps are grouped into stages by repeatedly taking all nodes whose remaining in-degree is zero (a layered topological sort); nodes in one stage have no dependencies on each other.", "evidence": ["e1"],
+   "keywords": [["in-degree", "in_degree", "indegree", "topolog", "dependencies"]]},
+  {"id": "c2", "claim": "A stage with more than one node runs in a ThreadPoolExecutor with at most min(stage size, max_parallel) workers, max_parallel defaulting to 4.", "evidence": ["e2", "e3"],
+   "keywords": [["ThreadPoolExecutor", "thread pool", "threads"], ["max_parallel", "4"]]},
+  {"id": "c3", "claim": "When a node in a parallel stage fails, the other nodes of that stage still finish, then the run stops after the stage and is marked unsuccessful; a single-node stage failure stops immediately.", "evidence": ["e2"],
+   "keywords": [["fail", "success = False", "unsuccessful"], ["break", "stop", "stops", "halt", "abort"]]}
+ ],
+ "acceptable_alternatives": [],
+ "hard_negatives": [{"file": "src/openjarvis/workflow/graph.py", "qualified_name": "WorkflowGraph.topological_sort"}]
+},
+{
+ "id": "s33ho_oj_credential_env_precedence",
+ "repository": "openjarvis",
+ "category": "configuration_runtime", "secondary_categories": ["bug_localization"],
+ "difficulty": "medium",
+ "query": "I stored an API key through the settings/credentials store, but when the server starts it keeps using the old value I exported in my shell. Why, and when does the stored value win over the environment?",
+ "required_symbols": [
+  {"file": "src/openjarvis/core/credentials.py", "qualified_name": "inject_credentials"},
+  {"file": "src/openjarvis/core/credentials.py", "qualified_name": "get_tool_credential"},
+  {"file": "src/openjarvis/core/credentials.py", "qualified_name": "save_credential"}
+ ],
+ "evidence": [
+  {"id": "e1", "file": "src/openjarvis/core/credentials.py",
+   "start": "def inject_credentials(path: Path | None = None) -> None:",
+   "end": "    return os.environ.get(key) or None",
+   "anchors": ["if k not in os.environ:", "Falls back to ``os.environ``"]},
+  {"id": "e2", "file": "src/openjarvis/core/credentials.py",
+   "start": "def save_credential(",
+   "end": "    os.environ[key] = stripped",
+   "anchors": ["creds[tool_name][key] = stripped"]},
+  {"id": "e3", "file": "src/openjarvis/cli/serve.py",
+   "start": "    inject_credentials()",
+   "end": "    inject_credentials()",
+   "anchors": ["inject_credentials()"]}
+ ],
+ "required_claims": [
+  {"id": "c1", "claim": "At server startup inject_credentials copies values from credentials.toml into os.environ only for keys that are not already set, so an exported environment variable takes precedence.", "evidence": ["e1", "e3"],
+   "keywords": [["not in os.environ", "already set", "already present", "already exists", "does not override", "doesn't override", "not overwrite", "won't overwrite", "skip"]]},
+  {"id": "c2", "claim": "get_tool_credential reads credentials.toml first and only falls back to the environment variable if the key is missing from the file.", "evidence": ["e1"],
+   "keywords": [["get_tool_credential"], ["fall back", "falls back", "fallback"]]},
+  {"id": "c3", "claim": "Saving a credential writes it to the file and immediately sets os.environ for the running process, overwriting the old value there.", "evidence": ["e2"],
+   "keywords": [["save_credential"], ["os.environ", "environment"]]}
+ ],
+ "acceptable_alternatives": [],
+ "hard_negatives": [{"file": "src/openjarvis/core/credentials.py", "qualified_name": "get_credential_status"}]
+},
+{
+ "id": "s33ho_oj_sandboxed_subprocess_env",
+ "repository": "openjarvis",
+ "category": "error_handling_security", "secondary_categories": [],
+ "difficulty": "medium",
+ "query": "When a command is executed through the sandboxed subprocess helper, which environment variables does the child process get, and what happens when the command runs too long or prints too much?",
+ "required_symbols": [
+  {"file": "src/openjarvis/security/subprocess_sandbox.py", "qualified_name": "build_safe_env"},
+  {"file": "src/openjarvis/security/subprocess_sandbox.py", "qualified_name": "run_sandboxed"},
+  {"file": "src/openjarvis/security/subprocess_sandbox.py", "qualified_name": "kill_process_tree"}
+ ],
+ "evidence": [
+  {"id": "e1", "file": "src/openjarvis/security/subprocess_sandbox.py",
+   "start": "_SAFE_ENV_VARS = frozenset(",
+   "end": "    return env",
+   "anchors": ["\"PATH\",", "allowed = _SAFE_ENV_VARS | frozenset(passthrough or [])"]},
+  {"id": "e2", "file": "src/openjarvis/security/subprocess_sandbox.py",
+   "start": "def kill_process_tree(pid: int) -> None:",
+   "end": "    return result",
+   "anchors": ["os.killpg(os.getpgid(pid), signal.SIGTERM)", "max_output_bytes: int = 102_400", "result.stdout = \"(timed out)\""]}
+ ],
+ "required_claims": [
+  {"id": "c1", "claim": "The child gets a clean environment containing only an allowlist of safe variables (PATH, HOME, USER, LANG, TERM, SHELL, locale, TMPDIR, TZ) plus explicitly passed-through names and extra values.", "evidence": ["e1"],
+   "keywords": [["_SAFE_ENV_VARS", "allowlist", "whitelist", "safe"], ["PATH", "HOME"]]},
+  {"id": "c2", "claim": "On timeout the whole process group is killed (SIGTERM to the group, then SIGKILL), timed_out/killed are set, return code is -1 and stdout becomes '(timed out)'.", "evidence": ["e2"],
+   "keywords": [["SIGTERM", "SIGKILL", "killpg", "process group", "process tree"], ["timed out", "timeout", "timed_out"]]},
+  {"id": "c3", "claim": "stdout and stderr are truncated to max_output_bytes, 102,400 by default.", "evidence": ["e2"],
+   "keywords": [["max_output_bytes", "102400", "102_400", "100 KB", "100KB", "102,400"]]}
+ ],
+ "acceptable_alternatives": [],
+ "hard_negatives": [{"file": "src/openjarvis/security/credential_stripper.py", "qualified_name": "CredentialStripper.strip"}]
+},
+{
+ "id": "s33ho_oj_apply_patch_backup_eol",
+ "repository": "openjarvis",
+ "category": "large_function", "secondary_categories": ["error_handling_security"],
+ "difficulty": "medium",
+ "query": "When the agent applies a unified diff to a file, does it keep a copy of the previous version, how does it handle Windows line endings and relative target paths, and when does it refuse to create a new file?",
+ "required_symbols": [
+  {"file": "src/openjarvis/tools/apply_patch.py", "qualified_name": "ApplyPatchTool.execute"}
+ ],
+ "evidence": [
+  {"id": "e1", "file": "src/openjarvis/tools/apply_patch.py",
+   "within": "    def execute(self, **params: Any) -> ToolResult:",
+   "start": "        path = Path(target)",
+   "end": "            path = self._allowed_dirs[0] / path",
+   "anchors": ["self._allowed_dirs[0] / path"]},
+  {"id": "e2", "file": "src/openjarvis/tools/apply_patch.py",
+   "within": "    def execute(self, **params: Any) -> ToolResult:",
+   "start": "        file_existed = path.exists()",
+   "end": "                content=f\"Cannot create file: {target} already exists.\",",
+   "anchors": ["if file_existed and is_creation:"]},
+  {"id": "e3", "file": "src/openjarvis/tools/apply_patch.py",
+   "within": "    def execute(self, **params: Any) -> ToolResult:",
+   "start": "        # Detect newline convention",
+   "end": "                backup_path = str(bak)",
+   "anchors": ["eol = \"\\r\\n\" if \"\\r\\n\" in original else \"\\n\"", "backup = params.get(\"backup\", True)", "shutil.copy2(str(path), str(bak))"]}
+ ],
+ "required_claims": [
+  {"id": "c1", "claim": "If the target file already existed and backup is enabled (default true), it copies the original to <file>.bak before writing.", "evidence": ["e3"],
+   "keywords": [[".bak", "backup"]]},
+  {"id": "c2", "claim": "Line endings follow the original file: CRLF is used if the original contains \\r\\n; for an empty or new file the patch text decides.", "evidence": ["e3"],
+   "keywords": [["\\r\\n", "CRLF", "carriage return"]]},
+  {"id": "c3", "claim": "A relative target path is resolved against the first allowed directory.", "evidence": ["e1"],
+   "keywords": [["first allowed", "allowed_dirs[0]", "_allowed_dirs", "allowed director"]]},
+  {"id": "c4", "claim": "A file-creation patch is rejected if the target already exists.", "evidence": ["e2"],
+   "keywords": [["already exists", "already exist"]]}
+ ],
+ "acceptable_alternatives": [],
+ "hard_negatives": []
+},
+{
+ "id": "s33ho_oj_chunker_events_not_split",
+ "repository": "openjarvis",
+ "category": "bug_localization", "secondary_categories": [],
+ "difficulty": "medium",
+ "query": "Users notice that very long calendar entries and address-book records end up as one giant unsplit piece in the deep-research index, while long emails are split into several overlapping pieces. Where is this decided and what splitting is used for emails?",
+ "required_symbols": [
+  {"file": "src/openjarvis/connectors/chunker.py", "qualified_name": "SemanticChunker.chunk"},
+  {"file": "src/openjarvis/connectors/chunker.py", "qualified_name": "SemanticChunker._chunk_email"}
+ ],
+ "evidence": [
+  {"id": "e1", "file": "src/openjarvis/connectors/chunker.py",
+   "within": "class SemanticChunker:",
+   "start": "        if not text or not text.strip():",
+   "end": "        overlapped = _apply_overlap(contents, overlap_tokens=self.overlap_tokens)",
+   "anchors": ["if doc_type in (\"event\", \"contact\"):", "raw_chunks = self._chunk_email(text)"]},
+  {"id": "e2", "file": "src/openjarvis/connectors/chunker.py",
+   "start": "    def _chunk_email(self, text: str) -> List[Tuple[str, Dict[str, Any]]]:",
+   "end": "        return chunks if chunks else [(text.strip(), {})]",
+   "anchors": ["_REPLY_BOUNDARY_RE.split(text)", "self._pack_text(part)"]},
+  {"id": "e3", "file": "src/openjarvis/connectors/chunker.py",
+   "start": "_REPLY_BOUNDARY_RE = ",
+   "end": "_REPLY_BOUNDARY_RE = ",
+   "anchors": ["wrote:"]}
+ ],
+ "required_claims": [
+  {"id": "c1", "claim": "SemanticChunker.chunk returns doc types 'event' and 'contact' as a single chunk without size caps or overlap, by design.", "evidence": ["e1"],
+   "keywords": [["event"], ["contact"], ["single chunk", "one chunk", "never split", "not split", "single"]]},
+  {"id": "c2", "claim": "Emails are first split on reply boundaries matching lines like 'On ... wrote:', then each part is packed by paragraphs, sentences and force-splitting.", "evidence": ["e2", "e3"],
+   "keywords": [["wrote:", "reply boundar", "reply"]]},
+  {"id": "c3", "claim": "Overlap between consecutive chunks is applied after splitting for non-event/contact types.", "evidence": ["e1"],
+   "keywords": [["overlap"]]}
+ ],
+ "acceptable_alternatives": [],
+ "hard_negatives": [{"file": "src/openjarvis/tools/storage/chunking.py", "qualified_name": "chunk_text"}]
+},
+{
+ "id": "s33ho_oj_safe_eval_change_impact",
+ "repository": "openjarvis",
+ "category": "change_impact", "secondary_categories": ["dependency_analysis"],
+ "difficulty": "hard",
+ "query": "If we changed the restricted (no-eval) expression interpreter so that it returned None for unknown names instead of raising, which features would be affected and how would each caller's behaviour change?",
+ "required_symbols": [
+  {"file": "src/openjarvis/tools/templates/loader.py", "qualified_name": "_eval_node"},
+  {"file": "src/openjarvis/tools/templates/loader.py", "qualified_name": "ToolTemplate._execute_python"},
+  {"file": "src/openjarvis/workflow/engine.py", "qualified_name": "WorkflowEngine._run_condition_node"}
+ ],
+ "evidence": [
+  {"id": "e1", "file": "src/openjarvis/tools/templates/loader.py",
+   "start": "    if isinstance(node, ast.Name):",
+   "end": "        raise ValueError(f\"unknown name: {node.id}\")",
+   "anchors": ["raise ValueError(f\"unknown name: {node.id}\")"]},
+  {"id": "e2", "file": "src/openjarvis/tools/templates/loader.py",
+   "start": "    def _execute_python(self, params: Dict[str, Any]) -> ToolResult:",
+   "end": "            success=True,",
+   "anchors": ["result = safe_eval_expr(expr, params)", "Rejected unsafe or invalid expression"]},
+  {"id": "e3", "file": "src/openjarvis/workflow/engine.py",
+   "start": "        from openjarvis.tools.templates.loader import safe_eval_expr",
+   "end": "            output=result,",
+   "within": "    def _run_condition_node(",
+   "anchors": ["safe_eval_expr(expr, {\"outputs\": outputs})", "result = \"false\""]}
+ ],
+ "required_claims": [
+  {"id": "c1", "claim": "TOML-defined template tools with a python action evaluate their expression through safe_eval_expr; today an unknown name makes the tool return a failed result ('Rejected unsafe or invalid expression'), after the change it would succeed with 'None'.", "evidence": ["e1", "e2"],
+   "keywords": [["template"], ["Rejected", "fail", "error"]]},
+  {"id": "c2", "claim": "Workflow condition nodes evaluate condition_expr with safe_eval_expr against prior outputs and treat any exception as 'false'; after the change the result would be the string 'None' instead.", "evidence": ["e3"],
+   "keywords": [["workflow"], ["condition"], ["false"]]}
+ ],
+ "acceptable_alternatives": [],
+ "hard_negatives": [{"file": "src/openjarvis/tools/templates/loader.py", "qualified_name": "ToolTemplate._execute_shell"}]
+},
+{
+ "id": "s33ho_oj_analytics_property_filtering",
+ "repository": "openjarvis",
+ "category": "multi_evidence", "secondary_categories": ["error_handling_security", "cross_module_trace"],
+ "difficulty": "hard",
+ "query": "Before a product usage-analytics event leaves the machine, what filtering is applied to its properties and in which order? Which kinds of values or events are dropped?",
+ "required_symbols": [
+  {"file": "src/openjarvis/analytics/client.py", "qualified_name": "AnalyticsClient.capture"},
+  {"file": "src/openjarvis/analytics/redaction.py", "qualified_name": "redact"},
+  {"file": "src/openjarvis/analytics/events.py", "qualified_name": "validate_event"}
+ ],
+ "evidence": [
+  {"id": "e1", "file": "src/openjarvis/analytics/client.py",
+   "start": "        if not self.enabled:",
+   "end": "            logger.debug(\"Analytics capture failed for %s: %s\", event_name, exc)",
+   "within": "    def capture(",
+   "anchors": ["cleaned = redact(raw)", "validated = validate_event(event_name, cleaned)"]},
+  {"id": "e2", "file": "src/openjarvis/analytics/redaction.py",
+   "start": "def redact(properties: dict[str, Any]) -> dict[str, Any]:",
+   "end": "    return out",
+   "anchors": ["if len(value) > MAX_STR_LEN:", "if looks_like_pii(value):", "elif isinstance(value, (list, dict, set, tuple)):"]},
+  {"id": "e3", "file": "src/openjarvis/analytics/redaction.py",
+   "start": "MAX_STR_LEN = 200",
+   "end": "MAX_STR_LEN = 200",
+   "anchors": ["MAX_STR_LEN = 200"]},
+  {"id": "e4", "file": "src/openjarvis/analytics/events.py",
+   "start": "def validate_event(name: str, properties: dict[str, Any]) -> dict[str, Any] | None:",
+   "end": "    return cleaned",
+   "anchors": ["if spec is None:", "validator = spec.properties.get(key)"]}
+ ],
+ "required_claims": [
+  {"id": "c1", "claim": "capture first runs value-level redaction and then event-spec validation before sending; any exception is swallowed.", "evidence": ["e1"],
+   "keywords": [["redact", "redaction"], ["validate_event", "validation", "spec"]]},
+  {"id": "c2", "claim": "Redaction drops empty strings, strings longer than 200 characters, strings matching PII patterns (emails, IPs, home paths, API keys, JWTs, bearer tokens), and all composite values (lists, dicts, sets, tuples).", "evidence": ["e2", "e3"],
+   "keywords": [["200", "MAX_STR_LEN"], ["PII", "looks_like_pii", "email"]]},
+  {"id": "c3", "claim": "Events whose name is not in the event registry are dropped entirely, and properties not declared for that event or failing their validator are removed.", "evidence": ["e4"],
+   "keywords": [["unknown event", "not in the registry", "REGISTRY", "unknown"], ["validator", "not declared", "undeclared", "allowlist"]]}
+ ],
+ "acceptable_alternatives": [],
+ "hard_negatives": [{"file": "src/openjarvis/security/credential_stripper.py", "qualified_name": "CredentialStripper.strip"}]
+},
+{
+ "id": "s33ho_oj_local_model_no_hosted_fallback",
+ "repository": "openjarvis",
+ "category": "ambiguous_terminology", "secondary_categories": ["root_cause"],
+ "difficulty": "medium",
+ "query": "When my self-hosted model server is briefly down, requests fail with a 'model not found' error instead of quietly switching to the hosted API provider, but requests for GPT or Claude models do go to the hosted provider. Where is that routing decided, and why does it behave like this?",
+ "required_symbols": [
+  {"file": "src/openjarvis/engine/multi.py", "qualified_name": "MultiEngine._engine_for"},
+  {"file": "src/openjarvis/engine/multi.py", "qualified_name": "MultiEngine._refresh_map"}
+ ],
+ "evidence": [
+  {"id": "e1", "file": "src/openjarvis/engine/multi.py",
+   "start": "    def _refresh_map(self) -> None:",
+   "end": "        self._model_key_map = key_map",
+   "anchors": ["except Exception as exc:", "if owner is engine and self._model_key_map.get(model) == key"]},
+  {"id": "e2", "file": "src/openjarvis/engine/multi.py",
+   "start": "    _CLOUD_PREFIXES = ",
+   "end": "            f\"Check that the expected backend (e.g. vLLM server) is reachable.\"",
+   "anchors": ["self._refresh_map()", "if key == \"cloud\":", "not found in any engine"]}
+ ],
+ "required_claims": [
+  {"id": "c1", "claim": "MultiEngine looks the model up in its model-to-engine map, refreshing the map once and retrying if it is missing.", "evidence": ["e2"],
+   "keywords": [["refresh", "_refresh_map"]]},
+  {"id": "c2", "claim": "Only model names with cloud prefixes (gpt-, o1-, o3-, o4-, claude-, gemini-, openrouter/) are routed to the engine registered under the 'cloud' key.", "evidence": ["e2"],
+   "keywords": [["_CLOUD_PREFIXES", "prefix"], ["cloud"]]},
+  {"id": "c3", "claim": "Other unknown models raise a ValueError on purpose, so a transient local (e.g. vLLM) outage does not silently send every call to the cloud.", "evidence": ["e2"],
+   "keywords": [["ValueError", "raise", "error"], ["transient", "outage", "silently", "fall back", "fallback"]]},
+  {"id": "c4", "claim": "If listing models from an engine fails during refresh, the previously known models of that engine are kept so ownership is not lost.", "evidence": ["e1"],
+   "keywords": [["previously known", "keep", "keeps", "kept", "preserve", "retain"]]}
+ ],
+ "acceptable_alternatives": [],
+ "hard_negatives": [{"file": "src/openjarvis/engine/multi.py", "qualified_name": "MultiEngine.engine_key_for"}]
+}
+]}

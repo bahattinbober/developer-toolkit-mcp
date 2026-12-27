@@ -1,0 +1,15 @@
+{
+ "schema": "stage33-checkpoint/1",
+ "branch": "optimization/phase-33-product-validation",
+ "base": "51755d4",
+ "phase": "33.2-33.3 (harness pilot)",
+ "completed": ["33.0 audit", "33.1 datasets frozen"],
+ "datasets": {
+  "development": "benchmarks/grounded_tasks_stage33_development.json",
+  "validation": "benchmarks/grounded_tasks_stage33_validation.json",
+  "final_holdout": "benchmarks/grounded_tasks_stage33_holdout.json",
+  "manifest": "benchmarks/grounded_tasks_manifest_stage33.json"
+ },
+ "jobs": {},
+ "notes": "Agent runs are resumable: stage33_agent.py skips (task, condition, rep) keys already in its output JSONL."
+}

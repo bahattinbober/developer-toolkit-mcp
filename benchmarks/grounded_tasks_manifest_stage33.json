@@ -1,0 +1,50 @@
+{
+ "schema": "grounded-tasks-manifest/1",
+ "created": "2026-12-27T16:24:30+03:00",
+ "stage": "33",
+ "frozen": {
+  "final_holdout": {
+   "path": "benchmarks/grounded_tasks_stage33_holdout.json",
+   "sha256": "9c7c841b6970ed0f25d7637185d3affdb829e8e508148984a35b93f20d625715",
+   "tasks": 30,
+   "specs": {
+    "benchmarks/stage33_specs/holdout_openjarvis.json": "eaf2ea6515fab7a681d3f29bed73b720cf07499c56254dc7c18e3c837a7642dd",
+    "benchmarks/stage33_specs/holdout_celery.json": "70c1042522e368d828a7e992aa8d1b53f38d956f4e4dd02ec814f4aa9c44eb55",
+    "benchmarks/stage33_specs/holdout_mcp_sdk.json": "715e08462cc066ea6bded812693202761fe0d31a52ffaeee0178b4324c9a2a20"
+   }
+  },
+  "development": {
+   "path": "benchmarks/grounded_tasks_stage33_development.json",
+   "sha256": "4470ad0e55812a0e09460e7edf85e07f16564e7cbfb19b52f8dc03e15491c22e",
+   "tasks": 20,
+   "role": "tuning"
+  },
+  "validation": {
+   "path": "benchmarks/grounded_tasks_stage33_validation.json",
+   "sha256": "55a066c25fe4289b4059ea371da4f4c1f176d07f7159dd4868179c3a8f3c4746",
+   "tasks": 10,
+   "role": "selection only"
+  }
+ },
+ "repositories": {
+  "celery": {
+   "local_path_hint": "~/AI/celery",
+   "revision": "3f4d8d795ad128bd7430cc5dc174a802cded425c"
+  },
+  "mcp_sdk": {
+   "local_path_hint": "~/AI/corpora/mcp-python-sdk-1.30.0",
+   "revision": "d4b987a43320f593821d8d49471547f49d4fbc91"
+  },
+  "openjarvis": {
+   "local_path_hint": "~/AI/OpenJarvis",
+   "revision": "70643a080198bac69313ba14b8c02759a6ba1918"
+  }
+ },
+ "rules": [
+  "Frozen before any Stage 33 optimization or retrieval run on these tasks.",
+  "Task text was not read by the developer agent before freezing; only automated checks and counts were inspected.",
+  "Run only with --allow-final-holdout, once, after the final configuration is frozen.",
+  "Changes require a dated amendment in this manifest."
+ ],
+ "independence": "Authored by isolated LLM sub-agents that read only the pinned repository source. Same model family as the developer agent; not human-independent."
+}

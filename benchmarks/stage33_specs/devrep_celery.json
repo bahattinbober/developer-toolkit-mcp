@@ -1,0 +1,61 @@
+{"tasks": [
+ {
+  "id": "s33dv2_cel_hard_time_limit_ack",
+  "repository": "celery",
+  "category": "bug_localization",
+  "secondary_categories": ["error_handling_security"],
+  "difficulty": "medium",
+  "query": "Users report that when a task is killed for exceeding its hard time limit, sometimes no failure result is stored at all, and with late acknowledgement enabled the message is sometimes acknowledged and sometimes not. Where in the worker is the handling of a time-limit expiry decided, and what conditions control whether the failure is recorded and the message acknowledged?",
+  "required_symbols": [{"file": "celery/worker/request.py", "qualified_name": "Request.on_timeout"}],
+  "evidence": [
+   {"id": "e1", "file": "celery/worker/request.py",
+    "start": "def on_timeout(self, soft, timeout):",
+    "end": "self.acknowledge()",
+    "anchors": ["if not state.should_terminate:", "exc = TimeLimitExceeded(timeout)", "if self.task.acks_late and self.task.acks_on_failure_or_timeout:"]}
+  ],
+  "required_claims": [
+   {"id": "c1", "claim": "A soft time limit only logs a warning; the hard limit path marks the task as failed with a TimeLimitExceeded exception via the result backend.", "evidence": ["e1"],
+    "keywords": [["TimeLimitExceeded"], ["mark_as_failure", "failure", "failed"]]},
+   {"id": "c2", "claim": "The failure is not recorded when the worker is already terminating (cold shutdown, state.should_terminate).", "evidence": ["e1"],
+    "keywords": [["should_terminate", "cold shutdown", "terminat"]]},
+   {"id": "c3", "claim": "The message is acknowledged on timeout only if the task uses acks_late and acks_on_failure_or_timeout is enabled.", "evidence": ["e1"],
+    "keywords": [["acks_on_failure_or_timeout"], ["acks_late", "late ack"]]}
+  ],
+  "acceptable_alternatives": [],
+  "hard_negatives": [{"file": "celery/worker/request.py", "qualified_name": "Request.on_failure"}]
+ },
+ {
+  "id": "s33dv2_cel_bootstep_order",
+  "repository": "celery",
+  "category": "dependency_analysis",
+  "secondary_categories": ["multi_step_reasoning"],
+  "difficulty": "hard",
+  "query": "When I write a custom worker extension step that declares other steps it depends on, how does the worker work out the startup order? What happens to dependencies that were not explicitly listed, to the step that must always start last, and to a dependency that cannot be resolved?",
+  "required_symbols": [
+   {"file": "celery/bootsteps.py", "qualified_name": "Blueprint._firstpass"},
+   {"file": "celery/bootsteps.py", "qualified_name": "Blueprint._finalize_steps"}
+  ],
+  "evidence": [
+   {"id": "e1", "file": "celery/bootsteps.py",
+    "start": "def _firstpass(self, steps):",
+    "end": "stream.append(node.requires)",
+    "anchors": ["stream = deque(step.requires for step in steps.values())", "steps[node.name] = node"]},
+   {"id": "e2", "file": "celery/bootsteps.py",
+    "start": "def _finalize_steps(self, steps):",
+    "end": "raise KeyError('unknown bootstep: %s' % exc)",
+    "anchors": ["G = self.graph = DependencyGraph(", "G.add_edge(last, obj)", "return G.topsort()"]}
+  ],
+  "required_claims": [
+   {"id": "c1", "claim": "Required steps are resolved by name and transitively added to the step set even if not listed in the blueprint, using a breadth-first queue.", "evidence": ["e1"],
+    "keywords": [["transitive", "recursive", "deque", "queue", "added", "pulled in"]]},
+   {"id": "c2", "claim": "A dependency graph of steps and their requires is built and topologically sorted to obtain the boot order.", "evidence": ["e2"],
+    "keywords": [["DependencyGraph", "dependency graph"], ["topsort", "topological"]]},
+   {"id": "c3", "claim": "The step marked last gets an edge to every other step so it is ordered after all of them.", "evidence": ["e2"],
+    "keywords": [["last"], ["add_edge", "edge", "after all", "every other"]]},
+   {"id": "c4", "claim": "An unresolvable dependency during sorting is re-raised as a KeyError saying 'unknown bootstep'.", "evidence": ["e2"],
+    "keywords": [["unknown bootstep", "KeyError"]]}
+  ],
+  "acceptable_alternatives": [],
+  "hard_negatives": [{"file": "celery/bootsteps.py", "qualified_name": "Blueprint.apply"}]
+ }
+]}
