@@ -4,7 +4,8 @@ Dal: `optimization/phase-31`. `release/v1.0-completion` (`37701ba`) dokunulmadan
 
 ## Mevcut faz
 
-31.9: final held-out değerlendirmesi. Tek sefer; A0 (dört yöntem) ve seçilen A2 çalıştırılacak.
+32.0: OpenJarvis + qwen3.5:4b, 9 OpenJarvis geliştirme görevi × A/B/C × 3 tekrar = 81 çalıştırma (arka planda).
+Çıktı: `benchmarks/results/stage32/local-full-20261227.jsonl`. Çalışma alanı, scratch'teki `git archive` kopyası.
 
 ## Tamamlananlar
 
@@ -49,6 +50,19 @@ Dal: `optimization/phase-31`. `release/v1.0-completion` (`37701ba`) dokunulmadan
 - **Döngü 2 — çağrı genişletme** (`context/call_expansion.py`). 12k'da olumsuz veya nötr: 0,612 → 0,596; pencere+odak ile 0,679 → 0,640.
 - **Döngü 3 — odak parametreleri.** 25/12, 30/15, 60/30, 40/20/1 denendi. 20 sembol sınırı nedeniyle küçük pencereler bütçeyi kullanamıyor; en iyisi 40/20/2.
 - **Seçim:** A2 (doğrulamada 0,470, özgün motora göre +0,131). Bütün eşikler sağlandı. Kayıt protokol dosyasında.
+
+- **31.9 — held-out (tek sefer):** 12k'da A2 0,704, A0 0,528, RRF 0,648. 0,85 hedefi tutmadı; kapı geçilmedi.
+- **31.8 — indeks maliyeti:**
+
+  | Korpus | Sembol, soğuk | Pencere, soğuk | Sıcak |
+  |---|---|---|---|
+  | OpenJarvis | 384 s | 391 s | ≈7 s |
+  | Celery | 135 s | 179 s | ≈3 s |
+  | MCP SDK | 46 s | 41 s | <1 s |
+
+  En yüksek RSS 594 MiB.
+- **31.7 — sorgu dayanıklılığı:** başka ifadeyle yazılmış geliştirme sorgularında 12k: A0 0,537 → 0,322, RRF 0,527 → 0,341, A2 0,686 → 0,443.
+- **32.0 — pilot:** probe native araçları kabul edecek şekilde düzeltildi ve esnek ikincil puanlayıcı eklendi. Pilot2'de A, B ve C tamamlandı, her çalıştırma ≈20 s.
 
 ## Sonraki adımlar
 
