@@ -1,0 +1,62 @@
+{
+ "T1": {
+  "task_id": "s35ev_httpx_ssl_trust_store_env",
+  "A": "N30",
+  "B": "P30"
+ },
+ "T2": {
+  "task_id": "s35ev_starlette_gzip_passthrough",
+  "A": "N30",
+  "B": "P30"
+ },
+ "T3": {
+  "task_id": "s35ev_click_long_option_abbreviation",
+  "A": "P30",
+  "B": "N30"
+ },
+ "T4": {
+  "task_id": "s35ev_httpx_transparent_decompression",
+  "A": "P30",
+  "B": "N30"
+ },
+ "T5": {
+  "task_id": "s35ev_click_auto_envvar_prefix_names",
+  "A": "P30",
+  "B": "N30"
+ },
+ "T6": {
+  "task_id": "s35ev_starlette_permission_guard",
+  "A": "N30",
+  "B": "P30"
+ },
+ "T7": {
+  "task_id": "s35ev_starlette_exception_handler_flow",
+  "A": "P30",
+  "B": "N30"
+ },
+ "T8": {
+  "task_id": "s35ev_httpx_default_timeout_change",
+  "A": "P30",
+  "B": "N30"
+ },
+ "T9": {
+  "task_id": "s35ev_click_version_flag_detection",
+  "A": "N30",
+  "B": "P30"
+ },
+ "T10": {
+  "task_id": "s35ev_httpx_redirect_method_switch",
+  "A": "P30",
+  "B": "N30"
+ },
+ "T11": {
+  "task_id": "s35ev_click_hidden_input_error_masking",
+  "A": "P30",
+  "B": "N30"
+ },
+ "T12": {
+  "task_id": "s35ev_starlette_form_upload_limits",
+  "A": "N30",
+  "B": "P30"
+ }
+}
