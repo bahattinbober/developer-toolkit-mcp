@@ -16,7 +16,9 @@ person who starts it chose the workspace.
 | Sensitive files | `SENSITIVE_NAMES` (`secrets.py`, `credentials.py`, `private_key.py`, `local_settings.py`, case-insensitive) and dot-files such as `.env` are excluded from every reader | `tools/source_scope.py` |
 | Non-source files | Source tools read `.py` files only; NUL bytes are rejected | `tools/source_scope.py` |
 | Resource exhaustion | Bounded file count, file size, total bytes per search, results, output size, context budget and chunk counts | `config.py`, tool modules |
-| Code execution | No tool executes repository code or shell commands; analysis is AST parsing and text reading | — |
+| Code execution | No tool executes repository code or shell commands; analysis is AST parsing and text reading. The launcher runs Python with `-P` / `PYTHONSAFEPATH=1`, so modules in the working directory (often the workspace) are never imported | `scripts/run_mcp.sh`, `tests/test_launcher_safe_path.py` |
+| Check-then-open races | All file contents are read through component-wise `O_NOFOLLOW`, non-blocking opens (`read_workspace_bytes`), so a file swapped for a symlink or FIFO is refused | `security/secure_open.py` |
+| Symlinked `src/` | Not walked for dependency expansion (`dependency_status: source_root_unsupported`); the rest of the context is returned | `context/engine.py` |
 | Prompt injection via repository text | Responses label source as untrusted data; the server never interprets repository text as instructions | formatter, tool descriptions |
 | Data exfiltration | No network access except the local Ollama endpoint; source is sent only to Ollama for embeddings | `retrieval/embedding.py` |
 | Logging | The opt-in event log records counts and sizes only, never source, outputs, argument text or environment | `benchmark_events.py` |
@@ -31,15 +33,30 @@ every tool over stdio against an edge-case fixture.
 - **Prompt injection is mitigated, not prevented.** A malicious comment in
   the repository is returned to the agent like any other source. The agent
   and its client decide what to do with it.
-- **Sensitive data in ordinary `.py` files** (hard-coded keys in
-  `settings.py`, for example) is readable: the exclusion list is by file
-  name, not by content.
+- **Sensitive data in ordinary `.py` files is readable.** The exclusion list
+  is four exact file names (case-insensitive); `secret.py`,
+  `credentials_dev.py`, `settings.py` or files in a `secrets/` directory are
+  ordinary source. Do not rely on the toolkit to hide secrets.
+- **Hard links** inside the workspace that point to files elsewhere are read
+  like any regular file (git cannot create them; someone must have prepared
+  the tree).
+- **Paths and host name reach the model**: `analyze_project` and
+  `detect_tech_stack` report the absolute workspace path, `get_system_info`
+  the host name. Hide these tools with `DEVTOOLKIT_TOOLS` if that matters.
+  Absolute paths in the fallback reason are redacted.
+- **Synchronous tools** (`search_code`, `extract_source`, `analyze_project`,
+  `detect_tech_stack`) run on the server's event loop; a slow call delays
+  others. All are bounded (files, bytes, output).
 - **The embedding server sees source text.** Use a local Ollama instance you
   control.
 - **Ollama on another host**: the endpoint is fixed to `127.0.0.1`; on WSL2
   with mirrored networking this is the Windows host's Ollama.
 - **Dependencies**: `mcp` and `numpy` (and their transitive dependencies)
   are trusted; versions are locked in `uv.lock`.
-- No formal audit or penetration test has been performed.
+- An independent AI-agent security review (Stage 35) found one high-severity
+  issue (working-directory module import by the launcher) and several
+  low-severity ones; the high and four low ones were fixed with regression
+  tests (`STAGE35_FINAL_QA_TR.md`). No formal human audit or penetration test
+  has been performed.
 
 Report vulnerabilities as described in [SECURITY.md](../SECURITY.md).

@@ -276,3 +276,22 @@ def test_build_context_rrf_multi_file(engine):
     )
     files = {chunk["file"] for chunk in result["context"]["chunks"]}
     assert {"schedule/cron.py", "mail.py", "hardware.py"} <= files
+
+
+def test_symlinked_source_root_does_not_break_context(tmp_path):
+    from developer_toolkit.config import ToolkitConfig
+    from developer_toolkit.context.engine import build_context
+
+    workspace = tmp_path / "ws"
+    (workspace / "app").mkdir(parents=True)
+    (workspace / "app" / "a.py").write_text("def parse_cron_range(x):\n    return x\n")
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "leak.py").write_text("SECRET = 'OUTSIDE'\n")
+    (workspace / "src").symlink_to(outside, target_is_directory=True)
+
+    result = build_context(ToolkitConfig(workspace=workspace), "parse cron range")
+
+    assert result["dependencies"]["status"] == "source_root_unsupported"
+    assert all("OUTSIDE" not in c["content"] for c in result["context"]["chunks"])
+    assert [c["file"] for c in result["context"]["chunks"]] == ["app/a.py"]

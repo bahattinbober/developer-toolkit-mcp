@@ -1,6 +1,7 @@
 """Unified context generation for AI coding agents."""
 
 from dataclasses import asdict
+from pathlib import PurePosixPath
 from typing import TYPE_CHECKING
 
 from developer_toolkit.config import ToolkitConfig
@@ -11,14 +12,23 @@ from developer_toolkit.context.dependency_expansion import expand_dependencies
 from developer_toolkit.context.scope_expansion import expand_scopes
 from developer_toolkit.context.task_analyzer import analyze_task
 from developer_toolkit.security.paths import (
+    WorkspaceAccessError,
     resolve_safe_path,
     resolve_workspace,
 )
 from developer_toolkit.tools.dependency_graph import build_dependency_graph
+from developer_toolkit.tools.source_scope import is_excluded_directory
 
 if TYPE_CHECKING:
     from developer_toolkit.retrieval.semantic_engine import (
         SemanticRetrievalEngine,
+    )
+
+
+def is_source_root_allowed(source_root: str) -> bool:
+    parts = PurePosixPath(source_root).parts
+    return bool(parts) and all(
+        not part.startswith(".") and not is_excluded_directory(part) for part in parts
     )
 
 
@@ -116,9 +126,27 @@ def build_context(
     }
 
     if include_dependencies:
-        source = resolve_safe_path(root, source_root)
+        requested = PurePosixPath(source_root)
 
-        if not source.is_dir():
+        if requested.is_absolute() or ".." in requested.parts:
+            # Caller error (not repository content): reject as before.
+            resolve_safe_path(root, source_root)
+            raise WorkspaceAccessError("Source root must stay inside the workspace.")
+
+        prefixes = [
+            root.joinpath(*requested.parts[: index + 1])
+            for index in range(len(requested.parts))
+        ]
+
+        if any(
+            prefix.is_symlink() for prefix in prefixes
+        ) or not is_source_root_allowed(source_root):
+            # A symlinked or excluded source root is not walked (it could
+            # point outside the workspace or into a hidden directory); the
+            # rest of the context is still returned.
+            dependencies["status"] = "source_root_unsupported"
+
+        elif not resolve_safe_path(root, source_root).is_dir():
             dependencies["status"] = "source_root_missing"
 
         elif not primary:

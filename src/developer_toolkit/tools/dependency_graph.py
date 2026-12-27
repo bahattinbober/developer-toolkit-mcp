@@ -11,6 +11,7 @@ from developer_toolkit.security.paths import (
     resolve_safe_path,
     resolve_workspace,
 )
+from developer_toolkit.security.secure_open import read_workspace_bytes
 from developer_toolkit.tools.imports import extract_imports
 from developer_toolkit.tools.module_resolver import (
     module_name_from_path,
@@ -124,16 +125,9 @@ def build_dependency_graph(
 
     for module, relative in sorted(index.items()):
         try:
-            path = resolve_safe_path(root, relative)
+            data = read_workspace_bytes(root, relative, config.max_file_size)
 
-            if not stat.S_ISREG(path.stat().st_mode):
-                skipped += 1
-                continue
-
-            with path.open("rb") as handle:
-                data = handle.read(config.max_file_size + 1)
-
-            if len(data) > config.max_file_size or b"\x00" in data:
+            if data is None or b"\x00" in data:
                 skipped += 1
                 continue
 

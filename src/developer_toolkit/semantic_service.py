@@ -1,6 +1,7 @@
 """Semantic retrieval service for MCP tools."""
 
 import json
+import re
 from dataclasses import asdict
 from threading import RLock
 from typing import Literal
@@ -19,6 +20,14 @@ CONTEXT_METHODS = ("rrf", "semantic", "lexical")
 """``rrf`` (default): embedding similarity fused with BM25. ``semantic``:
 embedding similarity only (the pre-Stage 35 default, kept for compatibility).
 ``lexical``: keyword scoring without an embedding server."""
+
+
+_ABSOLUTE_PATH = re.compile(r"/[^\s'\"]*[^\s'\".,:;]")
+
+
+def redact_paths(message: str) -> str:
+    """Hide absolute paths (e.g. the cache location in the home directory)."""
+    return _ABSOLUTE_PATH.sub("<path>", message)
 
 
 def serialize(data: dict) -> str:
@@ -143,7 +152,7 @@ class SemanticService:
                     raise
 
                 method = "lexical"
-                fallback_reason = str(error)[:300]
+                fallback_reason = redact_paths(str(error))[:300]
                 result = run(method)
 
             compact = json.loads(format_compact_context(result))

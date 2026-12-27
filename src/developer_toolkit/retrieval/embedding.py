@@ -186,7 +186,14 @@ class OllamaEmbeddingClient:
                 request,
                 timeout=self.config.timeout,
             ) as response:
-                result = json.load(response)
+                # Bound the response: about 32 bytes per JSON float is ample.
+                limit = 4 * 1024 * 1024 + len(texts) * self.config.dimensions * 32
+                payload = response.read(limit + 1)
+
+            if len(payload) > limit:
+                raise EmbeddingError("Ollama response exceeds size limit.")
+
+            result = json.loads(payload)
 
         except urllib.error.HTTPError as exc:
             error = (

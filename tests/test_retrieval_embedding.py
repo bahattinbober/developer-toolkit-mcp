@@ -352,3 +352,14 @@ def test_retry_disabled(monkeypatch, no_retry_sleep):
 def test_invalid_retry_config(kwargs):
     with pytest.raises(ValueError):
         EmbeddingConfig(**kwargs)
+
+
+def test_oversized_response_rejected(client, monkeypatch):
+    opener = Mock()
+    opener.open.return_value = io.BytesIO(
+        b'{"embeddings": [' + b" " * (6 * 1024 * 1024) + b"]}"
+    )
+    monkeypatch.setattr("urllib.request.build_opener", Mock(return_value=opener))
+
+    with pytest.raises(EmbeddingError, match="size limit"):
+        client.embed_query("example")

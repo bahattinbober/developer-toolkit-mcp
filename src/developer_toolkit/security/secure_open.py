@@ -71,3 +71,36 @@ def open_workspace_file(
 
     finally:
         os.close(directory_fd)
+
+
+def read_workspace_bytes(
+    workspace: str | Path,
+    requested_path: str | Path,
+    limit: int,
+) -> bytes | None:
+    """Read at most ``limit`` bytes of a regular workspace file, race-free.
+
+    Opens with ``open_workspace_file`` (no symlinks in any component, regular
+    files only, non-blocking so a FIFO cannot hang the server). Returns None
+    if the file is larger than ``limit``.
+    """
+
+    with open_workspace_file(workspace, requested_path) as fd:
+        if os.fstat(fd).st_size > limit:
+            return None
+
+        chunks = []
+        remaining = limit + 1
+
+        while remaining > 0:
+            chunk = os.read(fd, min(remaining, 1 << 20))
+
+            if not chunk:
+                break
+
+            chunks.append(chunk)
+            remaining -= len(chunk)
+
+        data = b"".join(chunks)
+
+    return None if len(data) > limit else data

@@ -327,3 +327,26 @@ def test_invalid_task(service, task):
         instance.context(task)
 
     engine.refresh.assert_not_called()
+
+
+def test_fallback_reason_hides_absolute_paths(service):
+    instance, engine = service
+    engine.ready = False
+    engine.refresh.side_effect = EmbeddingError(
+        "Embedding cache is not a valid SQLite database: "
+        "/home/user/.cache/developer-toolkit/x.sqlite3. Delete the file to rebuild the cache."
+    )
+    with (
+        patch(f"{MODULE}.build_context", return_value={"selection": {}}),
+        patch(
+            f"{MODULE}.format_compact_context",
+            return_value='{"notice":"Untrusted source."}',
+        ),
+    ):
+        result = json.loads(instance.context("gpu"))
+    reason = result["fallback"]["reason"]
+    assert "/home/user" not in reason
+    assert reason == (
+        "Embedding cache is not a valid SQLite database: <path>. "
+        "Delete the file to rebuild the cache."
+    )

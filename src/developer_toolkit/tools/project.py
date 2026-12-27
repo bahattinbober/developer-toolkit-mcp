@@ -2,15 +2,14 @@
 
 import json
 import os
-import stat
 from collections import defaultdict
 
 from developer_toolkit.config import ToolkitConfig
 from developer_toolkit.security.paths import (
     WorkspaceAccessError,
-    resolve_safe_path,
     resolve_workspace,
 )
+from developer_toolkit.security.secure_open import read_workspace_bytes
 
 LANGUAGES = {
     ".py": "Python",
@@ -55,6 +54,9 @@ IGNORED_DIRS = {
     "coverage",
 }
 
+MAX_TOTAL_BYTES = 64 * 1024 * 1024
+"""Upper bound on bytes read by one analyze_project call (like search_code)."""
+
 SENSITIVE_NAMES = {
     "secrets.py",
     "credentials.py",
@@ -67,30 +69,28 @@ def analyze_project(config: ToolkitConfig) -> str:
     """Analyze source files inside the configured workspace."""
     root = resolve_workspace(config.workspace)
 
-    languages = defaultdict(
-        lambda: {"files": 0, "lines": 0, "bytes": 0}
-    )
+    languages = defaultdict(lambda: {"files": 0, "lines": 0, "bytes": 0})
 
     scanned = 0
     skipped = 0
     truncated = False
+    read_bytes = 0
 
-    for directory, dirs, files in os.walk(
-        root, followlinks=False
-    ):
+    for directory, dirs, files in os.walk(root, followlinks=False):
         from pathlib import Path
 
         current = Path(directory)
 
         dirs[:] = sorted(
-            name for name in dirs
+            name
+            for name in dirs
             if name not in IGNORED_DIRS
             and not name.startswith(".")
             and not (current / name).is_symlink()
         )
 
         for name in sorted(files):
-            if scanned >= config.max_files:
+            if scanned >= config.max_files or read_bytes >= MAX_TOTAL_BYTES:
                 truncated = True
                 break
 
@@ -112,24 +112,14 @@ def analyze_project(config: ToolkitConfig) -> str:
                 continue
 
             try:
-                safe_path = resolve_safe_path(root, path)
-                info = safe_path.stat()
+                data = read_workspace_bytes(
+                    root, path.relative_to(root), config.max_file_size
+                )
 
-                if not stat.S_ISREG(info.st_mode):
-                    skipped += 1
-                    continue
+                if data is not None:
+                    read_bytes += len(data)
 
-                if info.st_size > config.max_file_size:
-                    skipped += 1
-                    continue
-
-                with safe_path.open("rb") as handle:
-                    data = handle.read(config.max_file_size + 1)
-
-                if (
-                    len(data) > config.max_file_size
-                    or b"\x00" in data
-                ):
+                if data is None or b"\x00" in data:
                     skipped += 1
                     continue
 
@@ -152,15 +142,9 @@ def analyze_project(config: ToolkitConfig) -> str:
         {
             "workspace": str(root),
             "languages": dict(sorted(languages.items())),
-            "total_files": sum(
-                item["files"] for item in languages.values()
-            ),
-            "total_lines": sum(
-                item["lines"] for item in languages.values()
-            ),
-            "total_bytes": sum(
-                item["bytes"] for item in languages.values()
-            ),
+            "total_files": sum(item["files"] for item in languages.values()),
+            "total_lines": sum(item["lines"] for item in languages.values()),
+            "total_bytes": sum(item["bytes"] for item in languages.values()),
             "scanned_files": scanned,
             "skipped_files": skipped,
             "truncated": truncated,
