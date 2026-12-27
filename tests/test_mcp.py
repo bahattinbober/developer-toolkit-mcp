@@ -296,6 +296,24 @@ async def test_mcp_invalid_context_budget(server_parameters):
 
 
 @pytest.mark.asyncio
+async def test_mcp_task_context_method_schema(server_parameters):
+    async with (
+        stdio_client(server_parameters) as streams,
+        ClientSession(*streams) as session,
+    ):
+        await session.initialize()
+        result = await session.list_tools()
+
+        tool = next(item for item in result.tools if item.name == "get_task_context")
+        method = tool.inputSchema["properties"]["method"]
+
+        # Stage 35: RRF is the default; previous methods remain available.
+        assert method["enum"] == ["rrf", "semantic", "lexical"]
+        assert method["default"] == "rrf"
+        assert "semantic_search" not in tool.description
+
+
+@pytest.mark.asyncio
 async def test_mcp_search_code_schema(server_parameters):
     async with (
         stdio_client(server_parameters) as streams,

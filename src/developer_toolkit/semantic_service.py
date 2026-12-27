@@ -10,9 +10,15 @@ from developer_toolkit.context.engine import build_context
 from developer_toolkit.context.formatter import (
     format_compact_context,
 )
+from developer_toolkit.retrieval.embedding import EmbeddingError
 from developer_toolkit.retrieval.semantic_engine import (
     SemanticRetrievalEngine,
 )
+
+CONTEXT_METHODS = ("rrf", "semantic", "lexical")
+"""``rrf`` (default): embedding similarity fused with BM25. ``semantic``:
+embedding similarity only (the pre-Stage 35 default, kept for compatibility).
+``lexical``: keyword scoring without an embedding server."""
 
 
 def serialize(data: dict) -> str:
@@ -88,7 +94,7 @@ class SemanticService:
         candidate_limit: int = 50,
         max_chunks: int = 20,
         include_dependencies: bool = True,
-        method: Literal["semantic", "lexical"] = "semantic",
+        method: Literal["rrf", "semantic", "lexical"] = "rrf",
     ) -> str:
         if not isinstance(task, str) or not task.strip():
             raise ValueError("Task must be non-empty text.")
@@ -105,12 +111,24 @@ class SemanticService:
         if not 1 <= max_chunks <= 30:
             raise ValueError("Invalid chunk limit.")
 
-        if method not in ("semantic", "lexical"):
+        if method not in CONTEXT_METHODS:
             raise ValueError("Invalid retrieval method.")
 
         with self._operation_lock:
-            if method == "semantic":
-                self._ensure_ready()
+            requested = method
+            fallback_reason = None
+
+            if method != "lexical":
+                try:
+                    self._ensure_ready()
+                except EmbeddingError as error:
+                    # The default method degrades to lexical retrieval with a
+                    # visible notice; an explicit "semantic" request fails.
+                    if method != "rrf":
+                        raise
+
+                    method = "lexical"
+                    fallback_reason = str(error)[:300]
 
             result = build_context(
                 self.config,
@@ -119,18 +137,30 @@ class SemanticService:
                 candidate_limit=candidate_limit,
                 max_chunks=max_chunks,
                 include_dependencies=include_dependencies,
-                semantic_engine=(self.engine if method == "semantic" else None),
+                semantic_engine=(self.engine if method != "lexical" else None),
+                ranking="rrf" if method == "rrf" else "semantic",
             )
 
             compact = json.loads(format_compact_context(result))
 
             compact["method"] = method
 
+            if fallback_reason is not None:
+                compact["fallback"] = {
+                    "requested_method": requested,
+                    "used_method": method,
+                    "reason": fallback_reason,
+                }
+                compact["notice"] += (
+                    " The embedding server was unavailable, so lexical"
+                    " retrieval was used; results may be less relevant."
+                )
+
             compact["index_generation"] = result["selection"].get("index_generation")
 
             compact["read_errors"] = result["selection"].get("read_errors", 0)
 
-            if method == "semantic":
+            if method != "lexical":
                 compact["notice"] += (
                     " The semantic index may be stale. Refresh after workspace changes."
                 )

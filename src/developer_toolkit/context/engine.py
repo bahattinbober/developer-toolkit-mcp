@@ -36,6 +36,7 @@ def build_context(
     packing_strategy: str = "rank",
     diversity: DiversityConfig | None = None,
     availability_report: bool = False,
+    ranking: str = "semantic",
 ) -> dict:
     """Build a bounded context package for a coding task.
 
@@ -43,6 +44,9 @@ def build_context(
     ``match_windows`` packs the matched window of window-mode candidates,
     ``packing_strategy``/``diversity`` select redundancy-aware packing and
     ``availability_report`` adds a bounded selected/omitted report.
+    ``ranking`` selects the semantic engine's candidate ranking:
+    ``semantic`` (embedding similarity) or ``rrf`` (embedding similarity
+    fused with BM25).
     """
 
     if not 1 <= max_chars <= 200000:
@@ -75,6 +79,7 @@ def build_context(
         selection = semantic_engine.select_candidates(
             task,
             limit=candidate_limit,
+            ranking=ranking,
         )
 
         status = semantic_engine.status()

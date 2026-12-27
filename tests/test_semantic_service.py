@@ -6,6 +6,7 @@ from unittest.mock import Mock, patch
 import pytest
 
 from developer_toolkit.config import ToolkitConfig
+from developer_toolkit.retrieval.embedding import EmbeddingError
 from developer_toolkit.retrieval.semantic_engine import (
     IndexStatistics,
 )
@@ -192,10 +193,67 @@ def test_semantic_context(service):
 
     engine.refresh.assert_called_once()
 
-    assert result["method"] == "semantic"
+    # Stage 35: RRF is the default method.
+    assert result["method"] == "rrf"
     assert result["index_generation"] == 1
+    assert "fallback" not in result
 
     assert build.call_args.kwargs["semantic_engine"] is engine
+    assert build.call_args.kwargs["ranking"] == "rrf"
+
+
+def test_explicit_semantic_context(service):
+    instance, engine = service
+
+    with (
+        patch(f"{MODULE}.build_context") as build,
+        patch(
+            f"{MODULE}.format_compact_context",
+            return_value='{"notice":"Untrusted source."}',
+        ),
+    ):
+        build.return_value = {"selection": {"index_generation": 1}}
+
+        result = json.loads(instance.context("gpu", method="semantic"))
+
+    assert result["method"] == "semantic"
+    assert build.call_args.kwargs["semantic_engine"] is engine
+    assert build.call_args.kwargs["ranking"] == "semantic"
+
+
+def test_default_falls_back_to_lexical_without_embeddings(service):
+    instance, engine = service
+    engine.ready = False
+    engine.refresh.side_effect = EmbeddingError("Ollama is not reachable")
+
+    with (
+        patch(f"{MODULE}.build_context") as build,
+        patch(
+            f"{MODULE}.format_compact_context",
+            return_value='{"notice":"Untrusted source."}',
+        ),
+    ):
+        build.return_value = {"selection": {}}
+
+        result = json.loads(instance.context("gpu"))
+
+    assert result["method"] == "lexical"
+    assert result["fallback"] == {
+        "requested_method": "rrf",
+        "used_method": "lexical",
+        "reason": "Ollama is not reachable",
+    }
+    assert "lexical retrieval was used" in result["notice"]
+    assert build.call_args.kwargs["semantic_engine"] is None
+
+
+def test_explicit_semantic_does_not_fall_back(service):
+    instance, engine = service
+    engine.ready = False
+    engine.refresh.side_effect = EmbeddingError("Ollama is not reachable")
+
+    with pytest.raises(EmbeddingError):
+        instance.context("gpu", method="semantic")
 
 
 @pytest.mark.parametrize(

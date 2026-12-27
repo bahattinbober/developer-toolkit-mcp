@@ -1,0 +1,149 @@
+{
+ "summary": {
+  "tasks": 20,
+  "ranking_equal": 20,
+  "chunks_equal": 20
+ },
+ "rows": [
+  {
+   "task_id": "s33dv_oj_a2a_auth_and_task_errors",
+   "ranking_equal": true,
+   "chunks_equal": true,
+   "bench_chunks": 12,
+   "prod_chunks": 12
+  },
+  {
+   "task_id": "s33dv_oj_user_timezone_precedence",
+   "ranking_equal": true,
+   "chunks_equal": true,
+   "bench_chunks": 13,
+   "prod_chunks": 13
+  },
+  {
+   "task_id": "s33dv_oj_skill_step_reference_cycle",
+   "ranking_equal": true,
+   "chunks_equal": true,
+   "bench_chunks": 7,
+   "prod_chunks": 7
+  },
+  {
+   "task_id": "s33dv_oj_markdown_chunk_boundaries",
+   "ranking_equal": true,
+   "chunks_equal": true,
+   "bench_chunks": 6,
+   "prod_chunks": 6
+  },
+  {
+   "task_id": "s33dv_oj_skill_trust_tier",
+   "ranking_equal": true,
+   "chunks_equal": true,
+   "bench_chunks": 15,
+   "prod_chunks": 15
+  },
+  {
+   "task_id": "s33dv_cel_autodiscover_lazy_flow",
+   "ranking_equal": true,
+   "chunks_equal": true,
+   "bench_chunks": 19,
+   "prod_chunks": 19
+  },
+  {
+   "task_id": "s33dv_cel_redis_chord_completion",
+   "ranking_equal": true,
+   "chunks_equal": true,
+   "bench_chunks": 8,
+   "prod_chunks": 8
+  },
+  {
+   "task_id": "s33dv_cel_worker_shutdown_flags",
+   "ranking_equal": true,
+   "chunks_equal": true,
+   "bench_chunks": 10,
+   "prod_chunks": 10
+  },
+  {
+   "task_id": "s33dv_cel_cron_ranges_steps",
+   "ranking_equal": true,
+   "chunks_equal": true,
+   "bench_chunks": 14,
+   "prod_chunks": 14
+  },
+  {
+   "task_id": "s33dv_cel_chunks_iterator",
+   "ranking_equal": true,
+   "chunks_equal": true,
+   "bench_chunks": 18,
+   "prod_chunks": 18
+  },
+  {
+   "task_id": "s33dv_mcp_stdio_env_missing_vars",
+   "ranking_equal": true,
+   "chunks_equal": true,
+   "bench_chunks": 9,
+   "prod_chunks": 9
+  },
+  {
+   "task_id": "s33dv_mcp_fastmcp_tool_call_path",
+   "ranking_equal": true,
+   "chunks_equal": true,
+   "bench_chunks": 5,
+   "prod_chunks": 5
+  },
+  {
+   "task_id": "s33dv_mcp_tool_name_validation_strict",
+   "ranking_equal": true,
+   "chunks_equal": true,
+   "bench_chunks": 13,
+   "prod_chunks": 13
+  },
+  {
+   "task_id": "s33dv2_oj_empty_allowed_dirs_impact",
+   "ranking_equal": true,
+   "chunks_equal": true,
+   "bench_chunks": 10,
+   "prod_chunks": 10
+  },
+  {
+   "task_id": "s33dv2_oj_constant_time_secret_checks",
+   "ranking_equal": true,
+   "chunks_equal": true,
+   "bench_chunks": 9,
+   "prod_chunks": 9
+  },
+  {
+   "task_id": "s33dv2_cel_hard_time_limit_ack",
+   "ranking_equal": true,
+   "chunks_equal": true,
+   "bench_chunks": 8,
+   "prod_chunks": 8
+  },
+  {
+   "task_id": "s33dv2_cel_bootstep_order",
+   "ranking_equal": true,
+   "chunks_equal": true,
+   "bench_chunks": 14,
+   "prod_chunks": 14
+  },
+  {
+   "task_id": "s33dv2_mcp_fastmcp_env_settings",
+   "ranking_equal": true,
+   "chunks_equal": true,
+   "bench_chunks": 9,
+   "prod_chunks": 9
+  },
+  {
+   "task_id": "s33dv2_mcp_oauth_discovery_order",
+   "ranking_equal": true,
+   "chunks_equal": true,
+   "bench_chunks": 6,
+   "prod_chunks": 6
+  },
+  {
+   "task_id": "s33dv2_mcp_dcr_rejections",
+   "ranking_equal": true,
+   "chunks_equal": true,
+   "bench_chunks": 6,
+   "prod_chunks": 6
+  }
+ ]
+}

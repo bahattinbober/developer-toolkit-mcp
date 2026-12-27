@@ -148,6 +148,26 @@ def test_candidate_limit_forwarded(setup):
     engine.select_candidates.assert_called_once_with(
         "gpu",
         limit=7,
+        ranking="semantic",
+    )
+
+
+def test_ranking_forwarded(setup):
+    config, engine = setup
+
+    build_context(
+        config,
+        "gpu",
+        candidate_limit=7,
+        semantic_engine=engine,
+        include_dependencies=False,
+        ranking="rrf",
+    )
+
+    engine.select_candidates.assert_called_once_with(
+        "gpu",
+        limit=7,
+        ranking="rrf",
     )
 
 
