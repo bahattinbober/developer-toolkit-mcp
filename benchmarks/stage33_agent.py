@@ -371,8 +371,16 @@ def run_agent(
     num_predict: int = 2048,
     timeout: float = 300.0,
     chat: Callable[[dict, float], dict] = ollama_chat,
+    compact_history: float | None = None,
+    keep_recent_tool_outputs: int = 2,
 ) -> dict:
-    """Run one bounded agent episode. Never raises for model/tool failures."""
+    """Run one bounded agent episode. Never raises for model/tool failures.
+
+    ``compact_history`` (Stage 35, off by default): when the previous turn's
+    prompt exceeded this fraction of ``num_ctx``, older tool outputs (all but
+    the ``keep_recent_tool_outputs`` most recent) are replaced by a short
+    placeholder before the next request, as context-managing coding agents do.
+    """
 
     INTERNAL_LLM.clear()
     messages: list[dict] = [
@@ -386,6 +394,21 @@ def run_agent(
     answer = ""
     forced = False
     error = None
+    elided = 0
+    placeholder = "[earlier tool output removed to save context; call the tool again if needed]"
+
+    def compact() -> None:
+        nonlocal elided
+        if compact_history is None or not turns:
+            return
+        last = turns[-1]["prompt_tokens"] or 0
+        if last <= compact_history * num_ctx:
+            return
+        tool_indexes = [i for i, m in enumerate(messages) if m["role"] == "tool"]
+        for index in tool_indexes[: max(0, len(tool_indexes) - keep_recent_tool_outputs)]:
+            if messages[index]["content"] != placeholder:
+                messages[index] = {**messages[index], "content": placeholder}
+                elided += 1
 
     def request(with_tools: bool) -> dict:
         body = {
@@ -423,6 +446,7 @@ def run_agent(
                         "from what you have found, with citations.",
                     }
                 )
+            compact()
             message = request(with_tools=not final_turn)
             calls = message.get("tool_calls") or []
             messages.append(
@@ -478,6 +502,7 @@ def run_agent(
     internal_prompt = sum(c.get("prompt_tokens") or 0 for c in INTERNAL_LLM)
     internal_completion = sum(c.get("completion_tokens") or 0 for c in INTERNAL_LLM)
     return {
+        "elided_tool_outputs": elided,
         "internal_llm_calls": len(INTERNAL_LLM),
         "internal_prompt_tokens": internal_prompt,
         "internal_completion_tokens": internal_completion,

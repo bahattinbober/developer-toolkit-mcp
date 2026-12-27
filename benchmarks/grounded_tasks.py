@@ -32,6 +32,9 @@ CATEGORIES = frozenset(
         "multi_step_reasoning",
         "multi_evidence",
         "ambiguous_terminology",
+        # Stage 35 addition: the requested behaviour does not exist; the
+        # evidence shows what the code does instead.
+        "insufficient_evidence",
     }
 )
 SPLITS = frozenset({"development", "validation", "final_holdout"})

@@ -68,12 +68,24 @@ def repository_index(root: str) -> tuple[frozenset[str], frozenset[str], dict[st
     return frozenset(files), frozenset(identifiers), lines
 
 
-def _resolve(path: str, files: frozenset[str]) -> str | None:
+def _resolve_all(path: str, files: frozenset[str]) -> list[str]:
+    """Every repository file a cited path can denote, sorted.
+
+    A bare or partial path (``events.py``) may match several files; callers
+    must not depend on set iteration order (Stage 35 fix: the previous
+    version picked an arbitrary match, which made citation checks depend on
+    PYTHONHASHSEED).
+    """
+
     path = path.lstrip("./")
     if path in files:
-        return path
-    matches = [f for f in files if f.endswith("/" + path)]
-    return matches[0] if len(matches) == 1 else (matches[0] if matches else None)
+        return [path]
+    return sorted(f for f in files if f.endswith("/" + path))
+
+
+def _resolve(path: str, files: frozenset[str]) -> str | None:
+    matches = _resolve_all(path, files)
+    return matches[0] if matches else None
 
 
 def claim_coverage(task: dict, answer: str) -> dict:
@@ -108,12 +120,13 @@ def hallucination(answer: str, root: Path) -> dict:
     fabricated_identifiers = sorted(t for t in candidates if t not in identifiers)
     invalid = []
     for match in CITATION.finditer(answer):
-        resolved = _resolve(match.group(1), files)
-        if resolved is None:
+        candidates_for_path = _resolve_all(match.group(1), files)
+        if not candidates_for_path:
             continue
         start = int(match.group(2))
         end = int(match.group(3) or start)
-        if max(start, end) > line_counts.get(resolved, 0) + 1:
+        # Invalid only if no file the path can denote has these lines.
+        if max(start, end) > max(line_counts.get(f, 0) for f in candidates_for_path) + 1:
             invalid.append(match.group(0))
     return {
         "paths_named": len(paths),

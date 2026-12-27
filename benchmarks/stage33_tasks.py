@@ -38,6 +38,11 @@ REPOS = {
         "~/AI/corpora/mcp-python-sdk-1.30.0",
         "d4b987a43320f593821d8d49471547f49d4fbc91",
     ),
+    # Stage 35 fresh corpora: wheel contents of the toolkit's locked
+    # dependencies, each committed once in a local repository (no network).
+    "httpx": ("~/AI/corpora/httpx-0.29.0", "37eb6c12d2c6488b832568480488088b03288cb5"),
+    "starlette": ("~/AI/corpora/starlette-1.10.0", "6ef2e4ce0fcafd9dd2a7e02e289645d4cbf72586"),
+    "click": ("~/AI/corpora/click-8.5.1", "f108ea88eb851e2308e33d6093917bd817697e91"),
 }
 DIFFICULTIES = {"easy", "medium", "hard"}
 IDENTIFIER = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*\b")
