@@ -4,7 +4,7 @@ Dal: `optimization/phase-31`. `release/v1.0-completion` (`37701ba`) dokunulmadan
 
 ## Mevcut faz
 
-31.2–31.3: temel ölçüm ve teşhis.
+31.9: final held-out değerlendirmesi. Tek sefer; A0 (dört yöntem) ve seçilen A2 çalıştırılacak.
 
 ## Tamamlananlar
 
@@ -22,14 +22,45 @@ Dal: `optimization/phase-31`. `release/v1.0-completion` (`37701ba`) dokunulmadan
 - Kapsam genişletmesi ebeveyn sınıfları 0,9×skor ile ekliyor; bu adaylar birincil 50 adayın tamamından sonra geliyor.
 - Dosya başına 8000 karakter ve 20 parça sınırı var.
 
+- **31.2 — temel ölçüm.** Geliştirme setinde 12k bütçede birincil metrik:
+
+  | Yöntem | Değer |
+  |---|---|
+  | Semantik | 0,537 |
+  | RRF | 0,527 |
+  | BM25 | 0,468 |
+  | Lexical | 0,283 |
+  | A2 | 0,686 |
+
+  Doğrulama setinde: semantik 0,339, RRF 0,438, A2 0,470.
+
+- **31.3 — teşhis** (`benchmarks/diagnose_stage31.py`). Geliştirme setinde semantik yöntem, 12k bütçe, 51 kanıt öğesi:
+
+  | Aşama | Öğe |
+  |---|---|
+  | Kapsandı | 26 |
+  | Aday ama paketlenmedi | 10 |
+  | Baş-120 kesimi | 6 |
+  | Retrieve edilmedi | 5 |
+  | 50. sıranın altında | 3 |
+  | Sahibi yok | 1 |
+
+- **Döngü 1 — odak paketleme** (`context/focus.py`). Geliştirme setinde 0,537 → 0,612 (bağ-kırma düzeltmesiyle 0,676). Doğrulamada 0,385 (düzeltmeyle 0,357). A2'yi geçmedi.
+- **Döngü 2 — çağrı genişletme** (`context/call_expansion.py`). 12k'da olumsuz veya nötr: 0,612 → 0,596; pencere+odak ile 0,679 → 0,640.
+- **Döngü 3 — odak parametreleri.** 25/12, 30/15, 60/30, 40/20/1 denendi. 20 sembol sınırı nedeniyle küçük pencereler bütçeyi kullanamıyor; en iyisi 40/20/2.
+- **Seçim:** A2 (doğrulamada 0,470, özgün motora göre +0,131). Bütün eşikler sağlandı. Kayıt protokol dosyasında.
+
 ## Sonraki adımlar
 
-1. Teşhis harness'ı: kanıt öğesi başına hangi aşamada kaybolduğunu belirlemek (retrieve edilmedi / düşük sıralandı / paketlenmedi / kesildi).
-2. Dev ve val setlerinde temel ölçüm: lexical, BM25, semantik, RRF, A2.
+1. Held-out: A0 ve A2, depo başına (`--repository`).
+2. 31.8: performans (indeks maliyeti) ve gerileme kontrolü.
+3. 32.0: OpenJarvis / qwen3.5:4b pilotu.
+4. Raporlar.
 
 ## Reddedilen yaklaşımlar
 
-(henüz yok)
+- Varsayılan olarak odak paketleme: doğrulamada A2'nin altında kaldı ve geliştirme ile doğrulama arasında tutarsız davrandı.
+- Çağrı genişletme: 12k'da kazanç yok.
 
 ## Bilinen sınırlamalar
 
