@@ -1,6 +1,6 @@
 [project]
 name = "developer-toolkit-mcp"
-version = "1.0.0rc1"
+version = "1.1.0rc1"
 description = "Local developer intelligence tools for MCP-compatible AI agents."
 requires-python = ">=3.11"
 dependencies = [

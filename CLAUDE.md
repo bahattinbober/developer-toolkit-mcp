@@ -77,6 +77,16 @@ uv run python -m pytest -q
   is requested.
 - `semantic_service.py` — one engine per MCP server process; index is built
   in memory on first semantic call (cold start inside the first tool call).
+  `context(method="rrf"|"semantic"|"lexical")`, default `rrf` (Stage 35:
+  `SemanticRetrievalEngine.select_candidates(ranking="rrf")`, `RRFConfig(k=60,
+  depth=500)`, BM25 lazily per snapshot). On `EmbeddingError` (index build or
+  query) the default falls back to lexical with a `fallback` field; explicit
+  `semantic` raises. Fallback reasons have absolute paths redacted.
+- Packaging (Stage 35): hatchling, entry point `developer-toolkit-mcp`
+  (`developer_toolkit.server:main`); `scripts/run_mcp.sh` runs Python with
+  `-P`/`PYTHONSAFEPATH=1` (never import from the workspace cwd).
+- `security/secure_open.read_workspace_bytes` — bounded race-free read; used
+  by `analyze_project` (64 MiB total cap) and the dependency graph.
 - Root `server.py` is a legacy prototype (hard-coded OpenJarvis path); not
   used by `scripts/run_mcp.sh`.
 
@@ -183,7 +193,23 @@ PYTHONPATH=src:benchmarks uv run python benchmarks/run_grounded_evaluation.py \
   --label <label> --output benchmarks/results/grounded-dev-<label>-<date>.json
 ```
 
-## Latest phase — Stage 31–32 (branch `optimization/phase-31`, not pushed)
+## Latest phase — Stage 35–36 (branch `release/stage35-productization`, not pushed)
+
+- Handover `FINAL_STAGE35_36_HANDOVER_TR.md`; reports `STAGE35_*_TR.md`;
+  owner guide `OWNER_TECHNICAL_GUIDE_TR.md`; English docs in `docs/`.
+- Version 1.1.0rc1 (not tagged). Decision B (public RC with documented
+  limitations) — blocked on the owner choosing a license (none exists).
+- Stage 35 fresh set `benchmarks/grounded_tasks_stage35_eval.json` (httpx,
+  Starlette, Click wheel snapshots under `~/AI/corpora/`), FROZEN and used
+  once (protocol `STAGE35_EVALUATION_PROTOCOL_TR.md`). Do not tune on it.
+- Results: 4B median tokens −84 %, total −45 %, claim coverage unchanged
+  (non-inferiority not met); qwen3:8b mostly answers without tools; offline
+  12k RRF 0.509 vs semantic 0.571 (n.s.).
+- Harness `benchmarks/stage35_agent.py` (N/P/Q, `--think`), analysis
+  `stage35_analyze.py`, judge `stage35_judge.py`, reliability
+  `stage35_reliability.py`, review packet `stage35_review_packet.py`.
+
+## Previous phase — Stage 31–32 (branch `optimization/phase-31`, not pushed)
 
 - Progress: `OPTIMIZATION_PROGRESS_TR.md`; final report `FINAL_OPTIMIZATION_REPORT_TR.md`
   (+ QUALITY_GATE, ROOT_CAUSE, EXPERIMENTS, PERFORMANCE, LOCAL_MODEL, FINAL_PRODUCT_DECISION).

@@ -3,7 +3,7 @@
 All notable changes to this project. Versions follow
 [semantic versioning](https://semver.org); release candidates are marked `rc`.
 
-## [1.1.0rc1] — unreleased
+## [1.1.0rc1] — 2026-12-28 (release candidate, not tagged)
 
 ### Changed
 - **`get_task_context` now ranks with Reciprocal Rank Fusion by default.** The
