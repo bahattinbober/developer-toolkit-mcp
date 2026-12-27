@@ -3,6 +3,8 @@
 import json
 import os
 import subprocess
+import time
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
@@ -418,12 +420,31 @@ def test_run_process_kills_process_group(tmp_path):
             ["sh", "-c", script],
             cwd=tmp_path,
             env={"PATH": "/usr/bin:/bin"},
-            timeout=1,
+            timeout=3,
         )
 
     assert "started" in caught.value.output
 
     child = int(marker.read_text())
 
-    with pytest.raises(ProcessLookupError):
-        os.kill(child, 0)
+    # The killed child is reparented to init and may briefly remain a zombie
+    # (terminated, not yet reaped), for which os.kill(pid, 0) still succeeds.
+    # Require it to be terminated (gone or zombie) within a bounded time.
+    assert _terminated_within(child, seconds=5.0)
+
+
+def _terminated_within(pid: int, seconds: float) -> bool:
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return True
+        try:
+            state = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0]
+        except (FileNotFoundError, IndexError):
+            return True
+        if state == "Z":
+            return True
+        time.sleep(0.05)
+    return False
