@@ -539,8 +539,8 @@ async def main_async(args: argparse.Namespace) -> int:
         tmp_path = Path(tmp)
         outside = tmp_path / "outside"
         outside.mkdir()
-        home = tmp_path / "home"
-        home.mkdir()
+        home = args.server_home or tmp_path / "home"
+        home.mkdir(exist_ok=True)
         workspace = build_fixture(tmp_path, outside)
 
         sessions = {}
@@ -587,6 +587,11 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--large-workspace", type=Path)
     parser.add_argument("--skip-semantic", action="store_true")
+    parser.add_argument(
+        "--server-home",
+        type=Path,
+        help="HOME for the server (embedding cache location); default: temporary",
+    )
     args = parser.parse_args()
     if args.output.exists():
         raise SystemExit(f"Refusing to overwrite {args.output}")

@@ -1,0 +1,58 @@
+{
+  "schema": "index-cost/1",
+  "recorded_at": "2026-12-27T10:05:22Z",
+  "workspace": "~/AI/OpenJarvis",
+  "revision": "70643a080198bac69313ba14b8c02759a6ba1918",
+  "representation": "window",
+  "window": {
+    "lines": 40,
+    "overlap": 10,
+    "max_chars": 4000
+  },
+  "model": "nomic-embed-text:latest",
+  "model_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+  "cold_build": {
+    "documents": 6198,
+    "chunks": 7422,
+    "scanned_files": 2212,
+    "analyzed_files": 1448,
+    "skipped_files": 764,
+    "parse_errors": 0,
+    "read_errors": 0,
+    "truncated": false,
+    "cache_hits": 0,
+    "cache_misses": 7422,
+    "api_batches": 464,
+    "matrix_bytes": 22800384,
+    "build_seconds": 390.788655
+  },
+  "warm_build": {
+    "documents": 6198,
+    "chunks": 7422,
+    "scanned_files": 2212,
+    "analyzed_files": 1448,
+    "skipped_files": 764,
+    "parse_errors": 0,
+    "read_errors": 0,
+    "truncated": false,
+    "cache_hits": 7422,
+    "cache_misses": 0,
+    "api_batches": 0,
+    "matrix_bytes": 22800384,
+    "build_seconds": 7.02954
+  },
+  "rss_kib": {
+    "start": 36888,
+    "after_cold": 222560,
+    "after_warm": 255668
+  },
+  "max_rss_kib": 608628,
+  "cache_file_bytes": 31084544,
+  "query_latency": {
+    "queries": 9,
+    "repeats": 5,
+    "embed_median_seconds": 0.06363,
+    "search_median_seconds": 0.01712,
+    "search_max_seconds": 0.03851
+  }
+}
