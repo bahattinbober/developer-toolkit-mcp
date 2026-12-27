@@ -116,3 +116,26 @@ def test_citation_check_is_independent_of_set_order(tmp_path):
     assert result["invalid_citations"] == []
     result = hallucination("See events.py:900-901.", tmp_path)
     assert result["invalid_citations"] == ["events.py:900-901"]
+
+
+def test_regex_default_grep(tmp_path):
+    from stage35_agent import tools_for
+
+    (tmp_path / "m.py").write_text(
+        "def redirect():\n    pass\n\ndef location():\n    pass\n"
+    )
+    schemas, handlers = tools_for("N", tmp_path, None, regex_grep=True)
+    assert (
+        "regular expression"
+        in next(s for s in schemas if s["function"]["name"] == "grep")["function"][
+            "description"
+        ]
+    )
+    out = handlers["grep"](pattern="redirect|location")
+    assert "m.py:1" in out and "m.py:4" in out
+    assert "(no matches)" in handlers["grep"](pattern="redirect|location", regex=False)
+    assert "(no matches)" in handlers["grep"](
+        pattern="def (", regex=True
+    )  # literal fallback
+    _, literal = tools_for("N", tmp_path, None)
+    assert "(no matches)" in literal["grep"](pattern="redirect|location")

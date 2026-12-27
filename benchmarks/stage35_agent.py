@@ -116,15 +116,57 @@ class ProductionContext:
         return self.service.context(task=task, max_chars=12000)
 
 
+REGEX_GREP_SCHEMA = {
+    "type": "function",
+    "function": {
+        "name": "grep",
+        "description": (
+            "Search file contents with a regular expression (like ripgrep), e.g. "
+            "'redirect|location' or 'def \\w+_timeout'. Set regex to false for a "
+            "literal string. Returns path:line: text for each match, at most "
+            "max_results."
+        ),
+        "parameters": next(
+            s["function"]["parameters"]
+            for s in NATIVE_SCHEMAS
+            if s["function"]["name"] == "grep"
+        ),
+    },
+}
+
+
+def regex_default_grep(native: NativeTools) -> Callable[..., str]:
+    """grep that treats the pattern as a regex unless regex=False (Stage 35
+    sensitivity fix: the literal default made '|' alternations silently
+    return no matches). An invalid regex is searched literally."""
+
+    def grep(pattern: str, regex: bool = True, **kwargs) -> str:
+        if regex:
+            try:
+                re.compile(pattern)
+            except (re.error, TypeError):
+                regex = False
+        return native.grep(pattern, regex=regex, **kwargs)
+
+    return grep
+
+
 def tools_for(
-    condition: str, root: Path, provider: Callable[[str], str] | None
+    condition: str,
+    root: Path,
+    provider: Callable[[str], str] | None,
+    regex_grep: bool = False,
 ) -> tuple[list[dict], dict[str, Callable[..., str]]]:
     native = StrongNativeTools(root)
     schemas = [*NATIVE_SCHEMAS, FIND_DEFINITION_SCHEMA]
+    if regex_grep:
+        schemas = [
+            REGEX_GREP_SCHEMA if s["function"]["name"] == "grep" else s for s in schemas
+        ]
     handlers: dict[str, Callable[..., str]] = {
         "list_dir": native.list_dir,
         "glob": native.glob,
-        "grep": native.grep,
+        "grep": regex_default_grep(native) if regex_grep else native.grep,
         "read_file": native.read_file,
         "find_definition": native.find_definition,
     }
@@ -165,6 +207,11 @@ def main() -> int:
     parser.add_argument("--cache-path", type=Path, required=True)
     parser.add_argument("--ids", default="")
     parser.add_argument("--allow-final-holdout", action="store_true")
+    parser.add_argument(
+        "--regex-grep",
+        action="store_true",
+        help="grep treats patterns as regex by default (sensitivity run)",
+    )
     parser.add_argument(
         "--think",
         action="store_true",
@@ -244,7 +291,10 @@ def main() -> int:
                 if key in done:
                     continue
                 schemas, handlers = tools_for(
-                    condition, root, provider(condition, repository)
+                    condition,
+                    root,
+                    provider(condition, repository),
+                    regex_grep=args.regex_grep,
                 )
                 record = run_agent(
                     task["query"],
@@ -265,6 +315,7 @@ def main() -> int:
                     "rep": rep,
                     "model": args.model,
                     "think": args.think,
+                    "regex_grep": args.regex_grep,
                     "max_turns": max_turns,
                     "compact_history": COMPACT_AT,
                     "tools": [s["function"]["name"] for s in schemas],
