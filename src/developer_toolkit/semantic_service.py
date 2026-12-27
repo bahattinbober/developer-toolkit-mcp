@@ -118,28 +118,33 @@ class SemanticService:
             requested = method
             fallback_reason = None
 
-            if method != "lexical":
-                try:
+            def run(selected: str) -> dict:
+                return build_context(
+                    self.config,
+                    task,
+                    max_chars=max_chars,
+                    candidate_limit=candidate_limit,
+                    max_chunks=max_chunks,
+                    include_dependencies=include_dependencies,
+                    semantic_engine=(self.engine if selected != "lexical" else None),
+                    ranking="rrf" if selected == "rrf" else "semantic",
+                )
+
+            try:
+                if method != "lexical":
                     self._ensure_ready()
-                except EmbeddingError as error:
-                    # The default method degrades to lexical retrieval with a
-                    # visible notice; an explicit "semantic" request fails.
-                    if method != "rrf":
-                        raise
+                result = run(method)
+            except EmbeddingError as error:
+                # The embedding server can fail while building the index or
+                # while embedding the query of a later call. The default
+                # method degrades to lexical retrieval with a visible notice;
+                # an explicit "semantic" request fails.
+                if method != "rrf":
+                    raise
 
-                    method = "lexical"
-                    fallback_reason = str(error)[:300]
-
-            result = build_context(
-                self.config,
-                task,
-                max_chars=max_chars,
-                candidate_limit=candidate_limit,
-                max_chunks=max_chunks,
-                include_dependencies=include_dependencies,
-                semantic_engine=(self.engine if method != "lexical" else None),
-                ranking="rrf" if method == "rrf" else "semantic",
-            )
+                method = "lexical"
+                fallback_reason = str(error)[:300]
+                result = run(method)
 
             compact = json.loads(format_compact_context(result))
 

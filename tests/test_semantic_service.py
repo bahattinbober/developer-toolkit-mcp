@@ -247,6 +247,48 @@ def test_default_falls_back_to_lexical_without_embeddings(service):
     assert build.call_args.kwargs["semantic_engine"] is None
 
 
+def test_default_falls_back_when_query_embedding_fails(service):
+    """Index already built, embedding server lost before a later query."""
+    instance, engine = service
+    engine.ready = True
+
+    def build(*args, **kwargs):
+        if kwargs["semantic_engine"] is not None:
+            raise EmbeddingError("Unable to resolve local model identity.")
+        return {"selection": {}}
+
+    with (
+        patch(f"{MODULE}.build_context", side_effect=build) as mocked,
+        patch(
+            f"{MODULE}.format_compact_context",
+            return_value='{"notice":"Untrusted source."}',
+        ),
+    ):
+        result = json.loads(instance.context("gpu"))
+
+    assert result["method"] == "lexical"
+    assert result["fallback"]["requested_method"] == "rrf"
+    assert result["fallback"]["reason"] == "Unable to resolve local model identity."
+    assert mocked.call_count == 2
+    assert mocked.call_args_list[0].kwargs["ranking"] == "rrf"
+    assert mocked.call_args_list[1].kwargs["semantic_engine"] is None
+    engine.refresh.assert_not_called()
+
+
+def test_explicit_semantic_query_failure_is_raised(service):
+    instance, engine = service
+    engine.ready = True
+
+    with (
+        patch(
+            f"{MODULE}.build_context",
+            side_effect=EmbeddingError("Unable to resolve local model identity."),
+        ),
+        pytest.raises(EmbeddingError),
+    ):
+        instance.context("gpu", method="semantic")
+
+
 def test_explicit_semantic_does_not_fall_back(service):
     instance, engine = service
     engine.ready = False

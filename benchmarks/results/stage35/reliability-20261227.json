@@ -2,7 +2,7 @@
  {
   "scenario": "missing_ollama",
   "status": "ok",
-  "seconds": 0.29,
+  "seconds": 0.27,
   "default_method_used": "lexical",
   "fallback": {
    "requested_method": "rrf",
@@ -14,9 +14,24 @@
   "search_code_works": true
  },
  {
+  "scenario": "ollama_lost_after_index",
+  "status": "ok",
+  "seconds": 0.57,
+  "method_while_unreachable": "lexical",
+  "fallback": {
+   "requested_method": "rrf",
+   "used_method": "lexical",
+   "reason": "Unable to resolve local model identity."
+  },
+  "chunks_while_unreachable": [
+   "charge_with_retry"
+  ],
+  "method_after_recovery": "rrf"
+ },
+ {
   "scenario": "missing_embedding_model",
   "status": "ok",
-  "seconds": 0.14,
+  "seconds": 0.07,
   "default_method_used": "lexical",
   "fallback_reason": "Local model not found: no-such-embedding-model:latest",
   "explicit_semantic_error": "EmbeddingError: Local model not found: no-such-embedding-model:latest"
@@ -25,7 +40,7 @@
   "scenario": "invalid_workspace",
   "status": "ok",
   "seconds": 0.0,
-  "missing_dir": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/s35rel-g_f5yci7/repo/nope'",
+  "missing_dir": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/s35rel-f1jrmc68/repo/nope'",
   "file_as_workspace": "WorkspaceAccessError: Workspace must be a directory.",
   "env_unset": "ValueError: DEVTOOLKIT_WORKSPACE must be configured."
  },
@@ -39,15 +54,15 @@
  {
   "scenario": "corrupt_cache",
   "status": "ok",
-  "seconds": 0.1,
-  "explicit_semantic_error": "EmbeddingError: Embedding cache is not a valid SQLite database: /tmp/s35rel-13woobjn/cache.sqlite3. Delete the file to rebuild the cache.",
+  "seconds": 0.09,
+  "explicit_semantic_error": "EmbeddingError: Embedding cache is not a valid SQLite database: /tmp/s35rel-inebz7tx/cache.sqlite3. Delete the file to rebuild the cache.",
   "default_method_used": "lexical",
   "cache_file_preserved": true
  },
  {
   "scenario": "changed_deleted_renamed_files",
   "status": "ok",
-  "seconds": 1.03,
+  "seconds": 0.77,
   "first_build": {
    "documents": 4,
    "embedded": 4
@@ -82,7 +97,7 @@
  {
   "scenario": "unicode_paths",
   "status": "ok",
-  "seconds": 0.48,
+  "seconds": 0.49,
   "chunk_files": [
    "ödeme/işlem.py"
   ],
@@ -91,7 +106,7 @@
  {
   "scenario": "concurrent_requests",
   "status": "ok",
-  "seconds": 4.97,
+  "seconds": 4.98,
   "requests": 20,
   "completed": 20,
   "errors": []
@@ -99,7 +114,7 @@
  {
   "scenario": "interrupted_indexing",
   "status": "ok",
-  "seconds": 0.57,
+  "seconds": 0.84,
   "refresh_error": "TransientEmbeddingError: Unable to resolve local model identity.",
   "generation_kept": true,
   "ready_after_failure": true,

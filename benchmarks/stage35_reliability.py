@@ -297,8 +297,24 @@ def interrupted_indexing(root: Path) -> dict:
     }
 
 
+def ollama_lost_after_index(root: Path) -> dict:
+    write(root, "pay.py", MODULE)
+    svc = service(root, root.parent / "cache.sqlite3")
+    svc.engine.refresh()
+    with ollama_unreachable():
+        during = json.loads(svc.context(task="payment retry charge"))
+    after = json.loads(svc.context(task="payment retry charge"))
+    return {
+        "method_while_unreachable": during["method"],
+        "fallback": during.get("fallback"),
+        "chunks_while_unreachable": [c["symbol"] for c in during["chunks"]],
+        "method_after_recovery": after["method"],
+    }
+
+
 SCENARIOS = {
     "missing_ollama": missing_ollama,
+    "ollama_lost_after_index": ollama_lost_after_index,
     "missing_embedding_model": missing_model,
     "invalid_workspace": invalid_workspace,
     "empty_repository": empty_repository,
