@@ -1,0 +1,23 @@
+{
+ "schema": "stage31-paraphrases/1",
+ "split": "development",
+ "created": "2026-12-27",
+ "note": "One paraphrase per development query, written after the held-out run for the robustness check (Phase 31.7). Paraphrases avoid the original's distinctive words where possible and do not add symbol names that the original did not contain. Same author as the tasks.",
+ "paraphrases": {
+  "oj_dev_exact_loop_guard_check": "Describe the checks LoopGuard._python_check performs on a proposed tool invocation and their sequence, and explain how LoopGuard.check_call downgrades the first rejection to a warning.",
+  "oj_dev_cross_http_redirect_ssrf": "Follow the path by which the tool that makes web requests prevents being used to reach internal or private network addresses, also when the remote end replies with a 3xx response pointing elsewhere.",
+  "oj_dev_large_executor_empty_retry": "If an agent job finishes with no content in its reply, is it re-run automatically? What triggers that and what is the limit on attempts?",
+  "oj_dev_config_file_precedence": "Where does the program read its settings file from when it boots, and which env vars can redirect that lookup?",
+  "oj_dev_similar_ollama_retry_without_tools": "When the local LLM backend returns an error for a request carrying function schemas, how does the code recover, and is the recovery identical for incremental streamed responses?",
+  "oj_dev_cross_prompt_tokens_telemetry": "Follow how the number of input tokens for a local LLM request is calculated and how that number is persisted in the metrics store.",
+  "oj_dev_pilot_cross_mcp_tool_loading": "explain the path from an external tool server's tools to the agent when the ask command is given an explicit set of tools: where the server configuration is found and parsed, which filtering steps run on the discovered tools and in what order, and what happens when an external tool has the same name as a built-in one",
+  "oj_dev2_nl_scheduled_prompt_runs": "How are recurring prompts triggered periodically, what gets saved after each execution, and how is the following execution time determined?",
+  "oj_dev2_nl_session_history_cleanup": "How are lengthy conversation logs condensed, and how are stale conversations deleted?",
+  "cel_dev_large_apply_async_eager": "With the always-eager setting turned on, what does asynchronous task submission do rather than sending to the broker, and how are the call arguments treated in that case?",
+  "cel_dev_retry_autoretry_backoff": "For a task configured to retry automatically on certain errors with exponential delay, which errors cause a retry, how is the wait computed, and how is the new attempt launched?",
+  "cel_dev_config_envvar": "How does an application object pick up its settings from a module whose name is given by an environment variable, and at what moment are those settings actually loaded?",
+  "cel_dev_exact_signature_from_request": "What does Task.signature_from_request construct, and how is the destination queue decided for the resulting signature?",
+  "cel_dev_security_auth_serializer": "How does the signing message serializer attach signatures to outgoing payloads and check them on received payloads?",
+  "cel_dev_nl_beat_tick": "How does the cron-like scheduler choose which entry is due next, dispatch it, and compute how long to wait before the following check?"
+ }
+}
