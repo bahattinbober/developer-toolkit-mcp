@@ -91,4 +91,6 @@ Stage 33 dev + val (30 görev) × N, P × T10, T30 (4B), `agent-explore-4b-20261
 
 ## Sapmalar
 
-(Yok.)
+1. **2026-12-28 01:10 — Ek keşif çalıştırması: 8B, düşünme modu açık.** Ön kayıtlı 8B hücrelerinde (`think=false`) model, sistem promptu açıkça araç kullanmasını istediği hâlde görevlerin çoğunda hiç araç çağırmadan, genel bilgisiyle cevap verdi: N30'da 21/30, P30'da 20/30 görev. Ön kayıtlı sonuç değiştirilmeden raporlanır.
+
+   Ayrıca, aynı ayarlarla ve yalnızca `think=true` farkıyla N30 ve P30 çalıştırılacak: `benchmarks/results/stage35/agent-explore-8b-think-20261228.jsonl`, `--think`, `num_predict` 2 048 (düşünme tokenları da bu sınırdan düşülür). Bu çalıştırma **keşif amaçlıdır**; kabul ölçütlerinin yerine geçmez ve düşünme kararı sonuçlara bakılarak verilmiş sayılır.

@@ -373,6 +373,7 @@ def run_agent(
     chat: Callable[[dict, float], dict] = ollama_chat,
     compact_history: float | None = None,
     keep_recent_tool_outputs: int = 2,
+    think: bool = False,
 ) -> dict:
     """Run one bounded agent episode. Never raises for model/tool failures.
 
@@ -415,7 +416,7 @@ def run_agent(
             "model": model,
             "messages": messages,
             "stream": False,
-            "think": False,
+            "think": think,
             "options": {"temperature": 0, "seed": 0, "num_ctx": num_ctx, "num_predict": num_predict},
         }
         if with_tools and schemas:

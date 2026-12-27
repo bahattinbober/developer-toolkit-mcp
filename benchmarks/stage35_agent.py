@@ -165,6 +165,11 @@ def main() -> int:
     parser.add_argument("--cache-path", type=Path, required=True)
     parser.add_argument("--ids", default="")
     parser.add_argument("--allow-final-holdout", action="store_true")
+    parser.add_argument(
+        "--think",
+        action="store_true",
+        help="enable the model's thinking mode (exploratory; default off)",
+    )
     args = parser.parse_args()
 
     conditions = args.conditions.split(",")
@@ -250,6 +255,7 @@ def main() -> int:
                     num_ctx=args.num_ctx,
                     timeout=timeout_for(max_turns),
                     compact_history=COMPACT_AT,
+                    think=args.think,
                 )
                 row = {
                     "task_id": task["id"],
@@ -258,6 +264,7 @@ def main() -> int:
                     "condition": condition,
                     "rep": rep,
                     "model": args.model,
+                    "think": args.think,
                     "max_turns": max_turns,
                     "compact_history": COMPACT_AT,
                     "tools": [s["function"]["name"] for s in schemas],
