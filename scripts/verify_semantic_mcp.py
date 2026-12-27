@@ -63,6 +63,7 @@ async def verify(workspace):
             "analyze_project",
             "detect_tech_stack",
             "extract_source",
+            "search_code",
             "semantic_search",
             "get_task_context",
             "get_index_status",

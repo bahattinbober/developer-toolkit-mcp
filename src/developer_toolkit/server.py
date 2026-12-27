@@ -21,7 +21,13 @@ from developer_toolkit.tools.utilities import (
 
 
 def create_server(config: ToolkitConfig) -> FastMCP:
-    """Create an MCP server with a fixed workspace."""
+    """Create an MCP server with a fixed workspace.
+
+    Tools return their JSON/text as plain text content only
+    (structured_output=False): with FastMCP's default a ``str`` result is
+    also sent as ``{"result": "..."}`` structured content, which clients
+    such as Claude Code show instead, re-escaping the whole payload.
+    """
     mcp = FastMCP("Developer Intelligence Toolkit")
     semantic = SemanticService(config)
     events = ToolEventLog.from_env()
@@ -32,12 +38,12 @@ def create_server(config: ToolkitConfig) -> FastMCP:
     def index_status() -> dict:
         return semantic.engine.status()
 
-    mcp.tool()(generate_uuid)
-    mcp.tool()(calculate_hash)
-    mcp.tool()(get_current_datetime)
-    mcp.tool()(get_system_info)
+    mcp.tool(structured_output=False)(generate_uuid)
+    mcp.tool(structured_output=False)(calculate_hash)
+    mcp.tool(structured_output=False)(get_current_datetime)
+    mcp.tool(structured_output=False)(get_system_info)
 
-    @mcp.tool(name="analyze_project")
+    @mcp.tool(name="analyze_project", structured_output=False)
     def project_analysis() -> str:
         """Report repository size, language distribution and file counts.
 
@@ -45,12 +51,12 @@ def create_server(config: ToolkitConfig) -> FastMCP:
         """
         return analyze_project(config)
 
-    @mcp.tool(name="detect_tech_stack")
+    @mcp.tool(name="detect_tech_stack", structured_output=False)
     def technology_analysis() -> str:
         """Detect technologies and their configuration evidence."""
         return detect_tech_stack(config)
 
-    @mcp.tool(name="extract_source")
+    @mcp.tool(name="extract_source", structured_output=False)
     def source_extraction(
         file: str,
         start_line: int = 1,
@@ -85,7 +91,7 @@ def create_server(config: ToolkitConfig) -> FastMCP:
             ),
         )
 
-    @mcp.tool(name="search_code")
+    @mcp.tool(name="search_code", structured_output=False)
     def code_search(
         query: str,
         case_sensitive: bool = False,
@@ -98,7 +104,7 @@ def create_server(config: ToolkitConfig) -> FastMCP:
         Literal substring match (not regex, not semantic). Case-insensitive
         by default. Use for known identifiers, strings, error messages or
         any exact text. Optionally limit the search to a workspace-relative
-        directory with path.
+        directory or Python file with path.
 
         Returns file paths, line numbers and matching lines in
         deterministic order. Results are bounded and report truncation.
@@ -124,12 +130,12 @@ def create_server(config: ToolkitConfig) -> FastMCP:
             ),
         )
 
-    @mcp.tool(name="get_index_status")
+    @mcp.tool(name="get_index_status", structured_output=False)
     async def index_status_tool() -> str:
         """Inspect semantic index readiness and statistics."""
         return semantic.status()
 
-    @mcp.tool(name="refresh_semantic_index")
+    @mcp.tool(name="refresh_semantic_index", structured_output=False)
     async def refresh_index() -> str:
         """Rebuild the semantic index after workspace changes.
 
@@ -145,7 +151,7 @@ def create_server(config: ToolkitConfig) -> FastMCP:
             index_status,
         )
 
-    @mcp.tool(name="semantic_search")
+    @mcp.tool(name="semantic_search", structured_output=False)
     async def search_symbols(
         query: str,
         limit: int = 20,
@@ -168,7 +174,7 @@ def create_server(config: ToolkitConfig) -> FastMCP:
             index_status,
         )
 
-    @mcp.tool(name="get_task_context")
+    @mcp.tool(name="get_task_context", structured_output=False)
     async def task_context(
         task: str,
         max_chars: int = 12000,

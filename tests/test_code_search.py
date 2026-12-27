@@ -107,12 +107,18 @@ def test_dot_path_is_workspace(tmp_path):
         (".git", "ignored"),
         ("node_modules", "ignored"),
         ("missing", "not found"),
-        ("file.py", "directory"),
-        ("", "directory"),
+        ("notes.txt", "Python source"),
+        (".env", "ignored"),
+        ("secrets.py", "sensitive"),
+        ("file.py/x", "directory or a Python file"),
+        ("", "directory or file"),
     ],
 )
 def test_invalid_paths(tmp_path, path, message):
     (tmp_path / "file.py").write_text("target\n")
+    (tmp_path / "notes.txt").write_text("target\n")
+    (tmp_path / ".env").write_text("target\n")
+    (tmp_path / "secrets.py").write_text("target\n")
 
     with pytest.raises(ValueError, match=message):
         search(tmp_path, path=path)
@@ -322,3 +328,50 @@ def test_invalid_arguments(tmp_path, kwargs, message):
 
     with pytest.raises(ValueError, match=message):
         search(tmp_path, **arguments)
+
+
+def test_single_file_scope(tmp_path):
+    (tmp_path / "pkg").mkdir()
+    (tmp_path / "pkg" / "a.py").write_text("target\nother\ntarget again\n")
+    (tmp_path / "pkg" / "b.py").write_text("target\n")
+
+    result, _ = search(tmp_path, path="pkg/a.py")
+
+    assert result["path"] == "pkg/a.py"
+    assert locations(result) == [("pkg/a.py", 1), ("pkg/a.py", 3)]
+    assert result["files_searched"] == 1
+    assert result["truncated"] is False
+
+
+def test_single_file_scope_respects_max_results(tmp_path):
+    (tmp_path / "a.py").write_text("target\n" * 5)
+
+    result, _ = search(tmp_path, path="a.py", max_results=2)
+
+    assert len(result["matches"]) == 2
+    assert result["truncation_reasons"] == ["max_results"]
+
+
+def test_single_file_scope_rejects_symlink(tmp_path):
+    workspace = tmp_path / "ws"
+    workspace.mkdir()
+    (tmp_path / "outside.py").write_text("target\n")
+    (workspace / "link.py").symlink_to(tmp_path / "outside.py")
+
+    with pytest.raises(ValueError, match="Symbolic links"):
+        search(workspace, path="link.py")
+
+
+@pytest.mark.parametrize(
+    ("content", "message"),
+    [(b"target\x00\n", "Binary"), (b"x" * 64, "size limit")],
+)
+def test_single_file_scope_reports_unreadable_file(tmp_path, content, message):
+    (tmp_path / "a.py").write_bytes(content)
+    config = ToolkitConfig(workspace=tmp_path, max_file_size=32)
+
+    if message == "Binary":
+        config = ToolkitConfig(workspace=tmp_path)
+
+    with pytest.raises(ValueError, match=message):
+        search(tmp_path, path="a.py", config=config)

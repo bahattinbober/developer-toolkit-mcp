@@ -13,6 +13,7 @@ from developer_toolkit.tools.source_scope import (
     is_excluded_directory,
     is_source_file_name,
     read_source_text,
+    validate_source_path,
 )
 
 MAX_QUERY_CHARS = 500
@@ -45,10 +46,11 @@ def _serialize(data: dict) -> str:
     return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
 
 
-def _validate_scope(root: Path, path: str) -> tuple[Path, str]:
-    """Resolve a directory scope beneath root without following links."""
+def _validate_scope(root: Path, path: str) -> tuple[Path, str, bool]:
+    """Resolve a directory or single-file scope beneath root without
+    following links. Returns (scope, label, is_file)."""
     if not isinstance(path, str) or not path.strip():
-        raise ValueError("path must be a workspace-relative directory.")
+        raise ValueError("path must be a workspace-relative directory or file.")
 
     requested = Path(path.strip())
 
@@ -60,7 +62,7 @@ def _validate_scope(root: Path, path: str) -> tuple[Path, str]:
 
     current = root
 
-    for part in requested.parts:
+    for index, part in enumerate(requested.parts):
         current = current / part
 
         try:
@@ -71,11 +73,15 @@ def _validate_scope(root: Path, path: str) -> tuple[Path, str]:
         if stat.S_ISLNK(info.st_mode):
             raise ValueError("Symbolic links are not supported in the search path.")
 
+        if stat.S_ISREG(info.st_mode) and index == len(requested.parts) - 1:
+            validate_source_path(requested)
+            return current, requested.as_posix(), True
+
         if not stat.S_ISDIR(info.st_mode):
-            raise ValueError("Search path must be a directory.")
+            raise ValueError("Search path must be a directory or a Python file.")
 
     label = requested.as_posix() if requested.parts else "."
-    return current, label
+    return current, label, False
 
 
 def _shorten(line: str, position: int, length: int) -> tuple[str, bool]:
@@ -266,10 +272,18 @@ def search_code(
         )
 
     root = resolve_workspace(config.workspace)
-    scope, scope_label = _validate_scope(root, path)
+    scope, scope_label, is_file = _validate_scope(root, path)
     folded_query = None if case_sensitive else query.casefold()
 
-    state = _scan(root, scope, query, folded_query, max_results, config)
+    if is_file:
+        state = _ScanState(files_visited=1)
+        try:
+            read_source_text(root, scope_label, config.max_file_size)
+        except SourceSkipped as exc:
+            raise ValueError(str(exc)) from exc
+        _search_file(root, scope_label, query, folded_query, max_results, config, state)
+    else:
+        state = _scan(root, scope, query, folded_query, max_results, config)
 
     matches = state.matches
     payload = {

@@ -365,3 +365,50 @@ async def test_mcp_search_code_rejects_invalid_arguments(
         result = await session.call_tool("search_code", arguments=arguments)
 
         assert result.isError
+
+
+@pytest.mark.asyncio
+async def test_mcp_tools_return_plain_text_only(server_parameters):
+    """String results must not be duplicated as {"result": ...} structured
+    content, which clients display re-escaped (larger context)."""
+    async with (
+        stdio_client(server_parameters) as streams,
+        ClientSession(*streams) as session,
+    ):
+        await session.initialize()
+
+        tools = await session.list_tools()
+
+        assert all(tool.outputSchema is None for tool in tools.tools)
+
+        for name, arguments in (
+            ("search_code", {"query": "hello"}),
+            ("calculate_hash", {"text": "abc"}),
+            ("get_index_status", {}),
+        ):
+            result = await session.call_tool(name, arguments=arguments)
+
+            assert not result.isError
+            assert result.structuredContent is None
+            assert len(result.content) == 1
+
+
+@pytest.mark.asyncio
+async def test_mcp_search_code_single_file_scope(server_parameters):
+    async with (
+        stdio_client(server_parameters) as streams,
+        ClientSession(*streams) as session,
+    ):
+        await session.initialize()
+
+        result = await session.call_tool(
+            "search_code",
+            arguments={"query": "hello", "path": "main.py"},
+        )
+
+        assert not result.isError
+
+        data = json.loads(result.content[0].text)
+
+        assert data["path"] == "main.py"
+        assert [match["line"] for match in data["matches"]] == [1]
