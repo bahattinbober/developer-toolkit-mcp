@@ -31,6 +31,12 @@ class PreparedChunk:
     start_offset: int
     end_offset: int
     text: str
+    # Source line range represented by this chunk. Symbol-mode chunks cover
+    # the whole document span; window-mode chunks cover only their window.
+    start_line: int = 0
+    end_line: int = 0
+    # True when the window holds only part of one over-long source line.
+    partial_line: bool = False
 
 
 def _make_chunk_id(
@@ -121,6 +127,8 @@ def prepare_document(
             start_offset=start,
             end_offset=end,
             text=text,
+            start_line=document.start_line,
+            end_line=document.end_line,
         )
         for index, (start, end, text) in enumerate(parts)
     ]

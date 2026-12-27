@@ -27,8 +27,11 @@ from developer_toolkit.retrieval.model_identity import (
     resolve_model_identity,
 )
 from developer_toolkit.retrieval.vector_index import VectorIndex
+from developer_toolkit.retrieval.windows import WindowConfig, build_windows
 from developer_toolkit.retrieval.workspace import collect_documents
 from developer_toolkit.security.paths import resolve_workspace
+
+REPRESENTATIONS = ("symbol", "window")
 
 
 @dataclass(frozen=True)
@@ -36,6 +39,13 @@ class SemanticSearchResult:
     document: SemanticDocument
     score: float
     rank: int
+    # Line range of the best-matching embedding input (the whole symbol span
+    # in symbol mode, the matched window in window mode).
+    match_start_line: int = 0
+    match_end_line: int = 0
+    match_index: int = 0
+    match_count: int = 1
+    match_partial_line: bool = False
 
 
 @dataclass(frozen=True)
@@ -61,6 +71,7 @@ class IndexSnapshot:
     documents: dict[str, SemanticDocument]
     index: VectorIndex
     statistics: IndexStatistics
+    built_at: float = 0.0
 
 
 class SemanticRetrievalEngine:
@@ -72,7 +83,20 @@ class SemanticRetrievalEngine:
         cache_path: Path | None = None,
         embedding_config: EmbeddingConfig | None = None,
         include_tests: bool = False,
+        representation: str = "symbol",
+        window_config: WindowConfig | None = None,
     ):
+        if representation not in REPRESENTATIONS:
+            raise ValueError("Unknown document representation.")
+
+        if window_config is not None and representation != "window":
+            raise ValueError("window_config requires window representation.")
+
+        self.representation = representation
+        self.window_config = (
+            (window_config or WindowConfig()) if representation == "window" else None
+        )
+
         self.config = config
         self.workspace = resolve_workspace(config.workspace)
 
@@ -111,7 +135,8 @@ class SemanticRetrievalEngine:
     def _build_snapshot(self) -> IndexStatistics:
         start = time.perf_counter()
 
-        collection = collect_documents(self.config)
+        windowed = self.representation == "window"
+        collection = collect_documents(self.config, keep_source_lines=windowed)
 
         if collection.truncated:
             raise RuntimeError("Workspace collection was truncated.")
@@ -125,7 +150,16 @@ class SemanticRetrievalEngine:
         if not documents:
             raise RuntimeError("No searchable Python symbols found.")
 
-        chunks = prepare_documents(documents)
+        if windowed:
+            chunks = build_windows(
+                documents,
+                collection.source_lines,
+                self.window_config,
+            )
+        else:
+            chunks = prepare_documents(documents)
+
+        collection.source_lines.clear()
 
         identity = resolve_model_identity(self.client.config)
 
@@ -185,6 +219,7 @@ class SemanticRetrievalEngine:
             documents=document_map,
             index=index,
             statistics=statistics,
+            built_at=time.time(),
         )
 
         with self._lock:
@@ -234,6 +269,11 @@ class SemanticRetrievalEngine:
                 document=snapshot.documents[hit.chunk.document_id],
                 score=hit.score,
                 rank=rank,
+                match_start_line=hit.chunk.start_line,
+                match_end_line=hit.chunk.end_line,
+                match_index=hit.chunk.chunk_index,
+                match_count=hit.chunk.total_chunks,
+                match_partial_line=hit.chunk.partial_line,
             )
             for rank, hit in enumerate(hits, 1)
         ]
@@ -251,6 +291,15 @@ class SemanticRetrievalEngine:
 
         for hit in hits:
             document = hit.document
+            match = {}
+
+            if self.representation == "window":
+                match = {
+                    "match_start_line": hit.match_start_line,
+                    "match_end_line": hit.match_end_line,
+                    "match_window": [hit.match_index + 1, hit.match_count],
+                    "match_partial_line": hit.match_partial_line,
+                }
 
             candidates.append(
                 {
@@ -266,6 +315,7 @@ class SemanticRetrievalEngine:
                     "semantic_score": hit.score,
                     "rank": hit.rank,
                     "reasons": ["semantic_similarity"],
+                    **match,
                 }
             )
 
@@ -275,6 +325,21 @@ class SemanticRetrievalEngine:
             "method": "semantic",
             "returned_candidates": len(candidates),
             "candidates": candidates,
+        }
+
+    def snapshot_info(self) -> dict:
+        """Representation and build time of the published index."""
+
+        with self._lock:
+            snapshot = self._snapshot
+
+        return {
+            "representation": self.representation,
+            "window_config": (
+                asdict(self.window_config) if self.window_config else None
+            ),
+            "generation": self._generation,
+            "built_at": snapshot.built_at if snapshot is not None else None,
         }
 
     def status(self) -> dict:

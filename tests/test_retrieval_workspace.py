@@ -79,6 +79,16 @@ def test_sensitive_filename(config):
     assert not collect_documents(config).documents
 
 
+@pytest.mark.parametrize("name", ["Secrets.py", "CREDENTIALS.py"])
+def test_sensitive_filename_case_insensitive(config, name):
+    write_file(config.workspace, name, "def secret():\n    pass\n")
+
+    result = collect_documents(config)
+
+    assert not result.documents
+    assert result.skipped_files == 1
+
+
 def test_invalid_python(config):
     write_file(config.workspace, "broken.py", "def broken(")
 

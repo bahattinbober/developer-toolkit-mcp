@@ -48,6 +48,7 @@ async def test_mcp_tool_discovery(server_parameters):
             "analyze_project",
             "detect_tech_stack",
             "extract_source",
+            "search_code",
             "semantic_search",
             "get_task_context",
             "get_index_status",
@@ -290,5 +291,77 @@ async def test_mcp_invalid_context_budget(server_parameters):
                 "max_chars": 32001,
             },
         )
+
+        assert result.isError
+
+
+@pytest.mark.asyncio
+async def test_mcp_search_code_schema(server_parameters):
+    async with (
+        stdio_client(server_parameters) as streams,
+        ClientSession(*streams) as session,
+    ):
+        await session.initialize()
+        result = await session.list_tools()
+
+        tool = next(item for item in result.tools if item.name == "search_code")
+        properties = tool.inputSchema["properties"]
+
+        assert tool.inputSchema["required"] == ["query"]
+        assert set(properties) == {
+            "query",
+            "case_sensitive",
+            "path",
+            "max_results",
+            "max_output_chars",
+        }
+        assert "get_task_context" not in tool.description
+        assert "semantic_search" not in tool.description
+
+
+@pytest.mark.asyncio
+async def test_mcp_search_code(server_parameters):
+    async with (
+        stdio_client(server_parameters) as streams,
+        ClientSession(*streams) as session,
+    ):
+        await session.initialize()
+
+        result = await session.call_tool(
+            "search_code",
+            arguments={"query": "HELLO"},
+        )
+
+        assert not result.isError
+
+        data = json.loads(result.content[0].text)
+
+        assert data["matches"] == [
+            {"file": "main.py", "line": 1, "text": "print('hello')"}
+        ]
+        assert data["truncated"] is False
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        {"query": ""},
+        {"query": "hello", "path": "../"},
+        {"query": "hello", "path": "/tmp"},
+        {"query": "hello", "max_results": 0},
+    ],
+)
+async def test_mcp_search_code_rejects_invalid_arguments(
+    server_parameters,
+    arguments,
+):
+    async with (
+        stdio_client(server_parameters) as streams,
+        ClientSession(*streams) as session,
+    ):
+        await session.initialize()
+
+        result = await session.call_tool("search_code", arguments=arguments)
 
         assert result.isError

@@ -4,7 +4,8 @@ from dataclasses import asdict
 from typing import TYPE_CHECKING
 
 from developer_toolkit.config import ToolkitConfig
-from developer_toolkit.context.budget import pack_context
+from developer_toolkit.context.availability import build_availability_report
+from developer_toolkit.context.budget import DiversityConfig, pack_context
 from developer_toolkit.context.candidate_selector import select_candidates
 from developer_toolkit.context.dependency_expansion import expand_dependencies
 from developer_toolkit.context.scope_expansion import expand_scopes
@@ -31,8 +32,18 @@ def build_context(
     include_dependencies: bool = True,
     *,
     semantic_engine: "SemanticRetrievalEngine | None" = None,
+    match_windows: bool = False,
+    packing_strategy: str = "rank",
+    diversity: DiversityConfig | None = None,
+    availability_report: bool = False,
 ) -> dict:
-    """Build a bounded context package for a coding task."""
+    """Build a bounded context package for a coding task.
+
+    The keyword-only experimental options default to production behaviour:
+    ``match_windows`` packs the matched window of window-mode candidates,
+    ``packing_strategy``/``diversity`` select redundancy-aware packing and
+    ``availability_report`` adds a bounded selected/omitted report.
+    """
 
     if not 1 <= max_chars <= 200000:
         raise ValueError("Invalid character budget.")
@@ -135,7 +146,23 @@ def build_context(
         max_chunks=max_chunks,
         max_lines_per_chunk=120,
         max_chars_per_file=min(8000, max_chars),
+        match_windows=match_windows,
+        strategy=packing_strategy,
+        diversity=diversity,
     )
+
+    extra = {}
+
+    if availability_report:
+        extra["availability"] = build_availability_report(
+            package,
+            primary,
+            method=selection["method"],
+            max_chunks=max_chunks,
+            index_info=(
+                semantic_engine.snapshot_info() if semantic_engine is not None else None
+            ),
+        )
 
     return {
         "schema_version": "1.0",
@@ -164,4 +191,5 @@ def build_context(
             "Character budget covers source content only.",
             "Context may omit relevant implementation details.",
         ],
+        **extra,
     }

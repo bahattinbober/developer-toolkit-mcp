@@ -59,6 +59,10 @@ def format_compact_context(
         ),
     }
 
+    if "availability" in result:
+        # Present only when the experimental report was requested.
+        compact["availability"] = result["availability"]
+
     return json.dumps(
         compact,
         ensure_ascii=False,

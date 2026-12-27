@@ -1,18 +1,12 @@
 """Bounded source extraction from authorized workspaces."""
 
-import errno
-import io
 import json
-import os
-import tokenize
-from pathlib import Path
 
 from developer_toolkit.config import ToolkitConfig
 from developer_toolkit.security.paths import resolve_workspace
-from developer_toolkit.security.secure_open import open_workspace_file
-from developer_toolkit.tools.project import (
-    IGNORED_DIRS,
-    SENSITIVE_NAMES,
+from developer_toolkit.tools.source_scope import (
+    read_source_text,
+    validate_source_path,
 )
 
 
@@ -39,58 +33,11 @@ def extract_source(
         raise ValueError("max_chars must be between 1 and 32000.")
 
     root = resolve_workspace(config.workspace)
-    requested = Path(file)
+    requested = validate_source_path(file)
 
-    if requested.is_absolute() or ".." in requested.parts:
-        raise ValueError("A workspace-relative path is required.")
+    source, _ = read_source_text(root, requested, config.max_file_size)
 
-    if any(part.startswith(".") or part in IGNORED_DIRS for part in requested.parts):
-        raise ValueError("Access to ignored paths is denied.")
-
-    if requested.name.lower() in SENSITIVE_NAMES:
-        raise ValueError("Access to sensitive files is denied.")
-
-    if requested.suffix != ".py":
-        raise ValueError("Only Python source files are supported.")
-
-    data_buffer = bytearray()
-
-    try:
-        with open_workspace_file(root, requested) as file_fd:
-            info = os.fstat(file_fd)
-
-            if info.st_size > config.max_file_size:
-                raise ValueError("Source file exceeds size limit.")
-
-            while len(data_buffer) <= config.max_file_size:
-                remaining = config.max_file_size + 1 - len(data_buffer)
-
-                if remaining <= 0:
-                    break
-
-                chunk = os.read(file_fd, min(65536, remaining))
-
-                if not chunk:
-                    break
-
-                data_buffer.extend(chunk)
-
-    except OSError as exc:
-        if exc.errno == errno.ELOOP:
-            raise ValueError("Symbolic links are not supported.") from exc
-        raise
-
-    data = bytes(data_buffer)
-
-    if len(data) > config.max_file_size:
-        raise ValueError("Source file exceeds size limit.")
-
-    if b"\x00" in data:
-        raise ValueError("Binary files are not supported.")
-
-    encoding, _ = tokenize.detect_encoding(io.BytesIO(data).readline)
-
-    lines = data.decode(encoding).splitlines()
+    lines = source.splitlines()
 
     total_lines = len(lines)
 

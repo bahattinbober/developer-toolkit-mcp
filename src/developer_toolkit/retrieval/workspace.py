@@ -2,7 +2,7 @@
 
 import os
 import tokenize
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from io import BytesIO
 
 from developer_toolkit.config import ToolkitConfig
@@ -12,7 +12,8 @@ from developer_toolkit.retrieval.documents import (
 )
 from developer_toolkit.security.paths import resolve_workspace
 from developer_toolkit.security.secure_open import open_workspace_file
-from developer_toolkit.tools.project import IGNORED_DIRS, SENSITIVE_NAMES
+from developer_toolkit.tools.project import IGNORED_DIRS
+from developer_toolkit.tools.source_scope import is_sensitive_name
 
 
 @dataclass
@@ -26,6 +27,9 @@ class WorkspaceDocuments:
     source_bytes: int = 0
     document_chars: int = 0
     truncated: bool = False
+    # Full decoded source lines per analyzed file; filled only on request
+    # (window mode), from the same bounded, secure read as the documents.
+    source_lines: dict[str, list[str]] = field(default_factory=dict)
 
 
 def collect_documents(
@@ -34,6 +38,7 @@ def collect_documents(
     max_document_chars: int = 100_000_000,
     max_total_bytes: int = 64 * 1024 * 1024,
     max_source_chars: int = 6000,
+    keep_source_lines: bool = False,
 ) -> WorkspaceDocuments:
     """Collect Python retrieval documents within resource limits."""
 
@@ -81,7 +86,7 @@ def collect_documents(
 
             if (
                 name.startswith(".")
-                or name in SENSITIVE_NAMES
+                or is_sensitive_name(name)
                 or path.suffix != ".py"
                 or path.is_symlink()
             ):
@@ -164,6 +169,9 @@ def collect_documents(
                 continue
 
             result.analyzed_files += 1
+
+            if keep_source_lines and documents:
+                result.source_lines[relative] = source.splitlines()
 
             for document in documents:
                 if len(result.documents) >= max_documents:
