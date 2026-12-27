@@ -23,9 +23,14 @@ from pathlib import Path
 
 from grounded_tasks import _SourceCache, git_revision, verify_task
 
+# Pinned local corpora. OpenJarvis points at a detached local clone at the
+# labelled commit: the owner's working checkout (~/AI/OpenJarvis) moved to a
+# feature branch on 2026-12-27 16:13 during Stage 33, so it is no longer the
+# labelled corpus. The task files keep their original local_path_hint; every
+# Stage 33 tool resolves roots through repo_root() instead.
 REPOS = {
     "openjarvis": (
-        "~/AI/OpenJarvis",
+        "~/AI/corpora/openjarvis-70643a08",
         "70643a080198bac69313ba14b8c02759a6ba1918",
     ),
     "celery": ("~/AI/celery", "3f4d8d795ad128bd7430cc5dc174a802cded425c"),

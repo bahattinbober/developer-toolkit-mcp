@@ -21,6 +21,7 @@ from pathlib import Path
 
 from grounded_tasks import load_task_file
 from stage33_scoring import score_answer
+from stage33_tasks import repo_root
 
 METRICS = (
     "claim_coverage",
@@ -69,8 +70,8 @@ def score_runs(paths: list[Path], task_paths: list[Path]) -> list[dict]:
         task_file = load_task_file(path)
         for task in task_file.tasks:
             tasks[task["id"]] = task
-        for name, spec in task_file.data["repositories"].items():
-            roots[name] = Path(spec["local_path_hint"]).expanduser()
+        for name in task_file.data["repositories"]:
+            roots[name] = repo_root(name)
     rows = []
     for path in paths:
         for line in path.read_text().splitlines():

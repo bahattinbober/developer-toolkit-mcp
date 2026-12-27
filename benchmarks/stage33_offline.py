@@ -21,6 +21,7 @@ from pathlib import Path
 import stage33_retrieval  # noqa: F401  (registers experimental configurations)
 from grounded_tasks import load_task_file
 from stage33_lab import CONFIGS, Lab
+from stage33_tasks import repo_root
 
 FIELDS = (
     "item_recall",
@@ -96,8 +97,7 @@ def main() -> int:
     for task in task_file.tasks:
         repository = task["repository"]
         if repository not in labs:
-            hint = task_file.data["repositories"][repository]["local_path_hint"]
-            labs[repository] = Lab(Path(hint), args.cache_path)
+            labs[repository] = Lab(repo_root(repository), args.cache_path)
         lab = labs[repository]
         query = task[args.query_field]
         for config in configs:

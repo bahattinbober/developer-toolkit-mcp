@@ -39,3 +39,9 @@ Referans **B** (güçlü native araçlar). Birim, tekrarları ortalanmış göre
 - GA'lar sıfırı çok geniş kapsarsa ilgili madde "sonuçsuz" sayılır ve olumlu kanıt olarak kullanılmaz.
 
 İkincil (karar dışı): `qwen3:4b` hakem puanı (B, F, H; tekrar 0), depo ve kategori kırılımları, D/E/X koşulları.
+
+## Ek (held-out'tan önce, 2026-12-27 17:20)
+
+Sahibin OpenJarvis checkout'u Aşama 33 sırasında başka bir dala geçti: HEAD `0d190a82`, `voice-assistant/` altında 50 yeni dosya. Etiketli dosyalarda değişiklik yok. Held-out ve bundan sonraki bütün Stage 33 çalıştırmaları, OpenJarvis için pinli yerel klonu (`~/AI/corpora/openjarvis-70643a08`, detached `70643a08`) kullanır; kök yollar `stage33_tasks.repo_root()` ile çözülür.
+
+Bu tarihten önceki dev/val ajan çalıştırmaları ile 16:38'den sonra başlayan çevrimdışı dev/val çalıştırmaları, OpenJarvis görevlerinde ek dosyalar içeren canlı checkout'u gördü. Bu bir sınırlamadır; held-out'u etkilemez.

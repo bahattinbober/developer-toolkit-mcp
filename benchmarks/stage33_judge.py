@@ -21,6 +21,7 @@ import urllib.request
 from pathlib import Path
 
 from grounded_tasks import load_task_file
+from stage33_tasks import repo_root
 
 JUDGE_MODEL = "qwen3:4b"
 RUBRIC = """You grade an answer to a question about a code base.
@@ -99,7 +100,7 @@ def main() -> int:
     for path in args.tasks:
         task_file = load_task_file(path)
         tasks.update({t["id"]: t for t in task_file.tasks})
-        roots.update({k: Path(v["local_path_hint"]).expanduser() for k, v in task_file.data["repositories"].items()})
+        roots.update({k: repo_root(k) for k in task_file.data["repositories"]})
     wanted = set(args.conditions.split(","))
     runs = [
         json.loads(line)

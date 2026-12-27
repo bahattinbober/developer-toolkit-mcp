@@ -505,6 +505,7 @@ def main() -> int:
     import stage33_retrieval  # noqa: F401  (registers experimental configs)
     from grounded_tasks import load_task_file
     from stage33_lab import Lab
+    from stage33_tasks import repo_root
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--tasks", type=Path, nargs="+", required=True)
@@ -543,7 +544,7 @@ def main() -> int:
     labs: dict[str, Lab] = {}
     for index, (task, source) in enumerate(tasks):
         repository = task["repository"]
-        root = Path(source["repositories"][repository]["local_path_hint"]).expanduser()
+        root = repo_root(repository)
         for rep in range(args.reps):
             # rotate condition order per task and repetition
             shift = (index + rep) % len(conditions)
