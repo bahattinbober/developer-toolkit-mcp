@@ -1,0 +1,5628 @@
+{
+  "schema": "grounded-evaluation/2",
+  "label": "A2",
+  "recorded_at": "2026-12-27T11:15:08Z",
+  "python": "3.12.3",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "dataset": {
+    "path": "benchmarks/grounded_tasks_holdout_stage31.json",
+    "split": "final_holdout",
+    "sha256": "0f11abbba70be6d4bd216841ca5d0fae7d06ade15a587bfef3421f1bf797eeb9",
+    "tasks": 8,
+    "repository_filter": "mcp_sdk"
+  },
+  "repositories": {
+    "mcp_sdk": {
+      "path": "~/AI/corpora/mcp-python-sdk-1.30.0",
+      "head": "d4b987a43320f593821d8d49471547f49d4fbc91"
+    },
+    "toolkit": {
+      "head": "8d7163fbc3968e9a27e4dfaf3b47c481a51c1d97",
+      "dirty_entries": 5,
+      "src_sha256": "93e88f773d40e57966851f1b0226d53b2ef03d6bbe99c7f4364e9bd68a7d1958"
+    }
+  },
+  "configuration": {
+    "methods": [
+      "semantic"
+    ],
+    "budgets": [
+      4000,
+      8000,
+      12000,
+      24000
+    ],
+    "candidate_limit": 50,
+    "diagnostic_depth": 500,
+    "max_chunks": 20,
+    "max_lines_per_chunk": 120,
+    "max_chars_per_file": "min(8000, budget)",
+    "scope_expansion": {
+      "max_seeds": 3,
+      "max_parents": 2
+    },
+    "dependency_expansion": {
+      "max_depth": 1,
+      "max_seeds": 3,
+      "limit": 15,
+      "source_root": "src",
+      "status": "source_root_missing"
+    },
+    "candidate_score": "1000 - rank for every method",
+    "document_max_source_chars": 6000,
+    "chunk_max_chars": 4000,
+    "chunk_overlap_chars": 300,
+    "include_tests_in_index": false,
+    "representation": "window",
+    "window": {
+      "lines": 40,
+      "overlap": 10,
+      "max_chars": 4000
+    },
+    "packing": {
+      "strategy": "rank",
+      "match_windows": true,
+      "diversity": null,
+      "focus": null,
+      "callees": null,
+      "callee_priority": null
+    },
+    "availability_report": null,
+    "rrf": {
+      "k": 60,
+      "weights": "equal",
+      "inputs": [
+        "semantic top 500",
+        "bm25 top 500"
+      ]
+    },
+    "short_chunk_reporting_threshold_chars": 40,
+    "embedding_model": "nomic-embed-text:latest",
+    "embedding_model_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+    "latency_repeats": 3
+  },
+  "index": {
+    "documents": 1073,
+    "chunks": 1177,
+    "scanned_files": 112,
+    "analyzed_files": 110,
+    "skipped_files": 2,
+    "parse_errors": 0,
+    "read_errors": 0,
+    "truncated": false,
+    "cache_hits": 1000,
+    "cache_misses": 177,
+    "api_batches": 13,
+    "matrix_bytes": 3615744,
+    "build_seconds": 9.673154,
+    "bm25_build_seconds": 0.1107,
+    "dependency_graph_seconds": 0.0,
+    "rss_kib_before_index": 40724,
+    "rss_kib_after_index": 77700
+  },
+  "scope_notes": [
+    "Semantic, BM25 and RRF rank the same non-test semantic documents.",
+    "Lexical ranks symbols from a separate file scan; test-file candidates and symbols without a semantic document are dropped so all methods share one scope."
+  ],
+  "parity_checks": [
+    {
+      "task_id": "ho_mcp_exact_send_request_timeout",
+      "chunks_identical": true
+    },
+    {
+      "task_id": "ho_mcp_security_dns_rebinding",
+      "chunks_identical": true
+    },
+    {
+      "task_id": "ho_mcp_cross_tool_output_validation",
+      "chunks_identical": true
+    },
+    {
+      "task_id": "ho_mcp_nl_subprocess_shutdown",
+      "chunks_identical": true
+    },
+    {
+      "task_id": "ho_mcp_config_session_limit",
+      "chunks_identical": true
+    },
+    {
+      "task_id": "ho_mcp_similar_tool_definition_cache",
+      "chunks_identical": true
+    },
+    {
+      "task_id": "ho_mcp_large_call_tool_handler",
+      "chunks_identical": true
+    },
+    {
+      "task_id": "ho_mcp_event_client_request_dispatch",
+      "chunks_identical": true
+    }
+  ],
+  "availability_problems": [],
+  "results": [
+    {
+      "task_id": "ho_mcp_exact_send_request_timeout",
+      "category": "exact_symbol_lookup",
+      "secondary_categories": [
+        "error_handling_security"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 4000,
+      "target_ranks": {
+        "mcp/shared/session.py::BaseSession.send_request": 2
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 3999,
+      "chunks": 2,
+      "unique_files": 1,
+      "limited": true,
+      "skipped_ranges": 48,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 0,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "mcp/shared/session.py::BaseSession.send_request": 0.9848
+      },
+      "evidence_line_coverage": 0.95,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 0.8889
+      },
+      "annotated_evidence_char_ratio": 0.2524,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/shared/session.py",
+          "BaseSession._send_response",
+          337,
+          349,
+          750
+        ],
+        [
+          "mcp/shared/session.py",
+          "BaseSession.send_request",
+          240,
+          313,
+          3249
+        ]
+      ],
+      "serialized_chars": 4901,
+      "retrieval_seconds": 0.1403,
+      "packing_seconds": 0.0265,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/shared/session.py::BaseSession.send_request": {
+          "match_lines": [
+            240,
+            314
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_exact_send_request_timeout",
+      "category": "exact_symbol_lookup",
+      "secondary_categories": [
+        "error_handling_security"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 8000,
+      "target_ranks": {
+        "mcp/shared/session.py::BaseSession.send_request": 2
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 7990,
+      "chunks": 6,
+      "unique_files": 1,
+      "limited": true,
+      "skipped_ranges": 44,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 2,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "mcp/shared/session.py::BaseSession.send_request": 1.0
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.1326,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/shared/session.py",
+          "BaseSession._send_response",
+          337,
+          349,
+          750
+        ],
+        [
+          "mcp/shared/session.py",
+          "BaseSession.send_request",
+          240,
+          314,
+          3299
+        ],
+        [
+          "mcp/shared/session.py",
+          "BaseSession",
+          162,
+          183,
+          732
+        ],
+        [
+          "mcp/shared/session.py",
+          "BaseSession._receive_loop",
+          381,
+          420,
+          2755
+        ],
+        [
+          "mcp/shared/session.py",
+          "BaseSession.send_notification",
+          316,
+          326,
+          437
+        ],
+        [
+          "mcp/shared/session.py",
+          "BaseSession.__init__",
+          185,
+          185,
+          17
+        ]
+      ],
+      "serialized_chars": 9439,
+      "retrieval_seconds": 0.1403,
+      "packing_seconds": 0.018,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/shared/session.py::BaseSession.send_request": {
+          "match_lines": [
+            240,
+            314
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_exact_send_request_timeout",
+      "category": "exact_symbol_lookup",
+      "secondary_categories": [
+        "error_handling_security"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 12000,
+      "target_ranks": {
+        "mcp/shared/session.py::BaseSession.send_request": 2
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 11988,
+      "chunks": 11,
+      "unique_files": 6,
+      "limited": true,
+      "skipped_ranges": 39,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 3,
+      "partial_symbol_chunks": 4,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "mcp/shared/session.py::BaseSession.send_request": 1.0
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.0883,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/shared/session.py",
+          "BaseSession._send_response",
+          337,
+          349,
+          750
+        ],
+        [
+          "mcp/shared/session.py",
+          "BaseSession.send_request",
+          240,
+          314,
+          3299
+        ],
+        [
+          "mcp/shared/session.py",
+          "BaseSession",
+          162,
+          183,
+          732
+        ],
+        [
+          "mcp/shared/session.py",
+          "BaseSession._receive_loop",
+          381,
+          420,
+          2755
+        ],
+        [
+          "mcp/shared/session.py",
+          "BaseSession.send_notification",
+          316,
+          326,
+          437
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport._handle_post_request",
+          602,
+          641,
+          2295
+        ],
+        [
+          "mcp/server/streamable_http_manager.py",
+          "_error_response",
+          406,
+          411,
+          425
+        ],
+        [
+          "mcp/types.py",
+          "JSONRPCError",
+          214,
+          220,
+          211
+        ],
+        [
+          "mcp/shared/session.py",
+          "BaseSession.__init__",
+          185,
+          185,
+          17
+        ],
+        [
+          "mcp/server/session.py",
+          "ServerSession.send_message",
+          681,
+          694,
+          591
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server._handle_request",
+          785,
+          795,
+          476
+        ]
+      ],
+      "serialized_chars": 14152,
+      "retrieval_seconds": 0.1403,
+      "packing_seconds": 0.019,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/shared/session.py::BaseSession.send_request": {
+          "match_lines": [
+            240,
+            314
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_exact_send_request_timeout",
+      "category": "exact_symbol_lookup",
+      "secondary_categories": [
+        "error_handling_security"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 24000,
+      "target_ranks": {
+        "mcp/shared/session.py::BaseSession.send_request": 2
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 22220,
+      "chunks": 20,
+      "unique_files": 9,
+      "limited": true,
+      "skipped_ranges": 6,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 5,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "mcp/shared/session.py::BaseSession.send_request": 1.0
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.0477,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/shared/session.py",
+          "BaseSession._send_response",
+          337,
+          349,
+          750
+        ],
+        [
+          "mcp/shared/session.py",
+          "BaseSession.send_request",
+          240,
+          314,
+          3299
+        ],
+        [
+          "mcp/shared/session.py",
+          "BaseSession",
+          162,
+          183,
+          732
+        ],
+        [
+          "mcp/shared/session.py",
+          "BaseSession._receive_loop",
+          381,
+          420,
+          2755
+        ],
+        [
+          "mcp/shared/session.py",
+          "BaseSession.send_notification",
+          316,
+          326,
+          437
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport._handle_post_request",
+          602,
+          641,
+          2295
+        ],
+        [
+          "mcp/server/streamable_http_manager.py",
+          "_error_response",
+          406,
+          411,
+          425
+        ],
+        [
+          "mcp/types.py",
+          "JSONRPCError",
+          214,
+          220,
+          211
+        ],
+        [
+          "mcp/shared/session.py",
+          "BaseSession.__init__",
+          185,
+          185,
+          17
+        ],
+        [
+          "mcp/server/session.py",
+          "ServerSession.send_message",
+          681,
+          694,
+          591
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server._handle_request",
+          785,
+          817,
+          1537
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport._handle_get_request",
+          780,
+          795,
+          643
+        ],
+        [
+          "mcp/types.py",
+          "ErrorData",
+          193,
+          211,
+          520
+        ],
+        [
+          "mcp/client/streamable_http.py",
+          "StreamableHTTPTransport._handle_post_request",
+          355,
+          397,
+          2144
+        ],
+        [
+          "mcp/types.py",
+          "JSONRPCResponse",
+          168,
+          174,
+          210
+        ],
+        [
+          "mcp/client/streamable_http.py",
+          "StreamableHTTPTransport._handle_json_response",
+          399,
+          418,
+          810
+        ],
+        [
+          "mcp/shared/response_router.py",
+          "ResponseRouter.route_error",
+          52,
+          63,
+          389
+        ],
+        [
+          "mcp/types.py",
+          "Request",
+          110,
+          115,
+          196
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport._create_error_response",
+          336,
+          365,
+          1059
+        ],
+        [
+          "mcp/server/auth/handlers/authorize.py",
+          "AuthorizationHandler.handle.error_response",
+          78,
+          140,
+          3200
+        ]
+      ],
+      "serialized_chars": 25856,
+      "retrieval_seconds": 0.1403,
+      "packing_seconds": 0.0123,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/shared/session.py::BaseSession.send_request": {
+          "match_lines": [
+            240,
+            314
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_security_dns_rebinding",
+      "category": "error_handling_security",
+      "secondary_categories": [
+        "configuration_runtime"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 4000,
+      "target_ranks": {
+        "mcp/server/transport_security.py::TransportSecurityMiddleware.validate_request": 2,
+        "mcp/server/transport_security.py::RequestBodyLimitMiddleware.__call__": 21
+      },
+      "recall_at_10": 0.5,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 4000,
+      "chunks": 6,
+      "unique_files": 3,
+      "limited": true,
+      "skipped_ranges": 2,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 2,
+      "target_symbol_coverage": 0.5,
+      "target_line_coverage": {
+        "mcp/server/transport_security.py::TransportSecurityMiddleware.validate_request": 1.0,
+        "mcp/server/transport_security.py::RequestBodyLimitMiddleware.__call__": 0.0
+      },
+      "evidence_line_coverage": 0.4565,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.3328,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/server/transport_security.py",
+          "TransportSecuritySettings",
+          19,
+          41,
+          771
+        ],
+        [
+          "mcp/server/transport_security.py",
+          "TransportSecurityMiddleware.validate_request",
+          109,
+          134,
+          1337
+        ],
+        [
+          "mcp/server/transport_security.py",
+          "TransportSecurityMiddleware",
+          44,
+          45,
+          120
+        ],
+        [
+          "mcp/server/transport_security.py",
+          "TransportSecurityMiddleware.__init__",
+          47,
+          50,
+          285
+        ],
+        [
+          "mcp/server/sse.py",
+          "SseServerTransport.__init__",
+          86,
+          118,
+          1456
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport.__init__",
+          147,
+          148,
+          31
+        ]
+      ],
+      "serialized_chars": 5456,
+      "retrieval_seconds": 0.1384,
+      "packing_seconds": 0.0047,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/server/transport_security.py::TransportSecurityMiddleware.validate_request": {
+          "match_lines": [
+            109,
+            134
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "mcp/server/transport_security.py::RequestBodyLimitMiddleware.__call__": {
+          "match_lines": [
+            144,
+            194
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_security_dns_rebinding",
+      "category": "error_handling_security",
+      "secondary_categories": [
+        "configuration_runtime"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 8000,
+      "target_ranks": {
+        "mcp/server/transport_security.py::TransportSecurityMiddleware.validate_request": 2,
+        "mcp/server/transport_security.py::RequestBodyLimitMiddleware.__call__": 21
+      },
+      "recall_at_10": 0.5,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 7992,
+      "chunks": 8,
+      "unique_files": 3,
+      "limited": true,
+      "skipped_ranges": 42,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 2,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "mcp/server/transport_security.py::TransportSecurityMiddleware.validate_request": 1.0,
+        "mcp/server/transport_security.py::RequestBodyLimitMiddleware.__call__": 0.7778
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.3018,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/server/transport_security.py",
+          "TransportSecuritySettings",
+          19,
+          41,
+          771
+        ],
+        [
+          "mcp/server/transport_security.py",
+          "TransportSecurityMiddleware.validate_request",
+          109,
+          134,
+          1337
+        ],
+        [
+          "mcp/server/transport_security.py",
+          "TransportSecurityMiddleware",
+          44,
+          45,
+          120
+        ],
+        [
+          "mcp/server/transport_security.py",
+          "TransportSecurityMiddleware.__init__",
+          47,
+          50,
+          285
+        ],
+        [
+          "mcp/server/sse.py",
+          "SseServerTransport.__init__",
+          86,
+          138,
+          2461
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport._handle_request",
+          445,
+          471,
+          1250
+        ],
+        [
+          "mcp/server/transport_security.py",
+          "RequestBodyLimitMiddleware",
+          137,
+          182,
+          1751
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport.__init__",
+          147,
+          147,
+          17
+        ]
+      ],
+      "serialized_chars": 9866,
+      "retrieval_seconds": 0.1384,
+      "packing_seconds": 0.0164,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/server/transport_security.py::TransportSecurityMiddleware.validate_request": {
+          "match_lines": [
+            109,
+            134
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "mcp/server/transport_security.py::RequestBodyLimitMiddleware.__call__": {
+          "match_lines": [
+            144,
+            194
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_security_dns_rebinding",
+      "category": "error_handling_security",
+      "secondary_categories": [
+        "configuration_runtime"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 12000,
+      "target_ranks": {
+        "mcp/server/transport_security.py::TransportSecurityMiddleware.validate_request": 2,
+        "mcp/server/transport_security.py::RequestBodyLimitMiddleware.__call__": 21
+      },
+      "recall_at_10": 0.5,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 12000,
+      "chunks": 10,
+      "unique_files": 4,
+      "limited": true,
+      "skipped_ranges": 0,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 4,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "mcp/server/transport_security.py::TransportSecurityMiddleware.validate_request": 1.0,
+        "mcp/server/transport_security.py::RequestBodyLimitMiddleware.__call__": 1.0
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.201,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/server/transport_security.py",
+          "TransportSecuritySettings",
+          19,
+          41,
+          771
+        ],
+        [
+          "mcp/server/transport_security.py",
+          "TransportSecurityMiddleware.validate_request",
+          109,
+          134,
+          1337
+        ],
+        [
+          "mcp/server/transport_security.py",
+          "TransportSecurityMiddleware",
+          44,
+          45,
+          120
+        ],
+        [
+          "mcp/server/transport_security.py",
+          "TransportSecurityMiddleware.__init__",
+          47,
+          50,
+          285
+        ],
+        [
+          "mcp/server/sse.py",
+          "SseServerTransport.__init__",
+          86,
+          138,
+          2461
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport._handle_request",
+          445,
+          471,
+          1250
+        ],
+        [
+          "mcp/server/transport_security.py",
+          "RequestBodyLimitMiddleware",
+          137,
+          194,
+          2199
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport.__init__",
+          147,
+          186,
+          2423
+        ],
+        [
+          "mcp/server/fastmcp/server.py",
+          "FastMCP.__init__",
+          187,
+          211,
+          1110
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport",
+          132,
+          133,
+          44
+        ]
+      ],
+      "serialized_chars": 14231,
+      "retrieval_seconds": 0.1384,
+      "packing_seconds": 0.009,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/server/transport_security.py::TransportSecurityMiddleware.validate_request": {
+          "match_lines": [
+            109,
+            134
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "mcp/server/transport_security.py::RequestBodyLimitMiddleware.__call__": {
+          "match_lines": [
+            144,
+            194
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_security_dns_rebinding",
+      "category": "error_handling_security",
+      "secondary_categories": [
+        "configuration_runtime"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 24000,
+      "target_ranks": {
+        "mcp/server/transport_security.py::TransportSecurityMiddleware.validate_request": 2,
+        "mcp/server/transport_security.py::RequestBodyLimitMiddleware.__call__": 21
+      },
+      "recall_at_10": 0.5,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 23987,
+      "chunks": 19,
+      "unique_files": 9,
+      "limited": true,
+      "skipped_ranges": 31,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 6,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "mcp/server/transport_security.py::TransportSecurityMiddleware.validate_request": 1.0,
+        "mcp/server/transport_security.py::RequestBodyLimitMiddleware.__call__": 1.0
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.1006,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/server/transport_security.py",
+          "TransportSecuritySettings",
+          19,
+          41,
+          771
+        ],
+        [
+          "mcp/server/transport_security.py",
+          "TransportSecurityMiddleware.validate_request",
+          109,
+          134,
+          1337
+        ],
+        [
+          "mcp/server/transport_security.py",
+          "TransportSecurityMiddleware",
+          44,
+          45,
+          120
+        ],
+        [
+          "mcp/server/transport_security.py",
+          "TransportSecurityMiddleware.__init__",
+          47,
+          50,
+          285
+        ],
+        [
+          "mcp/server/sse.py",
+          "SseServerTransport.__init__",
+          86,
+          138,
+          2461
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport._handle_request",
+          445,
+          471,
+          1250
+        ],
+        [
+          "mcp/server/transport_security.py",
+          "RequestBodyLimitMiddleware",
+          137,
+          194,
+          2199
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport.__init__",
+          147,
+          186,
+          2423
+        ],
+        [
+          "mcp/server/fastmcp/server.py",
+          "FastMCP.__init__",
+          187,
+          226,
+          1757
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport",
+          132,
+          145,
+          709
+        ],
+        [
+          "mcp/server/streamable_http_manager.py",
+          "_error_response",
+          406,
+          411,
+          425
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server._handle_request",
+          785,
+          817,
+          1537
+        ],
+        [
+          "mcp/server/streamable_http_manager.py",
+          "_send_and_report_status",
+          414,
+          425,
+          509
+        ],
+        [
+          "mcp/client/streamable_http.py",
+          "StreamableHTTPTransport",
+          120,
+          124,
+          179
+        ],
+        [
+          "mcp/server/websocket.py",
+          "websocket_server",
+          23,
+          89,
+          2750
+        ],
+        [
+          "mcp/server/sse.py",
+          "SseServerTransport._handle_post_message",
+          242,
+          299,
+          2899
+        ],
+        [
+          "mcp/shared/_httpx_utils.py",
+          "next_request_within_origin",
+          86,
+          109,
+          1209
+        ],
+        [
+          "mcp/server/transport_security.py",
+          "TransportSecurityMiddleware._validate_origin",
+          74,
+          94,
+          839
+        ],
+        [
+          "mcp/server/transport_security.py",
+          "TransportSecurityMiddleware._validate_host",
+          52,
+          59,
+          328
+        ]
+      ],
+      "serialized_chars": 27717,
+      "retrieval_seconds": 0.1384,
+      "packing_seconds": 0.0232,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/server/transport_security.py::TransportSecurityMiddleware.validate_request": {
+          "match_lines": [
+            109,
+            134
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "mcp/server/transport_security.py::RequestBodyLimitMiddleware.__call__": {
+          "match_lines": [
+            144,
+            194
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_cross_tool_output_validation",
+      "category": "cross_module_trace",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 4000,
+      "target_ranks": {
+        "mcp/client/session.py::ClientSession.call_tool": 8,
+        "mcp/client/session.py::ClientSession._validate_tool_result": 1
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 3999,
+      "chunks": 5,
+      "unique_files": 3,
+      "limited": true,
+      "skipped_ranges": 49,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 1,
+      "target_symbol_coverage": 0.5,
+      "target_line_coverage": {
+        "mcp/client/session.py::ClientSession.call_tool": 0.0,
+        "mcp/client/session.py::ClientSession._validate_tool_result": 1.0
+      },
+      "evidence_line_coverage": 0.5854,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 1.0,
+        "e3": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.3551,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/client/session.py",
+          "ClientSession._validate_tool_result",
+          417,
+          448,
+          1767
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.call_tool",
+          498,
+          511,
+          710
+        ],
+        [
+          "mcp/server/fastmcp/tools/base.py",
+          "Tool.output_schema",
+          42,
+          43,
+          99
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.call_tool.decorator.handler",
+          527,
+          552,
+          1406
+        ],
+        [
+          "mcp/server/fastmcp/tools/base.py",
+          "Tool",
+          44,
+          45,
+          17
+        ]
+      ],
+      "serialized_chars": 5241,
+      "retrieval_seconds": 0.1413,
+      "packing_seconds": 0.0346,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/client/session.py::ClientSession.call_tool": {
+          "match_lines": [
+            386,
+            415
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "mcp/client/session.py::ClientSession._validate_tool_result": {
+          "match_lines": [
+            417,
+            448
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_cross_tool_output_validation",
+      "category": "cross_module_trace",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 8000,
+      "target_ranks": {
+        "mcp/client/session.py::ClientSession.call_tool": 8,
+        "mcp/client/session.py::ClientSession._validate_tool_result": 1
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 7992,
+      "chunks": 7,
+      "unique_files": 4,
+      "limited": true,
+      "skipped_ranges": 45,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 1,
+      "target_symbol_coverage": 0.5,
+      "target_line_coverage": {
+        "mcp/client/session.py::ClientSession.call_tool": 0.0,
+        "mcp/client/session.py::ClientSession._validate_tool_result": 1.0
+      },
+      "evidence_line_coverage": 0.6829,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 1.0,
+        "e3": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.2063,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/client/session.py",
+          "ClientSession._validate_tool_result",
+          417,
+          448,
+          1767
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.call_tool",
+          498,
+          511,
+          710
+        ],
+        [
+          "mcp/server/fastmcp/tools/base.py",
+          "Tool.output_schema",
+          42,
+          43,
+          99
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.call_tool.decorator.handler",
+          527,
+          590,
+          3702
+        ],
+        [
+          "mcp/client/session.py",
+          "ClientSession.list_tools",
+          532,
+          564,
+          1183
+        ],
+        [
+          "mcp/types.py",
+          "CallToolResult",
+          1363,
+          1369,
+          278
+        ],
+        [
+          "mcp/server/fastmcp/tools/base.py",
+          "Tool",
+          24,
+          29,
+          253
+        ]
+      ],
+      "serialized_chars": 9568,
+      "retrieval_seconds": 0.1413,
+      "packing_seconds": 0.0345,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/client/session.py::ClientSession.call_tool": {
+          "match_lines": [
+            386,
+            415
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "mcp/client/session.py::ClientSession._validate_tool_result": {
+          "match_lines": [
+            417,
+            448
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_cross_tool_output_validation",
+      "category": "cross_module_trace",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 12000,
+      "target_ranks": {
+        "mcp/client/session.py::ClientSession.call_tool": 8,
+        "mcp/client/session.py::ClientSession._validate_tool_result": 1
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 11999,
+      "chunks": 11,
+      "unique_files": 6,
+      "limited": true,
+      "skipped_ranges": 43,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 3,
+      "partial_symbol_chunks": 1,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "mcp/client/session.py::ClientSession.call_tool": 0.6154,
+        "mcp/client/session.py::ClientSession._validate_tool_result": 1.0
+      },
+      "evidence_line_coverage": 0.7561,
+      "evidence_coverage_per_item": {
+        "e1": 0.2308,
+        "e2": 1.0,
+        "e3": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.1469,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/client/session.py",
+          "ClientSession._validate_tool_result",
+          417,
+          448,
+          1767
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.call_tool",
+          498,
+          511,
+          710
+        ],
+        [
+          "mcp/server/fastmcp/tools/base.py",
+          "Tool.output_schema",
+          42,
+          43,
+          99
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.call_tool.decorator.handler",
+          527,
+          590,
+          3702
+        ],
+        [
+          "mcp/client/session.py",
+          "ClientSession.list_tools",
+          532,
+          564,
+          1183
+        ],
+        [
+          "mcp/types.py",
+          "CallToolResult",
+          1363,
+          1369,
+          278
+        ],
+        [
+          "mcp/server/fastmcp/tools/base.py",
+          "Tool",
+          24,
+          41,
+          1060
+        ],
+        [
+          "mcp/server/fastmcp/tools/base.py",
+          "Tool",
+          44,
+          117,
+          2488
+        ],
+        [
+          "mcp/client/session.py",
+          "ClientSession.call_tool",
+          386,
+          403,
+          634
+        ],
+        [
+          "mcp/client/session_group.py",
+          "ClientSessionGroup.call_tool",
+          218,
+          220,
+          57
+        ],
+        [
+          "mcp/server/fastmcp/server.py",
+          "Context.elicit",
+          1230,
+          1230,
+          21
+        ]
+      ],
+      "serialized_chars": 14179,
+      "retrieval_seconds": 0.1413,
+      "packing_seconds": 0.019,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/client/session.py::ClientSession.call_tool": {
+          "match_lines": [
+            386,
+            415
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "mcp/client/session.py::ClientSession._validate_tool_result": {
+          "match_lines": [
+            417,
+            448
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_cross_tool_output_validation",
+      "category": "cross_module_trace",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 24000,
+      "target_ranks": {
+        "mcp/client/session.py::ClientSession.call_tool": 8,
+        "mcp/client/session.py::ClientSession._validate_tool_result": 1
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 19936,
+      "chunks": 20,
+      "unique_files": 7,
+      "limited": true,
+      "skipped_ranges": 1,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 0,
+      "partial_symbol_chunks": 1,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "mcp/client/session.py::ClientSession.call_tool": 1.0,
+        "mcp/client/session.py::ClientSession._validate_tool_result": 1.0
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 1.0,
+        "e3": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.1085,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/client/session.py",
+          "ClientSession._validate_tool_result",
+          417,
+          448,
+          1767
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.call_tool",
+          498,
+          511,
+          710
+        ],
+        [
+          "mcp/server/fastmcp/tools/base.py",
+          "Tool.output_schema",
+          42,
+          43,
+          99
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.call_tool.decorator.handler",
+          527,
+          590,
+          3702
+        ],
+        [
+          "mcp/client/session.py",
+          "ClientSession.list_tools",
+          532,
+          564,
+          1183
+        ],
+        [
+          "mcp/types.py",
+          "CallToolResult",
+          1363,
+          1369,
+          278
+        ],
+        [
+          "mcp/server/fastmcp/tools/base.py",
+          "Tool",
+          24,
+          41,
+          1060
+        ],
+        [
+          "mcp/server/fastmcp/tools/base.py",
+          "Tool",
+          44,
+          117,
+          2488
+        ],
+        [
+          "mcp/client/session.py",
+          "ClientSession.call_tool",
+          386,
+          415,
+          1038
+        ],
+        [
+          "mcp/client/session_group.py",
+          "ClientSessionGroup.call_tool",
+          218,
+          237,
+          758
+        ],
+        [
+          "mcp/types.py",
+          "ToolResultContent",
+          1110,
+          1143,
+          1212
+        ],
+        [
+          "mcp/server/fastmcp/tools/tool_manager.py",
+          "ToolManager.call_tool",
+          81,
+          93,
+          477
+        ],
+        [
+          "mcp/server/fastmcp/utilities/func_metadata.py",
+          "FuncMetadata.convert_result",
+          117,
+          151,
+          1749
+        ],
+        [
+          "mcp/client/session.py",
+          "ClientSession.list_tools",
+          524,
+          524,
+          80
+        ],
+        [
+          "mcp/client/session_group.py",
+          "ClientSessionGroup.tools",
+          191,
+          193,
+          139
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.list_tools",
+          440,
+          471,
+          1449
+        ],
+        [
+          "mcp/client/session.py",
+          "ClientSession.list_tools",
+          527,
+          527,
+          108
+        ],
+        [
+          "mcp/client/session_group.py",
+          "ClientSessionGroup.call_tool",
+          208,
+          216,
+          286
+        ],
+        [
+          "mcp/types.py",
+          "Tool",
+          1315,
+          1339,
+          1062
+        ],
+        [
+          "mcp/client/session_group.py",
+          "ClientSessionGroup.call_tool",
+          196,
+          204,
+          291
+        ]
+      ],
+      "serialized_chars": 23495,
+      "retrieval_seconds": 0.1413,
+      "packing_seconds": 0.027,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/client/session.py::ClientSession.call_tool": {
+          "match_lines": [
+            386,
+            415
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "mcp/client/session.py::ClientSession._validate_tool_result": {
+          "match_lines": [
+            417,
+            448
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_nl_subprocess_shutdown",
+      "category": "natural_language_discovery",
+      "secondary_categories": [
+        "error_handling_security"
+      ],
+      "single_file_task": false,
+      "method": "semantic",
+      "budget": 4000,
+      "target_ranks": {
+        "mcp/client/stdio/__init__.py::stdio_client": 8,
+        "mcp/os/posix/utilities.py::terminate_posix_process_tree": 34
+      },
+      "recall_at_10": 0.5,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.125,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 3995,
+      "chunks": 5,
+      "unique_files": 5,
+      "limited": true,
+      "skipped_ranges": 48,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 1,
+      "target_symbol_coverage": 0.5,
+      "target_line_coverage": {
+        "mcp/client/stdio/__init__.py::stdio_client": 0.0202,
+        "mcp/os/posix/utilities.py::terminate_posix_process_tree": 0.0
+      },
+      "evidence_line_coverage": 0.0,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/client/session_group.py",
+          "ClientSessionGroup.disconnect_from_server",
+          239,
+          274,
+          1682
+        ],
+        [
+          "mcp/server/fastmcp/server.py",
+          "Context.close_standalone_sse_stream",
+          1360,
+          1373,
+          777
+        ],
+        [
+          "mcp/client/streamable_http.py",
+          "StreamableHTTPTransport.terminate_session",
+          597,
+          611,
+          725
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.run",
+          646,
+          658,
+          754
+        ],
+        [
+          "mcp/client/stdio/__init__.py",
+          "stdio_client",
+          182,
+          183,
+          57
+        ]
+      ],
+      "serialized_chars": 5264,
+      "retrieval_seconds": 0.1462,
+      "packing_seconds": 0.0445,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/client/stdio/__init__.py::stdio_client": {
+          "match_lines": [
+            182,
+            216
+          ],
+          "match_window": [
+            2,
+            2
+          ],
+          "overlaps_evidence": true
+        },
+        "mcp/os/posix/utilities.py::terminate_posix_process_tree": {
+          "match_lines": [
+            15,
+            60
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_nl_subprocess_shutdown",
+      "category": "natural_language_discovery",
+      "secondary_categories": [
+        "error_handling_security"
+      ],
+      "single_file_task": false,
+      "method": "semantic",
+      "budget": 8000,
+      "target_ranks": {
+        "mcp/client/stdio/__init__.py::stdio_client": 8,
+        "mcp/os/posix/utilities.py::terminate_posix_process_tree": 34
+      },
+      "recall_at_10": 0.5,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.125,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 7994,
+      "chunks": 8,
+      "unique_files": 7,
+      "limited": true,
+      "skipped_ranges": 45,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 1,
+      "target_symbol_coverage": 0.5,
+      "target_line_coverage": {
+        "mcp/client/stdio/__init__.py::stdio_client": 0.0303,
+        "mcp/os/posix/utilities.py::terminate_posix_process_tree": 0.0
+      },
+      "evidence_line_coverage": 0.0,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/client/session_group.py",
+          "ClientSessionGroup.disconnect_from_server",
+          239,
+          274,
+          1682
+        ],
+        [
+          "mcp/server/fastmcp/server.py",
+          "Context.close_standalone_sse_stream",
+          1360,
+          1373,
+          777
+        ],
+        [
+          "mcp/client/streamable_http.py",
+          "StreamableHTTPTransport.terminate_session",
+          597,
+          611,
+          725
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.run",
+          646,
+          696,
+          2504
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport.close_standalone_sse_stream",
+          242,
+          259,
+          969
+        ],
+        [
+          "mcp/server/streamable_http_manager.py",
+          "StreamableHTTPSessionManager._serve_opening_request.run_server.end_when_idle",
+          354,
+          364,
+          854
+        ],
+        [
+          "mcp/server/streamable_http_manager.py",
+          "StreamableHTTPSessionManager._serve_opening_request.run_server",
+          346,
+          353,
+          409
+        ],
+        [
+          "mcp/client/stdio/__init__.py",
+          "stdio_client",
+          182,
+          184,
+          74
+        ]
+      ],
+      "serialized_chars": 9855,
+      "retrieval_seconds": 0.1462,
+      "packing_seconds": 0.0301,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/client/stdio/__init__.py::stdio_client": {
+          "match_lines": [
+            182,
+            216
+          ],
+          "match_window": [
+            2,
+            2
+          ],
+          "overlaps_evidence": true
+        },
+        "mcp/os/posix/utilities.py::terminate_posix_process_tree": {
+          "match_lines": [
+            15,
+            60
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_nl_subprocess_shutdown",
+      "category": "natural_language_discovery",
+      "secondary_categories": [
+        "error_handling_security"
+      ],
+      "single_file_task": false,
+      "method": "semantic",
+      "budget": 12000,
+      "target_ranks": {
+        "mcp/client/stdio/__init__.py::stdio_client": 8,
+        "mcp/os/posix/utilities.py::terminate_posix_process_tree": 34
+      },
+      "recall_at_10": 0.5,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.125,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 11997,
+      "chunks": 14,
+      "unique_files": 9,
+      "limited": true,
+      "skipped_ranges": 41,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 2,
+      "truncated_chunks": 3,
+      "partial_symbol_chunks": 2,
+      "target_symbol_coverage": 0.5,
+      "target_line_coverage": {
+        "mcp/client/stdio/__init__.py::stdio_client": 0.3434,
+        "mcp/os/posix/utilities.py::terminate_posix_process_tree": 0.0
+      },
+      "evidence_line_coverage": 0.6,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0784,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/client/session_group.py",
+          "ClientSessionGroup.disconnect_from_server",
+          239,
+          274,
+          1682
+        ],
+        [
+          "mcp/server/fastmcp/server.py",
+          "Context.close_standalone_sse_stream",
+          1360,
+          1373,
+          777
+        ],
+        [
+          "mcp/client/streamable_http.py",
+          "StreamableHTTPTransport.terminate_session",
+          597,
+          611,
+          725
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.run",
+          646,
+          696,
+          2504
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport.close_standalone_sse_stream",
+          242,
+          259,
+          969
+        ],
+        [
+          "mcp/server/streamable_http_manager.py",
+          "StreamableHTTPSessionManager._serve_opening_request.run_server.end_when_idle",
+          354,
+          364,
+          854
+        ],
+        [
+          "mcp/server/streamable_http_manager.py",
+          "StreamableHTTPSessionManager._serve_opening_request.run_server",
+          346,
+          353,
+          409
+        ],
+        [
+          "mcp/server/streamable_http_manager.py",
+          "StreamableHTTPSessionManager._serve_opening_request.run_server",
+          365,
+          380,
+          834
+        ],
+        [
+          "mcp/client/stdio/__init__.py",
+          "stdio_client",
+          182,
+          216,
+          1479
+        ],
+        [
+          "mcp/server/fastmcp/server.py",
+          "Context.close_sse_stream",
+          1343,
+          1358,
+          856
+        ],
+        [
+          "mcp/os/win32/utilities.py",
+          "FallbackProcess.terminate",
+          117,
+          119,
+          114
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport.terminate",
+          820,
+          839,
+          743
+        ],
+        [
+          "mcp/os/win32/utilities.py",
+          "FallbackProcess.__aexit__",
+          91,
+          92,
+          38
+        ],
+        [
+          "mcp/server/session.py",
+          "ServerSession",
+          118,
+          118,
+          13
+        ]
+      ],
+      "serialized_chars": 14737,
+      "retrieval_seconds": 0.1462,
+      "packing_seconds": 0.023,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/client/stdio/__init__.py::stdio_client": {
+          "match_lines": [
+            182,
+            216
+          ],
+          "match_window": [
+            2,
+            2
+          ],
+          "overlaps_evidence": true
+        },
+        "mcp/os/posix/utilities.py::terminate_posix_process_tree": {
+          "match_lines": [
+            15,
+            60
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_nl_subprocess_shutdown",
+      "category": "natural_language_discovery",
+      "secondary_categories": [
+        "error_handling_security"
+      ],
+      "single_file_task": false,
+      "method": "semantic",
+      "budget": 24000,
+      "target_ranks": {
+        "mcp/client/stdio/__init__.py::stdio_client": 8,
+        "mcp/os/posix/utilities.py::terminate_posix_process_tree": 34
+      },
+      "recall_at_10": 0.5,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.125,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 18420,
+      "chunks": 20,
+      "unique_files": 10,
+      "limited": true,
+      "skipped_ranges": 0,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 0,
+      "partial_symbol_chunks": 2,
+      "target_symbol_coverage": 0.5,
+      "target_line_coverage": {
+        "mcp/client/stdio/__init__.py::stdio_client": 0.3434,
+        "mcp/os/posix/utilities.py::terminate_posix_process_tree": 0.0
+      },
+      "evidence_line_coverage": 0.6,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0511,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/client/session_group.py",
+          "ClientSessionGroup.disconnect_from_server",
+          239,
+          274,
+          1682
+        ],
+        [
+          "mcp/server/fastmcp/server.py",
+          "Context.close_standalone_sse_stream",
+          1360,
+          1373,
+          777
+        ],
+        [
+          "mcp/client/streamable_http.py",
+          "StreamableHTTPTransport.terminate_session",
+          597,
+          611,
+          725
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.run",
+          646,
+          696,
+          2504
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport.close_standalone_sse_stream",
+          242,
+          259,
+          969
+        ],
+        [
+          "mcp/server/streamable_http_manager.py",
+          "StreamableHTTPSessionManager._serve_opening_request.run_server.end_when_idle",
+          354,
+          364,
+          854
+        ],
+        [
+          "mcp/server/streamable_http_manager.py",
+          "StreamableHTTPSessionManager._serve_opening_request.run_server",
+          346,
+          353,
+          409
+        ],
+        [
+          "mcp/server/streamable_http_manager.py",
+          "StreamableHTTPSessionManager._serve_opening_request.run_server",
+          365,
+          380,
+          834
+        ],
+        [
+          "mcp/client/stdio/__init__.py",
+          "stdio_client",
+          182,
+          216,
+          1479
+        ],
+        [
+          "mcp/server/fastmcp/server.py",
+          "Context.close_sse_stream",
+          1343,
+          1358,
+          856
+        ],
+        [
+          "mcp/os/win32/utilities.py",
+          "FallbackProcess.terminate",
+          117,
+          119,
+          114
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport.terminate",
+          820,
+          853,
+          1551
+        ],
+        [
+          "mcp/server/sse.py",
+          "SseServerTransport.connect_sse.response_wrapper",
+          205,
+          217,
+          785
+        ],
+        [
+          "mcp/os/win32/utilities.py",
+          "terminate_windows_process",
+          320,
+          338,
+          604
+        ],
+        [
+          "mcp/os/win32/utilities.py",
+          "FallbackProcess.__aexit__",
+          91,
+          111,
+          677
+        ],
+        [
+          "mcp/os/win32/utilities.py",
+          "FallbackProcess.kill",
+          121,
+          123,
+          121
+        ],
+        [
+          "mcp/client/session_group.py",
+          "ClientSessionGroup.__init__",
+          130,
+          150,
+          682
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server._handle_request",
+          785,
+          817,
+          1537
+        ],
+        [
+          "mcp/server/streamable_http_manager.py",
+          "StreamableHTTPSessionManager._discard_session",
+          392,
+          403,
+          683
+        ],
+        [
+          "mcp/shared/session.py",
+          "RequestResponder.__exit__",
+          103,
+          117,
+          577
+        ]
+      ],
+      "serialized_chars": 22138,
+      "retrieval_seconds": 0.1462,
+      "packing_seconds": 0.024,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/client/stdio/__init__.py::stdio_client": {
+          "match_lines": [
+            182,
+            216
+          ],
+          "match_window": [
+            2,
+            2
+          ],
+          "overlaps_evidence": true
+        },
+        "mcp/os/posix/utilities.py::terminate_posix_process_tree": {
+          "match_lines": [
+            15,
+            60
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_config_session_limit",
+      "category": "configuration_runtime",
+      "secondary_categories": [
+        "error_handling_security"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 4000,
+      "target_ranks": {
+        "mcp/server/streamable_http_manager.py::StreamableHTTPSessionManager._handle_stateful_request": 3,
+        "mcp/server/streamable_http_manager.py::StreamableHTTPSessionManager._admit_session": 2
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 3988,
+      "chunks": 4,
+      "unique_files": 1,
+      "limited": true,
+      "skipped_ranges": 45,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 1,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "mcp/server/streamable_http_manager.py::StreamableHTTPSessionManager._handle_stateful_request": 0.7255,
+        "mcp/server/streamable_http_manager.py::StreamableHTTPSessionManager._admit_session": 1.0
+      },
+      "evidence_line_coverage": 0.6905,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 0.0714,
+        "e3": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.4369,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/server/streamable_http_manager.py",
+          "StreamableHTTPSessionManager",
+          79,
+          89,
+          1013
+        ],
+        [
+          "mcp/server/streamable_http_manager.py",
+          "StreamableHTTPSessionManager._admit_session",
+          313,
+          331,
+          1075
+        ],
+        [
+          "mcp/server/streamable_http_manager.py",
+          "StreamableHTTPSessionManager._handle_stateful_request",
+          257,
+          297,
+          1835
+        ],
+        [
+          "mcp/server/streamable_http_manager.py",
+          "StreamableHTTPSessionManager.__init__",
+          91,
+          93,
+          65
+        ]
+      ],
+      "serialized_chars": 5214,
+      "retrieval_seconds": 0.1397,
+      "packing_seconds": 0.0195,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/server/streamable_http_manager.py::StreamableHTTPSessionManager._handle_stateful_request": {
+          "match_lines": [
+            257,
+            311
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "mcp/server/streamable_http_manager.py::StreamableHTTPSessionManager._admit_session": {
+          "match_lines": [
+            313,
+            331
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_config_session_limit",
+      "category": "configuration_runtime",
+      "secondary_categories": [
+        "error_handling_security"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 8000,
+      "target_ranks": {
+        "mcp/server/streamable_http_manager.py::StreamableHTTPSessionManager._handle_stateful_request": 3,
+        "mcp/server/streamable_http_manager.py::StreamableHTTPSessionManager._admit_session": 2
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 8000,
+      "chunks": 6,
+      "unique_files": 3,
+      "limited": true,
+      "skipped_ranges": 27,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 1,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "mcp/server/streamable_http_manager.py::StreamableHTTPSessionManager._handle_stateful_request": 1.0,
+        "mcp/server/streamable_http_manager.py::StreamableHTTPSessionManager._admit_session": 1.0
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 1.0,
+        "e3": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.3228,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/server/streamable_http_manager.py",
+          "StreamableHTTPSessionManager",
+          79,
+          89,
+          1013
+        ],
+        [
+          "mcp/server/streamable_http_manager.py",
+          "StreamableHTTPSessionManager._admit_session",
+          313,
+          331,
+          1075
+        ],
+        [
+          "mcp/server/streamable_http_manager.py",
+          "StreamableHTTPSessionManager._handle_stateful_request",
+          257,
+          311,
+          2757
+        ],
+        [
+          "mcp/server/streamable_http_manager.py",
+          "StreamableHTTPSessionManager.__init__",
+          91,
+          132,
+          2074
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport._validate_session",
+          878,
+          902,
+          1064
+        ],
+        [
+          "mcp/client/streamable_http.py",
+          "StreamableHTTPTransport.__init__",
+          134,
+          134,
+          17
+        ]
+      ],
+      "serialized_chars": 9603,
+      "retrieval_seconds": 0.1397,
+      "packing_seconds": 0.0133,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/server/streamable_http_manager.py::StreamableHTTPSessionManager._handle_stateful_request": {
+          "match_lines": [
+            257,
+            311
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "mcp/server/streamable_http_manager.py::StreamableHTTPSessionManager._admit_session": {
+          "match_lines": [
+            313,
+            331
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_config_session_limit",
+      "category": "configuration_runtime",
+      "secondary_categories": [
+        "error_handling_security"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 12000,
+      "target_ranks": {
+        "mcp/server/streamable_http_manager.py::StreamableHTTPSessionManager._handle_stateful_request": 3,
+        "mcp/server/streamable_http_manager.py::StreamableHTTPSessionManager._admit_session": 2
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 11994,
+      "chunks": 9,
+      "unique_files": 2,
+      "limited": true,
+      "skipped_ranges": 34,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 2,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "mcp/server/streamable_http_manager.py::StreamableHTTPSessionManager._handle_stateful_request": 1.0,
+        "mcp/server/streamable_http_manager.py::StreamableHTTPSessionManager._admit_session": 1.0
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 1.0,
+        "e3": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.2153,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/server/streamable_http_manager.py",
+          "StreamableHTTPSessionManager",
+          79,
+          89,
+          1013
+        ],
+        [
+          "mcp/server/streamable_http_manager.py",
+          "StreamableHTTPSessionManager._admit_session",
+          313,
+          331,
+          1075
+        ],
+        [
+          "mcp/server/streamable_http_manager.py",
+          "StreamableHTTPSessionManager._handle_stateful_request",
+          257,
+          311,
+          2757
+        ],
+        [
+          "mcp/server/streamable_http_manager.py",
+          "StreamableHTTPSessionManager.__init__",
+          91,
+          132,
+          2074
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport._validate_session",
+          878,
+          905,
+          1110
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport.__init__",
+          177,
+          207,
+          1584
+        ],
+        [
+          "mcp/server/streamable_http_manager.py",
+          "StreamableHTTPSessionManager._handle_stateless_request.run_stateless_server",
+          233,
+          245,
+          635
+        ],
+        [
+          "mcp/server/streamable_http_manager.py",
+          "StreamableHTTPSessionManager._discard_session",
+          392,
+          398,
+          446
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport._create_session_message",
+          261,
+          291,
+          1300
+        ]
+      ],
+      "serialized_chars": 14202,
+      "retrieval_seconds": 0.1397,
+      "packing_seconds": 0.0177,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/server/streamable_http_manager.py::StreamableHTTPSessionManager._handle_stateful_request": {
+          "match_lines": [
+            257,
+            311
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "mcp/server/streamable_http_manager.py::StreamableHTTPSessionManager._admit_session": {
+          "match_lines": [
+            313,
+            331
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_config_session_limit",
+      "category": "configuration_runtime",
+      "secondary_categories": [
+        "error_handling_security"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 24000,
+      "target_ranks": {
+        "mcp/server/streamable_http_manager.py::StreamableHTTPSessionManager._handle_stateful_request": 3,
+        "mcp/server/streamable_http_manager.py::StreamableHTTPSessionManager._admit_session": 2
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 21387,
+      "chunks": 20,
+      "unique_files": 5,
+      "limited": true,
+      "skipped_ranges": 1,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 5,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "mcp/server/streamable_http_manager.py::StreamableHTTPSessionManager._handle_stateful_request": 1.0,
+        "mcp/server/streamable_http_manager.py::StreamableHTTPSessionManager._admit_session": 1.0
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 1.0,
+        "e3": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.1207,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/server/streamable_http_manager.py",
+          "StreamableHTTPSessionManager",
+          79,
+          89,
+          1013
+        ],
+        [
+          "mcp/server/streamable_http_manager.py",
+          "StreamableHTTPSessionManager._admit_session",
+          313,
+          331,
+          1075
+        ],
+        [
+          "mcp/server/streamable_http_manager.py",
+          "StreamableHTTPSessionManager._handle_stateful_request",
+          257,
+          311,
+          2757
+        ],
+        [
+          "mcp/server/streamable_http_manager.py",
+          "StreamableHTTPSessionManager.__init__",
+          91,
+          132,
+          2074
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport._validate_session",
+          878,
+          905,
+          1110
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport.__init__",
+          177,
+          207,
+          1584
+        ],
+        [
+          "mcp/server/streamable_http_manager.py",
+          "StreamableHTTPSessionManager._handle_stateless_request.run_stateless_server",
+          233,
+          245,
+          635
+        ],
+        [
+          "mcp/server/streamable_http_manager.py",
+          "StreamableHTTPSessionManager._discard_session",
+          392,
+          398,
+          446
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport._create_session_message",
+          261,
+          291,
+          1300
+        ],
+        [
+          "mcp/client/streamable_http.py",
+          "StreamableHTTPTransport.get_session_id",
+          613,
+          615,
+          116
+        ],
+        [
+          "mcp/client/streamable_http.py",
+          "StreamableHTTPTransport._maybe_extract_session_id_from_response",
+          199,
+          207,
+          378
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport.close_sse_stream",
+          214,
+          240,
+          1232
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport._get_session_id",
+          387,
+          389,
+          199
+        ],
+        [
+          "mcp/client/streamable_http.py",
+          "streamable_http_client",
+          619,
+          658,
+          1775
+        ],
+        [
+          "mcp/server/fastmcp/server.py",
+          "FastMCP.streamable_http_app",
+          972,
+          1011,
+          1857
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport._clean_up_memory_streams",
+          404,
+          416,
+          758
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport.terminate",
+          820,
+          853,
+          1551
+        ],
+        [
+          "mcp/client/session_group.py",
+          "StreamableHttpParameters",
+          51,
+          67,
+          519
+        ],
+        [
+          "mcp/server/streamable_http.py",
+          "StreamableHTTPServerTransport._replay_events",
+          929,
+          933,
+          264
+        ],
+        [
+          "mcp/server/fastmcp/server.py",
+          "FastMCP.session_manager",
+          277,
+          293,
+          744
+        ]
+      ],
+      "serialized_chars": 25382,
+      "retrieval_seconds": 0.1397,
+      "packing_seconds": 0.0093,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/server/streamable_http_manager.py::StreamableHTTPSessionManager._handle_stateful_request": {
+          "match_lines": [
+            257,
+            311
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "mcp/server/streamable_http_manager.py::StreamableHTTPSessionManager._admit_session": {
+          "match_lines": [
+            313,
+            331
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_similar_tool_definition_cache",
+      "category": "similar_implementations",
+      "secondary_categories": [],
+      "single_file_task": false,
+      "method": "semantic",
+      "budget": 4000,
+      "target_ranks": {
+        "mcp/server/lowlevel/server.py::Server._get_cached_tool_definition": 1,
+        "mcp/client/session.py::ClientSession._validate_tool_result": 9
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 3999,
+      "chunks": 6,
+      "unique_files": 2,
+      "limited": true,
+      "skipped_ranges": 48,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 2,
+      "truncated_chunks": 3,
+      "partial_symbol_chunks": 1,
+      "target_symbol_coverage": 0.5,
+      "target_line_coverage": {
+        "mcp/server/lowlevel/server.py::Server._get_cached_tool_definition": 1.0,
+        "mcp/client/session.py::ClientSession._validate_tool_result": 0.0
+      },
+      "evidence_line_coverage": 0.6,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.1695,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server._get_cached_tool_definition",
+          482,
+          496,
+          681
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.call_tool",
+          498,
+          511,
+          710
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.list_tools",
+          440,
+          471,
+          1449
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.call_tool.decorator.handler",
+          527,
+          548,
+          1104
+        ],
+        [
+          "mcp/server/fastmcp/tools/tool_manager.py",
+          "ToolManager.call_tool",
+          81,
+          82,
+          38
+        ],
+        [
+          "mcp/server/fastmcp/tools/tool_manager.py",
+          "ToolManager.add_tool",
+          45,
+          45,
+          17
+        ]
+      ],
+      "serialized_chars": 5456,
+      "retrieval_seconds": 0.1422,
+      "packing_seconds": 0.0286,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/server/lowlevel/server.py::Server._get_cached_tool_definition": {
+          "match_lines": [
+            482,
+            496
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "mcp/client/session.py::ClientSession._validate_tool_result": {
+          "match_lines": [
+            417,
+            448
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_similar_tool_definition_cache",
+      "category": "similar_implementations",
+      "secondary_categories": [],
+      "single_file_task": false,
+      "method": "semantic",
+      "budget": 8000,
+      "target_ranks": {
+        "mcp/server/lowlevel/server.py::Server._get_cached_tool_definition": 1,
+        "mcp/client/session.py::ClientSession._validate_tool_result": 9
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 7998,
+      "chunks": 9,
+      "unique_files": 5,
+      "limited": true,
+      "skipped_ranges": 43,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 2,
+      "truncated_chunks": 3,
+      "partial_symbol_chunks": 1,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "mcp/server/lowlevel/server.py::Server._get_cached_tool_definition": 1.0,
+        "mcp/client/session.py::ClientSession._validate_tool_result": 0.0345
+      },
+      "evidence_line_coverage": 0.6,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0848,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server._get_cached_tool_definition",
+          482,
+          496,
+          681
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.call_tool",
+          498,
+          511,
+          710
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.list_tools",
+          440,
+          471,
+          1449
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.call_tool.decorator.handler",
+          527,
+          590,
+          3702
+        ],
+        [
+          "mcp/server/fastmcp/tools/tool_manager.py",
+          "ToolManager.call_tool",
+          81,
+          93,
+          477
+        ],
+        [
+          "mcp/server/validation.py",
+          "validate_sampling_tools",
+          38,
+          61,
+          831
+        ],
+        [
+          "mcp/client/session.py",
+          "ClientSession._validate_tool_result",
+          417,
+          417,
+          91
+        ],
+        [
+          "mcp/server/experimental/request_context.py",
+          "Experimental.validate_for_tool",
+          119,
+          120,
+          40
+        ],
+        [
+          "mcp/server/fastmcp/tools/tool_manager.py",
+          "ToolManager.add_tool",
+          45,
+          45,
+          17
+        ]
+      ],
+      "serialized_chars": 9941,
+      "retrieval_seconds": 0.1422,
+      "packing_seconds": 0.0203,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/server/lowlevel/server.py::Server._get_cached_tool_definition": {
+          "match_lines": [
+            482,
+            496
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "mcp/client/session.py::ClientSession._validate_tool_result": {
+          "match_lines": [
+            417,
+            448
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_similar_tool_definition_cache",
+      "category": "similar_implementations",
+      "secondary_categories": [],
+      "single_file_task": false,
+      "method": "semantic",
+      "budget": 12000,
+      "target_ranks": {
+        "mcp/server/lowlevel/server.py::Server._get_cached_tool_definition": 1,
+        "mcp/client/session.py::ClientSession._validate_tool_result": 9
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 11996,
+      "chunks": 11,
+      "unique_files": 6,
+      "limited": true,
+      "skipped_ranges": 41,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 1,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "mcp/server/lowlevel/server.py::Server._get_cached_tool_definition": 1.0,
+        "mcp/client/session.py::ClientSession._validate_tool_result": 1.0
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.0886,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server._get_cached_tool_definition",
+          482,
+          496,
+          681
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.call_tool",
+          498,
+          511,
+          710
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.list_tools",
+          440,
+          471,
+          1449
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.call_tool.decorator.handler",
+          527,
+          590,
+          3702
+        ],
+        [
+          "mcp/server/fastmcp/tools/tool_manager.py",
+          "ToolManager.call_tool",
+          81,
+          93,
+          477
+        ],
+        [
+          "mcp/server/validation.py",
+          "validate_sampling_tools",
+          38,
+          61,
+          831
+        ],
+        [
+          "mcp/client/session.py",
+          "ClientSession._validate_tool_result",
+          417,
+          448,
+          1767
+        ],
+        [
+          "mcp/server/experimental/request_context.py",
+          "Experimental.validate_for_tool",
+          119,
+          138,
+          670
+        ],
+        [
+          "mcp/server/fastmcp/tools/tool_manager.py",
+          "ToolManager.add_tool",
+          45,
+          73,
+          955
+        ],
+        [
+          "mcp/types.py",
+          "ToolAnnotations",
+          1247,
+          1270,
+          737
+        ],
+        [
+          "mcp/server/fastmcp/tools/tool_manager.py",
+          "ToolManager.__init__",
+          22,
+          22,
+          17
+        ]
+      ],
+      "serialized_chars": 14320,
+      "retrieval_seconds": 0.1422,
+      "packing_seconds": 0.0279,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/server/lowlevel/server.py::Server._get_cached_tool_definition": {
+          "match_lines": [
+            482,
+            496
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "mcp/client/session.py::ClientSession._validate_tool_result": {
+          "match_lines": [
+            417,
+            448
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_similar_tool_definition_cache",
+      "category": "similar_implementations",
+      "secondary_categories": [],
+      "single_file_task": false,
+      "method": "semantic",
+      "budget": 24000,
+      "target_ranks": {
+        "mcp/server/lowlevel/server.py::Server._get_cached_tool_definition": 1,
+        "mcp/client/session.py::ClientSession._validate_tool_result": 9
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 21250,
+      "chunks": 20,
+      "unique_files": 9,
+      "limited": true,
+      "skipped_ranges": 2,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 0,
+      "partial_symbol_chunks": 2,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "mcp/server/lowlevel/server.py::Server._get_cached_tool_definition": 1.0,
+        "mcp/client/session.py::ClientSession._validate_tool_result": 1.0
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.05,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server._get_cached_tool_definition",
+          482,
+          496,
+          681
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.call_tool",
+          498,
+          511,
+          710
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.list_tools",
+          440,
+          471,
+          1449
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.call_tool.decorator.handler",
+          527,
+          590,
+          3702
+        ],
+        [
+          "mcp/server/fastmcp/tools/tool_manager.py",
+          "ToolManager.call_tool",
+          81,
+          93,
+          477
+        ],
+        [
+          "mcp/server/validation.py",
+          "validate_sampling_tools",
+          38,
+          61,
+          831
+        ],
+        [
+          "mcp/client/session.py",
+          "ClientSession._validate_tool_result",
+          417,
+          448,
+          1767
+        ],
+        [
+          "mcp/server/experimental/request_context.py",
+          "Experimental.validate_for_tool",
+          119,
+          138,
+          670
+        ],
+        [
+          "mcp/server/fastmcp/tools/tool_manager.py",
+          "ToolManager.add_tool",
+          45,
+          73,
+          955
+        ],
+        [
+          "mcp/types.py",
+          "ToolAnnotations",
+          1247,
+          1293,
+          1508
+        ],
+        [
+          "mcp/server/validation.py",
+          "check_sampling_tools_capability",
+          19,
+          35,
+          492
+        ],
+        [
+          "mcp/types.py",
+          "ToolChoice",
+          1485,
+          1501,
+          516
+        ],
+        [
+          "mcp/shared/tool_name_validation.py",
+          "ToolNameValidationResult",
+          28,
+          37,
+          320
+        ],
+        [
+          "mcp/shared/tool_name_validation.py",
+          "validate_and_warn_tool_name",
+          115,
+          129,
+          501
+        ],
+        [
+          "mcp/server/fastmcp/tools/base.py",
+          "Tool",
+          24,
+          117,
+          3649
+        ],
+        [
+          "mcp/client/session.py",
+          "ClientSession.list_tools",
+          532,
+          564,
+          1183
+        ],
+        [
+          "mcp/server/fastmcp/server.py",
+          "FastMCP.remove_tool",
+          451,
+          460,
+          283
+        ],
+        [
+          "mcp/server/fastmcp/tools/tool_manager.py",
+          "ToolManager.__init__",
+          22,
+          35,
+          494
+        ],
+        [
+          "mcp/client/session.py",
+          "ClientSession.call_tool",
+          386,
+          415,
+          1038
+        ],
+        [
+          "mcp/server/fastmcp/server.py",
+          "FastMCP.tool",
+          522,
+          522,
+          24
+        ]
+      ],
+      "serialized_chars": 24996,
+      "retrieval_seconds": 0.1422,
+      "packing_seconds": 0.0153,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/server/lowlevel/server.py::Server._get_cached_tool_definition": {
+          "match_lines": [
+            482,
+            496
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "mcp/client/session.py::ClientSession._validate_tool_result": {
+          "match_lines": [
+            417,
+            448
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_large_call_tool_handler",
+      "category": "large_function",
+      "secondary_categories": [
+        "error_handling_security"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 4000,
+      "target_ranks": {
+        "mcp/server/lowlevel/server.py::Server.call_tool": 1
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 3998,
+      "chunks": 4,
+      "unique_files": 1,
+      "limited": true,
+      "skipped_ranges": 48,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 2,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 1,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "mcp/server/lowlevel/server.py::Server.call_tool": 0.6977
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 1.0,
+        "e3": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.8343,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.call_tool",
+          595,
+          595,
+          24
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.call_tool.decorator.handler",
+          527,
+          590,
+          3702
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.list_tools.decorator",
+          441,
+          446,
+          247
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.list_tools",
+          440,
+          440,
+          25
+        ]
+      ],
+      "serialized_chars": 5146,
+      "retrieval_seconds": 0.1411,
+      "packing_seconds": 0.0268,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/server/lowlevel/server.py::Server.call_tool": {
+          "match_lines": [
+            595,
+            595
+          ],
+          "match_window": [
+            2,
+            2
+          ],
+          "overlaps_evidence": false
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_large_call_tool_handler",
+      "category": "large_function",
+      "secondary_categories": [
+        "error_handling_security"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 8000,
+      "target_ranks": {
+        "mcp/server/lowlevel/server.py::Server.call_tool": 1
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 7995,
+      "chunks": 13,
+      "unique_files": 5,
+      "limited": true,
+      "skipped_ranges": 39,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 4,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 2,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "mcp/server/lowlevel/server.py::Server.call_tool": 0.7209
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 1.0,
+        "e3": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.417,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.call_tool",
+          595,
+          595,
+          24
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.call_tool.decorator.handler",
+          527,
+          590,
+          3702
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.list_tools.decorator",
+          441,
+          469,
+          1397
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.list_tools",
+          440,
+          440,
+          25
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.list_tools",
+          470,
+          471,
+          25
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.call_tool.decorator",
+          592,
+          593,
+          90
+        ],
+        [
+          "mcp/types.py",
+          "CallToolResult",
+          1363,
+          1369,
+          278
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server._make_error_result",
+          473,
+          480,
+          342
+        ],
+        [
+          "mcp/client/session.py",
+          "ClientSession.call_tool",
+          386,
+          415,
+          1038
+        ],
+        [
+          "mcp/server/lowlevel/experimental.py",
+          "ExperimentalHandlers.get_task_result.decorator",
+          303,
+          314,
+          591
+        ],
+        [
+          "mcp/types.py",
+          "CallToolRequest",
+          1356,
+          1360,
+          231
+        ],
+        [
+          "mcp/server/lowlevel/experimental.py",
+          "ExperimentalHandlers.get_task.decorator",
+          277,
+          280,
+          228
+        ],
+        [
+          "mcp/server/fastmcp/tools/tool_manager.py",
+          "ToolManager.call_tool",
+          81,
+          81,
+          24
+        ]
+      ],
+      "serialized_chars": 10369,
+      "retrieval_seconds": 0.1411,
+      "packing_seconds": 0.0292,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/server/lowlevel/server.py::Server.call_tool": {
+          "match_lines": [
+            595,
+            595
+          ],
+          "match_window": [
+            2,
+            2
+          ],
+          "overlaps_evidence": false
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_large_call_tool_handler",
+      "category": "large_function",
+      "secondary_categories": [
+        "error_handling_security"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 12000,
+      "target_ranks": {
+        "mcp/server/lowlevel/server.py::Server.call_tool": 1
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 11995,
+      "chunks": 19,
+      "unique_files": 6,
+      "limited": true,
+      "skipped_ranges": 32,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 3,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 2,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "mcp/server/lowlevel/server.py::Server.call_tool": 0.7209
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 1.0,
+        "e3": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.2779,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.call_tool",
+          595,
+          595,
+          24
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.call_tool.decorator.handler",
+          527,
+          590,
+          3702
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.list_tools.decorator",
+          441,
+          469,
+          1397
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.list_tools",
+          440,
+          440,
+          25
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.list_tools",
+          470,
+          471,
+          25
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.call_tool.decorator",
+          592,
+          593,
+          90
+        ],
+        [
+          "mcp/types.py",
+          "CallToolResult",
+          1363,
+          1369,
+          278
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server._make_error_result",
+          473,
+          480,
+          342
+        ],
+        [
+          "mcp/client/session.py",
+          "ClientSession.call_tool",
+          386,
+          415,
+          1038
+        ],
+        [
+          "mcp/server/lowlevel/experimental.py",
+          "ExperimentalHandlers.get_task_result.decorator",
+          303,
+          314,
+          591
+        ],
+        [
+          "mcp/types.py",
+          "CallToolRequest",
+          1356,
+          1360,
+          231
+        ],
+        [
+          "mcp/server/lowlevel/experimental.py",
+          "ExperimentalHandlers.get_task.decorator",
+          277,
+          288,
+          535
+        ],
+        [
+          "mcp/server/fastmcp/tools/tool_manager.py",
+          "ToolManager.call_tool",
+          81,
+          93,
+          477
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.set_logging_level.decorator",
+          402,
+          410,
+          405
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server._get_cached_tool_definition",
+          482,
+          496,
+          681
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.get_prompt.decorator",
+          288,
+          298,
+          481
+        ],
+        [
+          "mcp/client/session_group.py",
+          "ClientSessionGroup.call_tool",
+          218,
+          237,
+          758
+        ],
+        [
+          "mcp/server/lowlevel/experimental.py",
+          "ExperimentalHandlers.cancel_task.decorator",
+          329,
+          340,
+          559
+        ],
+        [
+          "mcp/server/lowlevel/experimental.py",
+          "ExperimentalHandlers.get_task_result",
+          292,
+          300,
+          356
+        ]
+      ],
+      "serialized_chars": 15300,
+      "retrieval_seconds": 0.1411,
+      "packing_seconds": 0.0196,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/server/lowlevel/server.py::Server.call_tool": {
+          "match_lines": [
+            595,
+            595
+          ],
+          "match_window": [
+            2,
+            2
+          ],
+          "overlaps_evidence": false
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_large_call_tool_handler",
+      "category": "large_function",
+      "secondary_categories": [
+        "error_handling_security"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 24000,
+      "target_ranks": {
+        "mcp/server/lowlevel/server.py::Server.call_tool": 1
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 12033,
+      "chunks": 20,
+      "unique_files": 6,
+      "limited": true,
+      "skipped_ranges": 1,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 4,
+      "truncated_chunks": 0,
+      "partial_symbol_chunks": 2,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "mcp/server/lowlevel/server.py::Server.call_tool": 0.7209
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 1.0,
+        "e3": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.277,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.call_tool",
+          595,
+          595,
+          24
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.call_tool.decorator.handler",
+          527,
+          590,
+          3702
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.list_tools.decorator",
+          441,
+          469,
+          1397
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.list_tools",
+          440,
+          440,
+          25
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.list_tools",
+          470,
+          471,
+          25
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.call_tool.decorator",
+          592,
+          593,
+          90
+        ],
+        [
+          "mcp/types.py",
+          "CallToolResult",
+          1363,
+          1369,
+          278
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server._make_error_result",
+          473,
+          480,
+          342
+        ],
+        [
+          "mcp/client/session.py",
+          "ClientSession.call_tool",
+          386,
+          415,
+          1038
+        ],
+        [
+          "mcp/server/lowlevel/experimental.py",
+          "ExperimentalHandlers.get_task_result.decorator",
+          303,
+          314,
+          591
+        ],
+        [
+          "mcp/types.py",
+          "CallToolRequest",
+          1356,
+          1360,
+          231
+        ],
+        [
+          "mcp/server/lowlevel/experimental.py",
+          "ExperimentalHandlers.get_task.decorator",
+          277,
+          288,
+          535
+        ],
+        [
+          "mcp/server/fastmcp/tools/tool_manager.py",
+          "ToolManager.call_tool",
+          81,
+          93,
+          477
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.set_logging_level.decorator",
+          402,
+          410,
+          405
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server._get_cached_tool_definition",
+          482,
+          496,
+          681
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.get_prompt.decorator",
+          288,
+          298,
+          481
+        ],
+        [
+          "mcp/client/session_group.py",
+          "ClientSessionGroup.call_tool",
+          218,
+          237,
+          758
+        ],
+        [
+          "mcp/server/lowlevel/experimental.py",
+          "ExperimentalHandlers.cancel_task.decorator",
+          329,
+          340,
+          559
+        ],
+        [
+          "mcp/server/lowlevel/experimental.py",
+          "ExperimentalHandlers.get_task_result",
+          292,
+          302,
+          369
+        ],
+        [
+          "mcp/server/lowlevel/experimental.py",
+          "ExperimentalHandlers.get_task_result",
+          315,
+          316,
+          25
+        ]
+      ],
+      "serialized_chars": 15486,
+      "retrieval_seconds": 0.1411,
+      "packing_seconds": 0.0124,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/server/lowlevel/server.py::Server.call_tool": {
+          "match_lines": [
+            595,
+            595
+          ],
+          "match_window": [
+            2,
+            2
+          ],
+          "overlaps_evidence": false
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_event_client_request_dispatch",
+      "category": "cross_module_trace",
+      "secondary_categories": [
+        "natural_language_discovery"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 4000,
+      "target_ranks": {
+        "mcp/client/session.py::ClientSession._received_request": 10
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.1,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 3999,
+      "chunks": 5,
+      "unique_files": 4,
+      "limited": true,
+      "skipped_ranges": 48,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 2,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 3,
+      "target_symbol_coverage": 0.0,
+      "target_line_coverage": {
+        "mcp/client/session.py::ClientSession._received_request": 0.0
+      },
+      "evidence_line_coverage": 0.0,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/server/session.py",
+          "ServerSession.list_roots",
+          362,
+          367,
+          241
+        ],
+        [
+          "mcp/server/experimental/task_context.py",
+          "ServerTaskContext.create_message",
+          366,
+          405,
+          1745
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server._handle_request",
+          755,
+          794,
+          1962
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.request_context",
+          240,
+          241,
+          38
+        ],
+        [
+          "mcp/client/session.py",
+          "ClientSession",
+          218,
+          218,
+          13
+        ]
+      ],
+      "serialized_chars": 5237,
+      "retrieval_seconds": 0.1552,
+      "packing_seconds": 0.0335,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/client/session.py::ClientSession._received_request": {
+          "match_lines": [
+            570,
+            619
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_event_client_request_dispatch",
+      "category": "cross_module_trace",
+      "secondary_categories": [
+        "natural_language_discovery"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 8000,
+      "target_ranks": {
+        "mcp/client/session.py::ClientSession._received_request": 10
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.1,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 7994,
+      "chunks": 9,
+      "unique_files": 4,
+      "limited": true,
+      "skipped_ranges": 45,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 3,
+      "target_symbol_coverage": 0.0,
+      "target_line_coverage": {
+        "mcp/client/session.py::ClientSession._received_request": 0.0
+      },
+      "evidence_line_coverage": 0.0,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/server/session.py",
+          "ServerSession.list_roots",
+          362,
+          367,
+          241
+        ],
+        [
+          "mcp/server/experimental/task_context.py",
+          "ServerTaskContext.create_message",
+          366,
+          405,
+          1745
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server._handle_request",
+          755,
+          794,
+          1962
+        ],
+        [
+          "mcp/server/session.py",
+          "ServerSession._received_request",
+          175,
+          205,
+          1797
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.request_context",
+          240,
+          244,
+          223
+        ],
+        [
+          "mcp/server/session.py",
+          "ServerSession.create_message",
+          316,
+          355,
+          1669
+        ],
+        [
+          "mcp/client/session.py",
+          "SamplingFnT",
+          33,
+          38,
+          287
+        ],
+        [
+          "mcp/client/session.py",
+          "ClientSession._handle_incoming",
+          621,
+          622,
+          45
+        ],
+        [
+          "mcp/server/session.py",
+          "ServerSession.elicit_url",
+          420,
+          420,
+          25
+        ]
+      ],
+      "serialized_chars": 9796,
+      "retrieval_seconds": 0.1552,
+      "packing_seconds": 0.0331,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/client/session.py::ClientSession._received_request": {
+          "match_lines": [
+            570,
+            619
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_event_client_request_dispatch",
+      "category": "cross_module_trace",
+      "secondary_categories": [
+        "natural_language_discovery"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 12000,
+      "target_ranks": {
+        "mcp/client/session.py::ClientSession._received_request": 10
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.1,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 11996,
+      "chunks": 13,
+      "unique_files": 5,
+      "limited": true,
+      "skipped_ranges": 40,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 3,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "mcp/client/session.py::ClientSession._received_request": 1.0
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.1122,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/server/session.py",
+          "ServerSession.list_roots",
+          362,
+          367,
+          241
+        ],
+        [
+          "mcp/server/experimental/task_context.py",
+          "ServerTaskContext.create_message",
+          366,
+          405,
+          1745
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server._handle_request",
+          755,
+          794,
+          1962
+        ],
+        [
+          "mcp/server/session.py",
+          "ServerSession._received_request",
+          175,
+          205,
+          1797
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.request_context",
+          240,
+          244,
+          223
+        ],
+        [
+          "mcp/server/session.py",
+          "ServerSession.create_message",
+          316,
+          355,
+          1669
+        ],
+        [
+          "mcp/client/session.py",
+          "SamplingFnT",
+          33,
+          38,
+          287
+        ],
+        [
+          "mcp/types.py",
+          "ListRootsRequest",
+          1676,
+          1688,
+          625
+        ],
+        [
+          "mcp/client/session.py",
+          "ClientSession._handle_incoming",
+          621,
+          626,
+          289
+        ],
+        [
+          "mcp/client/session.py",
+          "ClientSession._received_request",
+          570,
+          619,
+          2361
+        ],
+        [
+          "mcp/server/session.py",
+          "ServerSession.client_params",
+          108,
+          109,
+          123
+        ],
+        [
+          "mcp/client/session.py",
+          "ClientSession.get_prompt",
+          487,
+          496,
+          430
+        ],
+        [
+          "mcp/client/session.py",
+          "_default_list_roots_callback",
+          95,
+          100,
+          244
+        ]
+      ],
+      "serialized_chars": 14367,
+      "retrieval_seconds": 0.1552,
+      "packing_seconds": 0.0218,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/client/session.py::ClientSession._received_request": {
+          "match_lines": [
+            570,
+            619
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_mcp_event_client_request_dispatch",
+      "category": "cross_module_trace",
+      "secondary_categories": [
+        "natural_language_discovery"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 24000,
+      "target_ranks": {
+        "mcp/client/session.py::ClientSession._received_request": 10
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.1,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 17417,
+      "chunks": 20,
+      "unique_files": 5,
+      "limited": true,
+      "skipped_ranges": 1,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 0,
+      "partial_symbol_chunks": 5,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "mcp/client/session.py::ClientSession._received_request": 1.0
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.0773,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "mcp/server/session.py",
+          "ServerSession.list_roots",
+          362,
+          367,
+          241
+        ],
+        [
+          "mcp/server/experimental/task_context.py",
+          "ServerTaskContext.create_message",
+          366,
+          405,
+          1745
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server._handle_request",
+          755,
+          794,
+          1962
+        ],
+        [
+          "mcp/server/session.py",
+          "ServerSession._received_request",
+          175,
+          205,
+          1797
+        ],
+        [
+          "mcp/server/lowlevel/server.py",
+          "Server.request_context",
+          240,
+          244,
+          223
+        ],
+        [
+          "mcp/server/session.py",
+          "ServerSession.create_message",
+          316,
+          355,
+          1669
+        ],
+        [
+          "mcp/client/session.py",
+          "SamplingFnT",
+          33,
+          38,
+          287
+        ],
+        [
+          "mcp/types.py",
+          "ListRootsRequest",
+          1676,
+          1688,
+          625
+        ],
+        [
+          "mcp/client/session.py",
+          "ClientSession._handle_incoming",
+          621,
+          626,
+          289
+        ],
+        [
+          "mcp/client/session.py",
+          "ClientSession._received_request",
+          570,
+          619,
+          2361
+        ],
+        [
+          "mcp/server/session.py",
+          "ServerSession.client_params",
+          108,
+          109,
+          123
+        ],
+        [
+          "mcp/client/session.py",
+          "ClientSession.get_prompt",
+          487,
+          496,
+          430
+        ],
+        [
+          "mcp/client/session.py",
+          "_default_list_roots_callback",
+          95,
+          101,
+          250
+        ],
+        [
+          "mcp/server/experimental/task_context.py",
+          "ServerTaskContext.create_message_as_task",
+          539,
+          578,
+          1754
+        ],
+        [
+          "mcp/server/experimental/task_context.py",
+          "ServerTaskContext._check_sampling_capability",
+          192,
+          200,
+          411
+        ],
+        [
+          "mcp/types.py",
+          "CreateMessageRequestParams",
+          1504,
+          1536,
+          1275
+        ],
+        [
+          "mcp/server/session.py",
+          "ServerSession.elicit_url",
+          420,
+          453,
+          1306
+        ],
+        [
+          "mcp/client/session.py",
+          "_default_sampling_callback",
+          75,
+          82,
+          333
+        ],
+        [
+          "mcp/types.py",
+          "CreateMessageRequest",
+          1539,
+          1543,
+          281
+        ],
+        [
+          "mcp/server/experimental/task_context.py",
+          "ServerTaskContext",
+          180,
+          180,
+          55
+        ]
+      ],
+      "serialized_chars": 20872,
+      "retrieval_seconds": 0.1552,
+      "packing_seconds": 0.0208,
+      "dependency_seconds": 0.0,
+      "target_match_windows": {
+        "mcp/client/session.py::ClientSession._received_request": {
+          "match_lines": [
+            570,
+            619
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    }
+  ],
+  "summaries": {
+    "semantic@4000": {
+      "cases": 8,
+      "recall_at_10": 0.875,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5906,
+      "target_symbol_coverage": 0.625,
+      "evidence_line_coverage": 0.5353,
+      "annotated_evidence_char_ratio": 0.2976,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "used_chars": 3997.125,
+      "serialized_chars": 5239.375,
+      "chunks": 4.625,
+      "unique_files": 2.5,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 1.875,
+      "retrieval_seconds": 0.1431,
+      "packing_seconds": 0.0273,
+      "report_chars": null,
+      "empty_chunks_total": 0,
+      "short_chunks_total": 8,
+      "budget_violations": 0
+    },
+    "semantic@8000": {
+      "cases": 8,
+      "recall_at_10": 0.875,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5906,
+      "target_symbol_coverage": 0.75,
+      "evidence_line_coverage": 0.6604,
+      "annotated_evidence_char_ratio": 0.1832,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "used_chars": 7994.375,
+      "serialized_chars": 9804.625,
+      "chunks": 8.25,
+      "unique_files": 4,
+      "empty_chunks": 0,
+      "short_chunks": 1.25,
+      "truncated_chunks": 1.875,
+      "retrieval_seconds": 0.1431,
+      "packing_seconds": 0.0244,
+      "report_chars": null,
+      "empty_chunks_total": 0,
+      "short_chunks_total": 10,
+      "budget_violations": 0
+    },
+    "semantic@12000": {
+      "cases": 8,
+      "recall_at_10": 0.875,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5906,
+      "target_symbol_coverage": 0.9375,
+      "evidence_line_coverage": 0.9195,
+      "annotated_evidence_char_ratio": 0.1511,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "used_chars": 11995.625,
+      "serialized_chars": 14436,
+      "chunks": 12.25,
+      "unique_files": 5.5,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 2,
+      "retrieval_seconds": 0.1431,
+      "packing_seconds": 0.0196,
+      "report_chars": null,
+      "empty_chunks_total": 0,
+      "short_chunks_total": 8,
+      "budget_violations": 0
+    },
+    "semantic@24000": {
+      "cases": 8,
+      "recall_at_10": 0.875,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5906,
+      "target_symbol_coverage": 0.9375,
+      "evidence_line_coverage": 0.95,
+      "annotated_evidence_char_ratio": 0.1041,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "used_chars": 19581.25,
+      "serialized_chars": 23242.75,
+      "chunks": 19.875,
+      "unique_files": 7.5,
+      "empty_chunks": 0,
+      "short_chunks": 0.75,
+      "truncated_chunks": 0.625,
+      "retrieval_seconds": 0.1431,
+      "packing_seconds": 0.018,
+      "report_chars": null,
+      "empty_chunks_total": 0,
+      "short_chunks_total": 6,
+      "budget_violations": 0
+    }
+  },
+  "category_summaries": {
+    "semantic@4000": {
+      "configuration_runtime": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.5,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 0.6905,
+        "annotated_evidence_char_ratio": 0.4369,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 3988,
+        "serialized_chars": 5214,
+        "chunks": 4,
+        "unique_files": 1,
+        "empty_chunks": 0,
+        "short_chunks": 0,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.1397,
+        "packing_seconds": 0.0195,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 0,
+        "budget_violations": 0
+      },
+      "cross_module_trace": {
+        "cases": 2,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.55,
+        "target_symbol_coverage": 0.25,
+        "evidence_line_coverage": 0.2927,
+        "annotated_evidence_char_ratio": 0.1776,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 3999,
+        "serialized_chars": 5239,
+        "chunks": 5,
+        "unique_files": 3.5,
+        "empty_chunks": 0,
+        "short_chunks": 1.5,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.1482,
+        "packing_seconds": 0.034,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 3,
+        "budget_violations": 0
+      },
+      "error_handling_security": {
+        "cases": 1,
+        "recall_at_10": 0.5,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.5,
+        "target_symbol_coverage": 0.5,
+        "evidence_line_coverage": 0.4565,
+        "annotated_evidence_char_ratio": 0.3328,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 4000,
+        "serialized_chars": 5456,
+        "chunks": 6,
+        "unique_files": 3,
+        "empty_chunks": 0,
+        "short_chunks": 1,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.1384,
+        "packing_seconds": 0.0047,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      },
+      "exact_symbol_lookup": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.5,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 0.95,
+        "annotated_evidence_char_ratio": 0.2524,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 3999,
+        "serialized_chars": 4901,
+        "chunks": 2,
+        "unique_files": 1,
+        "empty_chunks": 0,
+        "short_chunks": 0,
+        "truncated_chunks": 1,
+        "retrieval_seconds": 0.1403,
+        "packing_seconds": 0.0265,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 0,
+        "budget_violations": 0
+      },
+      "large_function": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 1.0,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 1.0,
+        "annotated_evidence_char_ratio": 0.8343,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 3998,
+        "serialized_chars": 5146,
+        "chunks": 4,
+        "unique_files": 1,
+        "empty_chunks": 0,
+        "short_chunks": 2,
+        "truncated_chunks": 1,
+        "retrieval_seconds": 0.1411,
+        "packing_seconds": 0.0268,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 2,
+        "budget_violations": 0
+      },
+      "natural_language_discovery": {
+        "cases": 1,
+        "recall_at_10": 0.5,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.125,
+        "target_symbol_coverage": 0.5,
+        "evidence_line_coverage": 0.0,
+        "annotated_evidence_char_ratio": 0.0,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 3995,
+        "serialized_chars": 5264,
+        "chunks": 5,
+        "unique_files": 5,
+        "empty_chunks": 0,
+        "short_chunks": 0,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.1462,
+        "packing_seconds": 0.0445,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 0,
+        "budget_violations": 0
+      },
+      "similar_implementations": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 1.0,
+        "target_symbol_coverage": 0.5,
+        "evidence_line_coverage": 0.6,
+        "annotated_evidence_char_ratio": 0.1695,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 3999,
+        "serialized_chars": 5456,
+        "chunks": 6,
+        "unique_files": 2,
+        "empty_chunks": 0,
+        "short_chunks": 2,
+        "truncated_chunks": 3,
+        "retrieval_seconds": 0.1422,
+        "packing_seconds": 0.0286,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 2,
+        "budget_violations": 0
+      }
+    },
+    "semantic@8000": {
+      "configuration_runtime": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.5,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 1.0,
+        "annotated_evidence_char_ratio": 0.3228,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 8000,
+        "serialized_chars": 9603,
+        "chunks": 6,
+        "unique_files": 3,
+        "empty_chunks": 0,
+        "short_chunks": 1,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.1397,
+        "packing_seconds": 0.0133,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      },
+      "cross_module_trace": {
+        "cases": 2,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.55,
+        "target_symbol_coverage": 0.25,
+        "evidence_line_coverage": 0.3414,
+        "annotated_evidence_char_ratio": 0.1032,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 7993,
+        "serialized_chars": 9682,
+        "chunks": 8,
+        "unique_files": 4,
+        "empty_chunks": 0,
+        "short_chunks": 0.5,
+        "truncated_chunks": 1.5,
+        "retrieval_seconds": 0.1482,
+        "packing_seconds": 0.0338,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      },
+      "error_handling_security": {
+        "cases": 1,
+        "recall_at_10": 0.5,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.5,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 1.0,
+        "annotated_evidence_char_ratio": 0.3018,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 7992,
+        "serialized_chars": 9866,
+        "chunks": 8,
+        "unique_files": 3,
+        "empty_chunks": 0,
+        "short_chunks": 1,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.1384,
+        "packing_seconds": 0.0164,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      },
+      "exact_symbol_lookup": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.5,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 1.0,
+        "annotated_evidence_char_ratio": 0.1326,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 7990,
+        "serialized_chars": 9439,
+        "chunks": 6,
+        "unique_files": 1,
+        "empty_chunks": 0,
+        "short_chunks": 1,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.1403,
+        "packing_seconds": 0.018,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      },
+      "large_function": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 1.0,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 1.0,
+        "annotated_evidence_char_ratio": 0.417,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 7995,
+        "serialized_chars": 10369,
+        "chunks": 13,
+        "unique_files": 5,
+        "empty_chunks": 0,
+        "short_chunks": 4,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.1411,
+        "packing_seconds": 0.0292,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 4,
+        "budget_violations": 0
+      },
+      "natural_language_discovery": {
+        "cases": 1,
+        "recall_at_10": 0.5,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.125,
+        "target_symbol_coverage": 0.5,
+        "evidence_line_coverage": 0.0,
+        "annotated_evidence_char_ratio": 0.0,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 7994,
+        "serialized_chars": 9855,
+        "chunks": 8,
+        "unique_files": 7,
+        "empty_chunks": 0,
+        "short_chunks": 0,
+        "truncated_chunks": 1,
+        "retrieval_seconds": 0.1462,
+        "packing_seconds": 0.0301,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 0,
+        "budget_violations": 0
+      },
+      "similar_implementations": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 1.0,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 0.6,
+        "annotated_evidence_char_ratio": 0.0848,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 7998,
+        "serialized_chars": 9941,
+        "chunks": 9,
+        "unique_files": 5,
+        "empty_chunks": 0,
+        "short_chunks": 2,
+        "truncated_chunks": 3,
+        "retrieval_seconds": 0.1422,
+        "packing_seconds": 0.0203,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 2,
+        "budget_violations": 0
+      }
+    },
+    "semantic@12000": {
+      "configuration_runtime": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.5,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 1.0,
+        "annotated_evidence_char_ratio": 0.2153,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 11994,
+        "serialized_chars": 14202,
+        "chunks": 9,
+        "unique_files": 2,
+        "empty_chunks": 0,
+        "short_chunks": 0,
+        "truncated_chunks": 1,
+        "retrieval_seconds": 0.1397,
+        "packing_seconds": 0.0177,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 0,
+        "budget_violations": 0
+      },
+      "cross_module_trace": {
+        "cases": 2,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.55,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 0.878,
+        "annotated_evidence_char_ratio": 0.1295,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 11997.5,
+        "serialized_chars": 14273,
+        "chunks": 12,
+        "unique_files": 5.5,
+        "empty_chunks": 0,
+        "short_chunks": 0.5,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.1482,
+        "packing_seconds": 0.0204,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      },
+      "error_handling_security": {
+        "cases": 1,
+        "recall_at_10": 0.5,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.5,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 1.0,
+        "annotated_evidence_char_ratio": 0.201,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 12000,
+        "serialized_chars": 14231,
+        "chunks": 10,
+        "unique_files": 4,
+        "empty_chunks": 0,
+        "short_chunks": 0,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.1384,
+        "packing_seconds": 0.009,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 0,
+        "budget_violations": 0
+      },
+      "exact_symbol_lookup": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.5,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 1.0,
+        "annotated_evidence_char_ratio": 0.0883,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 11988,
+        "serialized_chars": 14152,
+        "chunks": 11,
+        "unique_files": 6,
+        "empty_chunks": 0,
+        "short_chunks": 1,
+        "truncated_chunks": 3,
+        "retrieval_seconds": 0.1403,
+        "packing_seconds": 0.019,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      },
+      "large_function": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 1.0,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 1.0,
+        "annotated_evidence_char_ratio": 0.2779,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 11995,
+        "serialized_chars": 15300,
+        "chunks": 19,
+        "unique_files": 6,
+        "empty_chunks": 0,
+        "short_chunks": 3,
+        "truncated_chunks": 1,
+        "retrieval_seconds": 0.1411,
+        "packing_seconds": 0.0196,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 3,
+        "budget_violations": 0
+      },
+      "natural_language_discovery": {
+        "cases": 1,
+        "recall_at_10": 0.5,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.125,
+        "target_symbol_coverage": 0.5,
+        "evidence_line_coverage": 0.6,
+        "annotated_evidence_char_ratio": 0.0784,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 11997,
+        "serialized_chars": 14737,
+        "chunks": 14,
+        "unique_files": 9,
+        "empty_chunks": 0,
+        "short_chunks": 2,
+        "truncated_chunks": 3,
+        "retrieval_seconds": 0.1462,
+        "packing_seconds": 0.023,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 2,
+        "budget_violations": 0
+      },
+      "similar_implementations": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 1.0,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 1.0,
+        "annotated_evidence_char_ratio": 0.0886,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 11996,
+        "serialized_chars": 14320,
+        "chunks": 11,
+        "unique_files": 6,
+        "empty_chunks": 0,
+        "short_chunks": 1,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.1422,
+        "packing_seconds": 0.0279,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      }
+    },
+    "semantic@24000": {
+      "configuration_runtime": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.5,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 1.0,
+        "annotated_evidence_char_ratio": 0.1207,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 21387,
+        "serialized_chars": 25382,
+        "chunks": 20,
+        "unique_files": 5,
+        "empty_chunks": 0,
+        "short_chunks": 0,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.1397,
+        "packing_seconds": 0.0093,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 0,
+        "budget_violations": 0
+      },
+      "cross_module_trace": {
+        "cases": 2,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.55,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 1.0,
+        "annotated_evidence_char_ratio": 0.0929,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 18676.5,
+        "serialized_chars": 22183.5,
+        "chunks": 20,
+        "unique_files": 6,
+        "empty_chunks": 0,
+        "short_chunks": 0,
+        "truncated_chunks": 0,
+        "retrieval_seconds": 0.1482,
+        "packing_seconds": 0.0239,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 0,
+        "budget_violations": 0
+      },
+      "error_handling_security": {
+        "cases": 1,
+        "recall_at_10": 0.5,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.5,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 1.0,
+        "annotated_evidence_char_ratio": 0.1006,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 23987,
+        "serialized_chars": 27717,
+        "chunks": 19,
+        "unique_files": 9,
+        "empty_chunks": 0,
+        "short_chunks": 0,
+        "truncated_chunks": 1,
+        "retrieval_seconds": 0.1384,
+        "packing_seconds": 0.0232,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 0,
+        "budget_violations": 0
+      },
+      "exact_symbol_lookup": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.5,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 1.0,
+        "annotated_evidence_char_ratio": 0.0477,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 22220,
+        "serialized_chars": 25856,
+        "chunks": 20,
+        "unique_files": 9,
+        "empty_chunks": 0,
+        "short_chunks": 1,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.1403,
+        "packing_seconds": 0.0123,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      },
+      "large_function": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 1.0,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 1.0,
+        "annotated_evidence_char_ratio": 0.277,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 12033,
+        "serialized_chars": 15486,
+        "chunks": 20,
+        "unique_files": 6,
+        "empty_chunks": 0,
+        "short_chunks": 4,
+        "truncated_chunks": 0,
+        "retrieval_seconds": 0.1411,
+        "packing_seconds": 0.0124,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 4,
+        "budget_violations": 0
+      },
+      "natural_language_discovery": {
+        "cases": 1,
+        "recall_at_10": 0.5,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.125,
+        "target_symbol_coverage": 0.5,
+        "evidence_line_coverage": 0.6,
+        "annotated_evidence_char_ratio": 0.0511,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 18420,
+        "serialized_chars": 22138,
+        "chunks": 20,
+        "unique_files": 10,
+        "empty_chunks": 0,
+        "short_chunks": 0,
+        "truncated_chunks": 0,
+        "retrieval_seconds": 0.1462,
+        "packing_seconds": 0.024,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 0,
+        "budget_violations": 0
+      },
+      "similar_implementations": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 1.0,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 1.0,
+        "annotated_evidence_char_ratio": 0.05,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 21250,
+        "serialized_chars": 24996,
+        "chunks": 20,
+        "unique_files": 9,
+        "empty_chunks": 0,
+        "short_chunks": 1,
+        "truncated_chunks": 0,
+        "retrieval_seconds": 0.1422,
+        "packing_seconds": 0.0153,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      }
+    }
+  },
+  "lexical_scope_filtered": {
+    "test_file_candidates_dropped": 0,
+    "unmapped_symbols_dropped": 0
+  },
+  "process": {
+    "max_rss_kib": 127120,
+    "rss_kib_end": 74892
+  }
+}

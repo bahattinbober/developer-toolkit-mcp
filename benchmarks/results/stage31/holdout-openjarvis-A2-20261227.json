@@ -1,0 +1,3657 @@
+{
+  "schema": "grounded-evaluation/2",
+  "label": "A2",
+  "recorded_at": "2026-12-27T11:13:01Z",
+  "python": "3.12.3",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "dataset": {
+    "path": "benchmarks/grounded_tasks_holdout_stage31.json",
+    "split": "final_holdout",
+    "sha256": "0f11abbba70be6d4bd216841ca5d0fae7d06ade15a587bfef3421f1bf797eeb9",
+    "tasks": 5,
+    "repository_filter": "openjarvis"
+  },
+  "repositories": {
+    "openjarvis": {
+      "path": "~/AI/OpenJarvis",
+      "head": "70643a080198bac69313ba14b8c02759a6ba1918"
+    },
+    "toolkit": {
+      "head": "8d7163fbc3968e9a27e4dfaf3b47c481a51c1d97",
+      "dirty_entries": 1,
+      "src_sha256": "93e88f773d40e57966851f1b0226d53b2ef03d6bbe99c7f4364e9bd68a7d1958"
+    }
+  },
+  "configuration": {
+    "methods": [
+      "semantic"
+    ],
+    "budgets": [
+      4000,
+      8000,
+      12000,
+      24000
+    ],
+    "candidate_limit": 50,
+    "diagnostic_depth": 500,
+    "max_chunks": 20,
+    "max_lines_per_chunk": 120,
+    "max_chars_per_file": "min(8000, budget)",
+    "scope_expansion": {
+      "max_seeds": 3,
+      "max_parents": 2
+    },
+    "dependency_expansion": {
+      "max_depth": 1,
+      "max_seeds": 3,
+      "limit": 15,
+      "source_root": "src",
+      "status": "completed"
+    },
+    "candidate_score": "1000 - rank for every method",
+    "document_max_source_chars": 6000,
+    "chunk_max_chars": 4000,
+    "chunk_overlap_chars": 300,
+    "include_tests_in_index": false,
+    "representation": "window",
+    "window": {
+      "lines": 40,
+      "overlap": 10,
+      "max_chars": 4000
+    },
+    "packing": {
+      "strategy": "rank",
+      "match_windows": true,
+      "diversity": null,
+      "focus": null,
+      "callees": null,
+      "callee_priority": null
+    },
+    "availability_report": null,
+    "rrf": {
+      "k": 60,
+      "weights": "equal",
+      "inputs": [
+        "semantic top 500",
+        "bm25 top 500"
+      ]
+    },
+    "short_chunk_reporting_threshold_chars": 40,
+    "embedding_model": "nomic-embed-text:latest",
+    "embedding_model_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+    "latency_repeats": 3
+  },
+  "index": {
+    "documents": 6198,
+    "chunks": 7422,
+    "scanned_files": 2212,
+    "analyzed_files": 1448,
+    "skipped_files": 764,
+    "parse_errors": 0,
+    "read_errors": 0,
+    "truncated": false,
+    "cache_hits": 7422,
+    "cache_misses": 0,
+    "api_batches": 0,
+    "matrix_bytes": 22800384,
+    "build_seconds": 6.588462,
+    "bm25_build_seconds": 0.6968,
+    "dependency_graph_seconds": 1.2375,
+    "rss_kib_before_index": 40028,
+    "rss_kib_after_index": 205852
+  },
+  "scope_notes": [
+    "Semantic, BM25 and RRF rank the same non-test semantic documents.",
+    "Lexical ranks symbols from a separate file scan; test-file candidates and symbols without a semantic document are dropped so all methods share one scope."
+  ],
+  "parity_checks": [
+    {
+      "task_id": "ho_oj_large_parallel_tool_calls",
+      "chunks_identical": true
+    },
+    {
+      "task_id": "ho_oj_security_governance_fail_closed",
+      "chunks_identical": true
+    },
+    {
+      "task_id": "ho_oj_security_shell_limits",
+      "chunks_identical": true
+    },
+    {
+      "task_id": "ho_oj_nl_file_read_access",
+      "chunks_identical": true
+    },
+    {
+      "task_id": "ho_oj_config_tool_resolution_precedence",
+      "chunks_identical": true
+    }
+  ],
+  "availability_problems": [],
+  "results": [
+    {
+      "task_id": "ho_oj_large_parallel_tool_calls",
+      "category": "large_function",
+      "secondary_categories": [
+        "cross_module_trace"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 4000,
+      "target_ranks": {
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._run_function_calling": 2
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 3991,
+      "chunks": 4,
+      "unique_files": 3,
+      "limited": true,
+      "skipped_ranges": 47,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 4,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._run_function_calling": 0.1695
+      },
+      "evidence_line_coverage": 0.2667,
+      "evidence_coverage_per_item": {
+        "e1": 0.3429,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.173,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent",
+          136,
+          138,
+          167
+        ],
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent._run_function_calling",
+          475,
+          506,
+          1373
+        ],
+        [
+          "src/openjarvis/system/orchestrator.py",
+          "QueryOrchestrator._run_agent",
+          317,
+          340,
+          853
+        ],
+        [
+          "src/openjarvis/agents/hybrid/toolorchestra.py",
+          "ToolOrchestraAgent._run_prompted",
+          1333,
+          1370,
+          1598
+        ]
+      ],
+      "serialized_chars": 5662,
+      "retrieval_seconds": 0.1491,
+      "packing_seconds": 0.0254,
+      "dependency_seconds": 0.0012,
+      "target_match_windows": {
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._run_function_calling": {
+          "match_lines": [
+            475,
+            506
+          ],
+          "match_window": [
+            3,
+            6
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_oj_large_parallel_tool_calls",
+      "category": "large_function",
+      "secondary_categories": [
+        "cross_module_trace"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 8000,
+      "target_ranks": {
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._run_function_calling": 2
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 7999,
+      "chunks": 10,
+      "unique_files": 6,
+      "limited": true,
+      "skipped_ranges": 42,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 7,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._run_function_calling": 0.2429
+      },
+      "evidence_line_coverage": 0.5556,
+      "evidence_coverage_per_item": {
+        "e1": 0.7143,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.1634,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent",
+          136,
+          138,
+          167
+        ],
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent._run_function_calling",
+          475,
+          506,
+          1373
+        ],
+        [
+          "src/openjarvis/system/orchestrator.py",
+          "QueryOrchestrator._run_agent",
+          317,
+          340,
+          853
+        ],
+        [
+          "src/openjarvis/agents/hybrid/toolorchestra.py",
+          "ToolOrchestraAgent._run_prompted",
+          1333,
+          1372,
+          1662
+        ],
+        [
+          "src/openjarvis/agents/hybrid/toolorchestra.py",
+          "ToolOrchestraAgent",
+          1534,
+          1536,
+          188
+        ],
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent._check_tool_allowed",
+          151,
+          183,
+          1527
+        ],
+        [
+          "src/openjarvis/agents/hybrid/skillorchestra/orchestrator.py",
+          "run_orchestrator",
+          386,
+          425,
+          1246
+        ],
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent._run_function_calling._exec_tool",
+          508,
+          520,
+          617
+        ],
+        [
+          "src/openjarvis/learning/intelligence/orchestrator/environment.py",
+          "OrchestratorEnvironment.step",
+          71,
+          80,
+          323
+        ],
+        [
+          "src/openjarvis/tools/_stubs.py",
+          "ToolExecutor.execute",
+          401,
+          401,
+          43
+        ]
+      ],
+      "serialized_chars": 10698,
+      "retrieval_seconds": 0.1491,
+      "packing_seconds": 0.0444,
+      "dependency_seconds": 0.0011,
+      "target_match_windows": {
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._run_function_calling": {
+          "match_lines": [
+            475,
+            506
+          ],
+          "match_window": [
+            3,
+            6
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_oj_large_parallel_tool_calls",
+      "category": "large_function",
+      "secondary_categories": [
+        "cross_module_trace"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 12000,
+      "target_ranks": {
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._run_function_calling": 2
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 11993,
+      "chunks": 13,
+      "unique_files": 6,
+      "limited": true,
+      "skipped_ranges": 38,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 7,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._run_function_calling": 0.2429
+      },
+      "evidence_line_coverage": 0.5556,
+      "evidence_coverage_per_item": {
+        "e1": 0.7143,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.109,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent",
+          136,
+          138,
+          167
+        ],
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent._run_function_calling",
+          475,
+          506,
+          1373
+        ],
+        [
+          "src/openjarvis/system/orchestrator.py",
+          "QueryOrchestrator._run_agent",
+          317,
+          340,
+          853
+        ],
+        [
+          "src/openjarvis/agents/hybrid/toolorchestra.py",
+          "ToolOrchestraAgent._run_prompted",
+          1333,
+          1372,
+          1662
+        ],
+        [
+          "src/openjarvis/agents/hybrid/toolorchestra.py",
+          "ToolOrchestraAgent",
+          1534,
+          1536,
+          188
+        ],
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent._check_tool_allowed",
+          151,
+          183,
+          1527
+        ],
+        [
+          "src/openjarvis/agents/hybrid/skillorchestra/orchestrator.py",
+          "run_orchestrator",
+          386,
+          425,
+          1246
+        ],
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent._run_function_calling._exec_tool",
+          508,
+          520,
+          617
+        ],
+        [
+          "src/openjarvis/learning/intelligence/orchestrator/environment.py",
+          "OrchestratorEnvironment.step",
+          71,
+          114,
+          1456
+        ],
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent._governance_denial",
+          141,
+          149,
+          350
+        ],
+        [
+          "src/openjarvis/tools/_stubs.py",
+          "ToolExecutor.execute",
+          401,
+          440,
+          1685
+        ],
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent._run_structured",
+          189,
+          217,
+          839
+        ],
+        [
+          "src/openjarvis/learning/intelligence/orchestrator/environment.py",
+          "OrchestratorEnvironment",
+          26,
+          26,
+          30
+        ]
+      ],
+      "serialized_chars": 15274,
+      "retrieval_seconds": 0.1491,
+      "packing_seconds": 0.0179,
+      "dependency_seconds": 0.0008,
+      "target_match_windows": {
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._run_function_calling": {
+          "match_lines": [
+            475,
+            506
+          ],
+          "match_window": [
+            3,
+            6
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_oj_large_parallel_tool_calls",
+      "category": "large_function",
+      "secondary_categories": [
+        "cross_module_trace"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 24000,
+      "target_ranks": {
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._run_function_calling": 2
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 23999,
+      "chunks": 20,
+      "unique_files": 9,
+      "limited": true,
+      "skipped_ranges": 23,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 12,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._run_function_calling": 0.2429
+      },
+      "evidence_line_coverage": 0.5556,
+      "evidence_coverage_per_item": {
+        "e1": 0.7143,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0545,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent",
+          136,
+          138,
+          167
+        ],
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent._run_function_calling",
+          475,
+          506,
+          1373
+        ],
+        [
+          "src/openjarvis/system/orchestrator.py",
+          "QueryOrchestrator._run_agent",
+          317,
+          340,
+          853
+        ],
+        [
+          "src/openjarvis/agents/hybrid/toolorchestra.py",
+          "ToolOrchestraAgent._run_prompted",
+          1333,
+          1372,
+          1662
+        ],
+        [
+          "src/openjarvis/agents/hybrid/toolorchestra.py",
+          "ToolOrchestraAgent",
+          1534,
+          1536,
+          188
+        ],
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent._check_tool_allowed",
+          151,
+          183,
+          1527
+        ],
+        [
+          "src/openjarvis/agents/hybrid/skillorchestra/orchestrator.py",
+          "run_orchestrator",
+          386,
+          425,
+          1246
+        ],
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent._run_function_calling._exec_tool",
+          508,
+          520,
+          617
+        ],
+        [
+          "src/openjarvis/learning/intelligence/orchestrator/environment.py",
+          "OrchestratorEnvironment.step",
+          71,
+          114,
+          1456
+        ],
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent._governance_denial",
+          141,
+          149,
+          350
+        ],
+        [
+          "src/openjarvis/tools/_stubs.py",
+          "ToolExecutor.execute",
+          401,
+          440,
+          1685
+        ],
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent._run_structured",
+          189,
+          285,
+          3560
+        ],
+        [
+          "src/openjarvis/agents/hybrid/skillorchestra/orchestrator.py",
+          "_orchestrate_step",
+          152,
+          183,
+          1148
+        ],
+        [
+          "src/openjarvis/agents/operative.py",
+          "OperativeAgent.run",
+          172,
+          211,
+          1640
+        ],
+        [
+          "src/openjarvis/learning/intelligence/orchestrator/environment.py",
+          "OrchestratorEnvironment",
+          26,
+          70,
+          1384
+        ],
+        [
+          "src/openjarvis/learning/intelligence/orchestrator/environment.py",
+          "OrchestratorEnvironment",
+          115,
+          126,
+          411
+        ],
+        [
+          "src/openjarvis/agents/monitor_operative.py",
+          "MonitorOperativeAgent.run",
+          302,
+          341,
+          1637
+        ],
+        [
+          "src/openjarvis/agents/executor.py",
+          "AgentExecutor._invoke_agent_impl",
+          487,
+          526,
+          2143
+        ],
+        [
+          "src/openjarvis/agents/hybrid/toolorchestra.py",
+          "ToolOrchestraAgent._run_rl",
+          1597,
+          1620,
+          940
+        ],
+        [
+          "src/openjarvis/system/orchestrator.py",
+          "QueryOrchestrator.ask",
+          21,
+          21,
+          12
+        ]
+      ],
+      "serialized_chars": 28678,
+      "retrieval_seconds": 0.1491,
+      "packing_seconds": 0.0152,
+      "dependency_seconds": 0.0008,
+      "target_match_windows": {
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._run_function_calling": {
+          "match_lines": [
+            475,
+            506
+          ],
+          "match_window": [
+            3,
+            6
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_oj_security_governance_fail_closed",
+      "category": "error_handling_security",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 4000,
+      "target_ranks": {
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._check_tool_allowed": 1,
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._governance_denial": 19
+      },
+      "recall_at_10": 0.5,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 4000,
+      "chunks": 5,
+      "unique_files": 2,
+      "limited": true,
+      "skipped_ranges": 6,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 3,
+      "target_symbol_coverage": 0.5,
+      "target_line_coverage": {
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._check_tool_allowed": 1.0,
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._governance_denial": 0.0
+      },
+      "evidence_line_coverage": 0.7895,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.3808,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent._check_tool_allowed",
+          151,
+          183,
+          1527
+        ],
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent._run_function_calling",
+          522,
+          561,
+          1734
+        ],
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent",
+          411,
+          413,
+          194
+        ],
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent._run_function_calling._exec_tool",
+          508,
+          518,
+          529
+        ],
+        [
+          "src/openjarvis/agents/hybrid/skillorchestra/orchestrator.py",
+          "run_orchestrator",
+          416,
+          418,
+          16
+        ]
+      ],
+      "serialized_chars": 5744,
+      "retrieval_seconds": 0.1414,
+      "packing_seconds": 0.0094,
+      "dependency_seconds": 0.0012,
+      "target_match_windows": {
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._check_tool_allowed": {
+          "match_lines": [
+            151,
+            183
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._governance_denial": {
+          "match_lines": [
+            141,
+            149
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_oj_security_governance_fail_closed",
+      "category": "error_handling_security",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 8000,
+      "target_ranks": {
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._check_tool_allowed": 1,
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._governance_denial": 19
+      },
+      "recall_at_10": 0.5,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 8000,
+      "chunks": 9,
+      "unique_files": 3,
+      "limited": true,
+      "skipped_ranges": 0,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 5,
+      "target_symbol_coverage": 0.5,
+      "target_line_coverage": {
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._check_tool_allowed": 1.0,
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._governance_denial": 0.0
+      },
+      "evidence_line_coverage": 0.7895,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.1904,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent._check_tool_allowed",
+          151,
+          183,
+          1527
+        ],
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent._run_function_calling",
+          522,
+          561,
+          1734
+        ],
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent",
+          411,
+          413,
+          194
+        ],
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent._run_function_calling._exec_tool",
+          508,
+          520,
+          617
+        ],
+        [
+          "src/openjarvis/agents/hybrid/toolorchestra.py",
+          "_call_orchestrator_with_tool_calls",
+          440,
+          483,
+          1604
+        ],
+        [
+          "src/openjarvis/learning/intelligence/orchestrator/policy_model.py",
+          "OrchestratorPolicyModel",
+          33,
+          61,
+          644
+        ],
+        [
+          "src/openjarvis/agents/hybrid/toolorchestra.py",
+          "ToolOrchestraAgent",
+          1534,
+          1536,
+          188
+        ],
+        [
+          "src/openjarvis/agents/hybrid/toolorchestra.py",
+          "ToolOrchestraAgent._run_prompted",
+          1513,
+          1532,
+          901
+        ],
+        [
+          "src/openjarvis/learning/intelligence/orchestrator/policy_model.py",
+          "OrchestratorPolicyModel.predict_action",
+          131,
+          146,
+          591
+        ]
+      ],
+      "serialized_chars": 10547,
+      "retrieval_seconds": 0.1414,
+      "packing_seconds": 0.0102,
+      "dependency_seconds": 0.001,
+      "target_match_windows": {
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._check_tool_allowed": {
+          "match_lines": [
+            151,
+            183
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._governance_denial": {
+          "match_lines": [
+            141,
+            149
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_oj_security_governance_fail_closed",
+      "category": "error_handling_security",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 12000,
+      "target_ranks": {
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._check_tool_allowed": 1,
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._governance_denial": 19
+      },
+      "recall_at_10": 0.5,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 12000,
+      "chunks": 13,
+      "unique_files": 6,
+      "limited": true,
+      "skipped_ranges": 0,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 8,
+      "target_symbol_coverage": 0.5,
+      "target_line_coverage": {
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._check_tool_allowed": 1.0,
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._governance_denial": 0.0
+      },
+      "evidence_line_coverage": 0.7895,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.1269,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent._check_tool_allowed",
+          151,
+          183,
+          1527
+        ],
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent._run_function_calling",
+          522,
+          561,
+          1734
+        ],
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent",
+          411,
+          413,
+          194
+        ],
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent._run_function_calling._exec_tool",
+          508,
+          520,
+          617
+        ],
+        [
+          "src/openjarvis/agents/hybrid/toolorchestra.py",
+          "_call_orchestrator_with_tool_calls",
+          440,
+          483,
+          1604
+        ],
+        [
+          "src/openjarvis/learning/intelligence/orchestrator/policy_model.py",
+          "OrchestratorPolicyModel",
+          33,
+          61,
+          644
+        ],
+        [
+          "src/openjarvis/agents/hybrid/toolorchestra.py",
+          "ToolOrchestraAgent",
+          1534,
+          1536,
+          188
+        ],
+        [
+          "src/openjarvis/agents/hybrid/toolorchestra.py",
+          "ToolOrchestraAgent._run_prompted",
+          1513,
+          1532,
+          901
+        ],
+        [
+          "src/openjarvis/learning/intelligence/orchestrator/policy_model.py",
+          "OrchestratorPolicyModel.predict_action",
+          131,
+          152,
+          834
+        ],
+        [
+          "src/openjarvis/system/orchestrator.py",
+          "QueryOrchestrator._run_agent",
+          317,
+          340,
+          853
+        ],
+        [
+          "src/openjarvis/agents/hybrid/skillorchestra/orchestrator.py",
+          "run_orchestrator",
+          416,
+          433,
+          463
+        ],
+        [
+          "src/openjarvis/agents/hybrid/toolorchestra.py",
+          "ToolOrchestraAgent._run_rl",
+          1597,
+          1636,
+          2064
+        ],
+        [
+          "src/openjarvis/agents/loop_guard.py",
+          "LoopGuard.check_call",
+          72,
+          77,
+          377
+        ]
+      ],
+      "serialized_chars": 15261,
+      "retrieval_seconds": 0.1414,
+      "packing_seconds": 0.0097,
+      "dependency_seconds": 0.001,
+      "target_match_windows": {
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._check_tool_allowed": {
+          "match_lines": [
+            151,
+            183
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._governance_denial": {
+          "match_lines": [
+            141,
+            149
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_oj_security_governance_fail_closed",
+      "category": "error_handling_security",
+      "secondary_categories": [],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 24000,
+      "target_ranks": {
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._check_tool_allowed": 1,
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._governance_denial": 19
+      },
+      "recall_at_10": 0.5,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 1.0,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 21980,
+      "chunks": 20,
+      "unique_files": 8,
+      "limited": true,
+      "skipped_ranges": 0,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 0,
+      "partial_symbol_chunks": 10,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._check_tool_allowed": 1.0,
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._governance_denial": 1.0
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.0848,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent._check_tool_allowed",
+          151,
+          183,
+          1527
+        ],
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent._run_function_calling",
+          522,
+          561,
+          1734
+        ],
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent",
+          411,
+          413,
+          194
+        ],
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent._run_function_calling._exec_tool",
+          508,
+          520,
+          617
+        ],
+        [
+          "src/openjarvis/agents/hybrid/toolorchestra.py",
+          "_call_orchestrator_with_tool_calls",
+          440,
+          483,
+          1604
+        ],
+        [
+          "src/openjarvis/learning/intelligence/orchestrator/policy_model.py",
+          "OrchestratorPolicyModel",
+          33,
+          61,
+          644
+        ],
+        [
+          "src/openjarvis/agents/hybrid/toolorchestra.py",
+          "ToolOrchestraAgent",
+          1534,
+          1536,
+          188
+        ],
+        [
+          "src/openjarvis/agents/hybrid/toolorchestra.py",
+          "ToolOrchestraAgent._run_prompted",
+          1513,
+          1532,
+          901
+        ],
+        [
+          "src/openjarvis/learning/intelligence/orchestrator/policy_model.py",
+          "OrchestratorPolicyModel.predict_action",
+          131,
+          152,
+          834
+        ],
+        [
+          "src/openjarvis/system/orchestrator.py",
+          "QueryOrchestrator._run_agent",
+          317,
+          340,
+          853
+        ],
+        [
+          "src/openjarvis/agents/hybrid/skillorchestra/orchestrator.py",
+          "run_orchestrator",
+          416,
+          433,
+          463
+        ],
+        [
+          "src/openjarvis/agents/hybrid/toolorchestra.py",
+          "ToolOrchestraAgent._run_rl",
+          1597,
+          1636,
+          2064
+        ],
+        [
+          "src/openjarvis/agents/loop_guard.py",
+          "LoopGuard.check_call",
+          72,
+          94,
+          1163
+        ],
+        [
+          "src/openjarvis/agents/hybrid/skillorchestra/prompts/eval_orchestrator.py",
+          "build_skill_orchestrator_prompt",
+          162,
+          201,
+          1758
+        ],
+        [
+          "src/openjarvis/agents/hybrid/skillorchestra/orchestrator.py",
+          "_orchestrate_step",
+          152,
+          183,
+          1148
+        ],
+        [
+          "src/openjarvis/learning/intelligence/orchestrator/environment.py",
+          "OrchestratorEnvironment.step",
+          71,
+          114,
+          1456
+        ],
+        [
+          "src/openjarvis/agents/hybrid/toolorchestra.py",
+          "ToolOrchestraAgent.__init__",
+          1125,
+          1144,
+          911
+        ],
+        [
+          "src/openjarvis/agents/loop_guard.py",
+          "LoopGuard._python_check",
+          96,
+          140,
+          2024
+        ],
+        [
+          "src/openjarvis/agents/orchestrator.py",
+          "OrchestratorAgent._governance_denial",
+          141,
+          149,
+          350
+        ],
+        [
+          "src/openjarvis/learning/intelligence/orchestrator/policy_model.py",
+          "OrchestratorPolicyModel.from_pretrained",
+          78,
+          120,
+          1547
+        ]
+      ],
+      "serialized_chars": 26706,
+      "retrieval_seconds": 0.1414,
+      "packing_seconds": 0.0081,
+      "dependency_seconds": 0.0008,
+      "target_match_windows": {
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._check_tool_allowed": {
+          "match_lines": [
+            151,
+            183
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "src/openjarvis/agents/orchestrator.py::OrchestratorAgent._governance_denial": {
+          "match_lines": [
+            141,
+            149
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_oj_security_shell_limits",
+      "category": "error_handling_security",
+      "secondary_categories": [
+        "configuration_runtime"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 4000,
+      "target_ranks": {
+        "src/openjarvis/tools/shell_exec.py::ShellExecTool.execute": 4
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.25,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 3999,
+      "chunks": 7,
+      "unique_files": 4,
+      "limited": true,
+      "skipped_ranges": 41,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 3,
+      "truncated_chunks": 4,
+      "partial_symbol_chunks": 2,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "src/openjarvis/tools/shell_exec.py::ShellExecTool.execute": 0.3043
+      },
+      "evidence_line_coverage": 0.3571,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0884,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/tools/shell_exec.py",
+          "_run_shell",
+          90,
+          116,
+          1198
+        ],
+        [
+          "src/openjarvis/tools/shell_exec.py",
+          "ShellExecTool",
+          120,
+          123,
+          121
+        ],
+        [
+          "src/openjarvis/tools/shell_exec.py",
+          "ShellExecTool.spec",
+          126,
+          166,
+          1602
+        ],
+        [
+          "src/openjarvis/tools/shell_exec.py",
+          "ShellExecTool.execute",
+          168,
+          197,
+          1043
+        ],
+        [
+          "src/openjarvis/agents/hybrid/mini_swe_agent.py",
+          "_run_bash",
+          215,
+          215,
+          14
+        ],
+        [
+          "src/openjarvis/tools/git_tool.py",
+          "_run_git",
+          35,
+          35,
+          13
+        ],
+        [
+          "src/openjarvis/evals/cli.py",
+          "run",
+          1335,
+          1335,
+          8
+        ]
+      ],
+      "serialized_chars": 5919,
+      "retrieval_seconds": 0.1332,
+      "packing_seconds": 0.0159,
+      "dependency_seconds": 0.0012,
+      "target_match_windows": {
+        "src/openjarvis/tools/shell_exec.py::ShellExecTool.execute": {
+          "match_lines": [
+            168,
+            267
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_oj_security_shell_limits",
+      "category": "error_handling_security",
+      "secondary_categories": [
+        "configuration_runtime"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 8000,
+      "target_ranks": {
+        "src/openjarvis/tools/shell_exec.py::ShellExecTool.execute": 4
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.25,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 7995,
+      "chunks": 5,
+      "unique_files": 2,
+      "limited": true,
+      "skipped_ranges": 43,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 1,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "src/openjarvis/tools/shell_exec.py::ShellExecTool.execute": 1.0
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.1447,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/tools/shell_exec.py",
+          "_run_shell",
+          90,
+          116,
+          1198
+        ],
+        [
+          "src/openjarvis/tools/shell_exec.py",
+          "ShellExecTool",
+          120,
+          123,
+          121
+        ],
+        [
+          "src/openjarvis/tools/shell_exec.py",
+          "ShellExecTool.spec",
+          126,
+          166,
+          1602
+        ],
+        [
+          "src/openjarvis/tools/shell_exec.py",
+          "ShellExecTool.execute",
+          168,
+          267,
+          3496
+        ],
+        [
+          "src/openjarvis/agents/hybrid/mini_swe_agent.py",
+          "_run_bash",
+          215,
+          247,
+          1578
+        ]
+      ],
+      "serialized_chars": 9865,
+      "retrieval_seconds": 0.1332,
+      "packing_seconds": 0.0158,
+      "dependency_seconds": 0.001,
+      "target_match_windows": {
+        "src/openjarvis/tools/shell_exec.py::ShellExecTool.execute": {
+          "match_lines": [
+            168,
+            267
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_oj_security_shell_limits",
+      "category": "error_handling_security",
+      "secondary_categories": [
+        "configuration_runtime"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 12000,
+      "target_ranks": {
+        "src/openjarvis/tools/shell_exec.py::ShellExecTool.execute": 4
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.25,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 11998,
+      "chunks": 10,
+      "unique_files": 6,
+      "limited": true,
+      "skipped_ranges": 38,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 2,
+      "truncated_chunks": 3,
+      "partial_symbol_chunks": 1,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "src/openjarvis/tools/shell_exec.py::ShellExecTool.execute": 1.0
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.0964,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/tools/shell_exec.py",
+          "_run_shell",
+          90,
+          116,
+          1198
+        ],
+        [
+          "src/openjarvis/tools/shell_exec.py",
+          "ShellExecTool",
+          120,
+          123,
+          121
+        ],
+        [
+          "src/openjarvis/tools/shell_exec.py",
+          "ShellExecTool.spec",
+          126,
+          166,
+          1602
+        ],
+        [
+          "src/openjarvis/tools/shell_exec.py",
+          "ShellExecTool.execute",
+          168,
+          267,
+          3496
+        ],
+        [
+          "src/openjarvis/agents/hybrid/mini_swe_agent.py",
+          "_run_bash",
+          215,
+          289,
+          3061
+        ],
+        [
+          "src/openjarvis/tools/shell_exec.py",
+          "_stop_shell",
+          56,
+          75,
+          631
+        ],
+        [
+          "src/openjarvis/tools/code_interpreter.py",
+          "_child_limits",
+          93,
+          116,
+          842
+        ],
+        [
+          "src/openjarvis/tools/docker_shell_exec.py",
+          "DockerShellExecTool.spec",
+          61,
+          83,
+          1016
+        ],
+        [
+          "src/openjarvis/tools/git_tool.py",
+          "_run_git",
+          35,
+          35,
+          13
+        ],
+        [
+          "src/openjarvis/security/subprocess_sandbox.py",
+          "run_sandboxed",
+          74,
+          74,
+          18
+        ]
+      ],
+      "serialized_chars": 14654,
+      "retrieval_seconds": 0.1332,
+      "packing_seconds": 0.0174,
+      "dependency_seconds": 0.0011,
+      "target_match_windows": {
+        "src/openjarvis/tools/shell_exec.py::ShellExecTool.execute": {
+          "match_lines": [
+            168,
+            267
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_oj_security_shell_limits",
+      "category": "error_handling_security",
+      "secondary_categories": [
+        "configuration_runtime"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 24000,
+      "target_ranks": {
+        "src/openjarvis/tools/shell_exec.py::ShellExecTool.execute": 4
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.25,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 23989,
+      "chunks": 20,
+      "unique_files": 13,
+      "limited": true,
+      "skipped_ranges": 0,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 6,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "src/openjarvis/tools/shell_exec.py::ShellExecTool.execute": 1.0
+      },
+      "evidence_line_coverage": 1.0,
+      "evidence_coverage_per_item": {
+        "e1": 1.0,
+        "e2": 1.0
+      },
+      "annotated_evidence_char_ratio": 0.0482,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/tools/shell_exec.py",
+          "_run_shell",
+          90,
+          116,
+          1198
+        ],
+        [
+          "src/openjarvis/tools/shell_exec.py",
+          "ShellExecTool",
+          120,
+          123,
+          121
+        ],
+        [
+          "src/openjarvis/tools/shell_exec.py",
+          "ShellExecTool.spec",
+          126,
+          166,
+          1602
+        ],
+        [
+          "src/openjarvis/tools/shell_exec.py",
+          "ShellExecTool.execute",
+          168,
+          267,
+          3496
+        ],
+        [
+          "src/openjarvis/agents/hybrid/mini_swe_agent.py",
+          "_run_bash",
+          215,
+          289,
+          3061
+        ],
+        [
+          "src/openjarvis/tools/shell_exec.py",
+          "_stop_shell",
+          56,
+          75,
+          631
+        ],
+        [
+          "src/openjarvis/tools/code_interpreter.py",
+          "_child_limits",
+          93,
+          116,
+          842
+        ],
+        [
+          "src/openjarvis/tools/docker_shell_exec.py",
+          "DockerShellExecTool.spec",
+          61,
+          97,
+          1523
+        ],
+        [
+          "src/openjarvis/agents/hybrid/toolorchestra.py",
+          "ToolOrchestraAgent._run_prompted",
+          1333,
+          1372,
+          1662
+        ],
+        [
+          "src/openjarvis/tools/docker_shell_exec.py",
+          "DockerShellExecTool.execute",
+          99,
+          165,
+          2098
+        ],
+        [
+          "src/openjarvis/evals/environments/lifelong_agent_env.py",
+          "OSEnvironment",
+          841,
+          848,
+          306
+        ],
+        [
+          "src/openjarvis/tools/git_tool.py",
+          "_run_git",
+          35,
+          102,
+          1744
+        ],
+        [
+          "src/openjarvis/evals/core/environment.py",
+          "EnvironmentProvider.teardown",
+          63,
+          64,
+          89
+        ],
+        [
+          "src/openjarvis/tools/docker_shell_exec.py",
+          "DockerShellExecTool",
+          55,
+          58,
+          147
+        ],
+        [
+          "src/openjarvis/evals/environments/base.py",
+          "TaskEnvironment.close",
+          83,
+          84,
+          103
+        ],
+        [
+          "src/openjarvis/security/subprocess_sandbox.py",
+          "run_sandboxed",
+          74,
+          124,
+          1749
+        ],
+        [
+          "src/openjarvis/tools/_stubs.py",
+          "ToolExecutor.execute",
+          281,
+          320,
+          1771
+        ],
+        [
+          "src/openjarvis/core/config.py",
+          "_run_cmd",
+          100,
+          111,
+          402
+        ],
+        [
+          "src/openjarvis/tools/templates/loader.py",
+          "ToolTemplate._execute_shell",
+          238,
+          273,
+          1431
+        ],
+        [
+          "src/openjarvis/agents/hybrid/mini_swe_agent.py",
+          "_loop_cloud_anthropic",
+          607,
+          607,
+          13
+        ]
+      ],
+      "serialized_chars": 28510,
+      "retrieval_seconds": 0.1332,
+      "packing_seconds": 0.0061,
+      "dependency_seconds": 0.0008,
+      "target_match_windows": {
+        "src/openjarvis/tools/shell_exec.py::ShellExecTool.execute": {
+          "match_lines": [
+            168,
+            267
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_oj_nl_file_read_access",
+      "category": "natural_language_discovery",
+      "secondary_categories": [
+        "error_handling_security"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 4000,
+      "target_ranks": {
+        "src/openjarvis/tools/file_read.py::FileReadTool.execute": 349,
+        "src/openjarvis/tools/file_read.py::FileReadTool._is_path_allowed": 56
+      },
+      "recall_at_10": 0.0,
+      "recall_at_50": 0.0,
+      "reciprocal_rank": 0.0,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 3998,
+      "chunks": 8,
+      "unique_files": 7,
+      "limited": true,
+      "skipped_ranges": 42,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 0,
+      "target_symbol_coverage": 0.0,
+      "target_line_coverage": {
+        "src/openjarvis/tools/file_read.py::FileReadTool.execute": 0.0,
+        "src/openjarvis/tools/file_read.py::FileReadTool._is_path_allowed": 0.0
+      },
+      "evidence_line_coverage": 0.0,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/engine/apple_fm.py",
+          "AppleFMEngine.can_serve",
+          248,
+          256,
+          481
+        ],
+        [
+          "src/openjarvis/cli/_model_switch.py",
+          "tty_wants_model_picker",
+          31,
+          39,
+          410
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_pick_recommended_model",
+          345,
+          384,
+          1628
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "create_agent_manager_router.recommended_model",
+          2364,
+          2376,
+          666
+        ],
+        [
+          "src/openjarvis/evals/scorers/security_scanner.py",
+          "_file_mentioned",
+          102,
+          105,
+          206
+        ],
+        [
+          "src/openjarvis/server/models.py",
+          "ChoiceMessage",
+          48,
+          52,
+          183
+        ],
+        [
+          "src/openjarvis/engine/_stubs.py",
+          "InferenceEngine.can_serve",
+          122,
+          128,
+          406
+        ],
+        [
+          "src/openjarvis/cli/doctor_cmd.py",
+          "_check_models",
+          196,
+          196,
+          18
+        ]
+      ],
+      "serialized_chars": 6103,
+      "retrieval_seconds": 0.1361,
+      "packing_seconds": 0.0214,
+      "dependency_seconds": 0.0012,
+      "target_match_windows": {
+        "src/openjarvis/tools/file_read.py::FileReadTool.execute": {
+          "match_lines": [
+            62,
+            141
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "src/openjarvis/tools/file_read.py::FileReadTool._is_path_allowed": {
+          "match_lines": [
+            53,
+            60
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_oj_nl_file_read_access",
+      "category": "natural_language_discovery",
+      "secondary_categories": [
+        "error_handling_security"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 8000,
+      "target_ranks": {
+        "src/openjarvis/tools/file_read.py::FileReadTool.execute": 349,
+        "src/openjarvis/tools/file_read.py::FileReadTool._is_path_allowed": 56
+      },
+      "recall_at_10": 0.0,
+      "recall_at_50": 0.0,
+      "reciprocal_rank": 0.0,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 7999,
+      "chunks": 15,
+      "unique_files": 14,
+      "limited": true,
+      "skipped_ranges": 35,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 2,
+      "truncated_chunks": 4,
+      "partial_symbol_chunks": 1,
+      "target_symbol_coverage": 0.0,
+      "target_line_coverage": {
+        "src/openjarvis/tools/file_read.py::FileReadTool.execute": 0.0,
+        "src/openjarvis/tools/file_read.py::FileReadTool._is_path_allowed": 0.0
+      },
+      "evidence_line_coverage": 0.0,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/engine/apple_fm.py",
+          "AppleFMEngine.can_serve",
+          248,
+          256,
+          481
+        ],
+        [
+          "src/openjarvis/cli/_model_switch.py",
+          "tty_wants_model_picker",
+          31,
+          39,
+          410
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_pick_recommended_model",
+          345,
+          384,
+          1628
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "create_agent_manager_router.recommended_model",
+          2364,
+          2376,
+          666
+        ],
+        [
+          "src/openjarvis/evals/scorers/security_scanner.py",
+          "_file_mentioned",
+          102,
+          105,
+          206
+        ],
+        [
+          "src/openjarvis/server/models.py",
+          "ChoiceMessage",
+          48,
+          52,
+          183
+        ],
+        [
+          "src/openjarvis/engine/_stubs.py",
+          "InferenceEngine.can_serve",
+          122,
+          131,
+          507
+        ],
+        [
+          "src/openjarvis/cli/doctor_cmd.py",
+          "_check_models",
+          196,
+          230,
+          1272
+        ],
+        [
+          "src/openjarvis/memory/service.py",
+          "MemoryService.submit",
+          101,
+          117,
+          743
+        ],
+        [
+          "src/openjarvis/learning/spec_search/models.py",
+          "AutonomyMode",
+          81,
+          86,
+          300
+        ],
+        [
+          "src/openjarvis/agents/errors.py",
+          "suggest_action",
+          100,
+          116,
+          1032
+        ],
+        [
+          "src/openjarvis/engine/cloud.py",
+          "CloudEngine.can_serve",
+          2054,
+          2061,
+          501
+        ],
+        [
+          "src/openjarvis/learning/spec_search/execute/base.py",
+          "EditApplierRegistry.is_supported",
+          93,
+          93,
+          47
+        ],
+        [
+          "src/openjarvis/agents/hybrid/skillorchestra/pool.py",
+          "ModelSpec",
+          62,
+          62,
+          16
+        ],
+        [
+          "src/openjarvis/cli/chat_cmd.py",
+          "chat",
+          151,
+          151,
+          7
+        ]
+      ],
+      "serialized_chars": 11165,
+      "retrieval_seconds": 0.1361,
+      "packing_seconds": 0.0245,
+      "dependency_seconds": 0.0012,
+      "target_match_windows": {
+        "src/openjarvis/tools/file_read.py::FileReadTool.execute": {
+          "match_lines": [
+            62,
+            141
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "src/openjarvis/tools/file_read.py::FileReadTool._is_path_allowed": {
+          "match_lines": [
+            53,
+            60
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_oj_nl_file_read_access",
+      "category": "natural_language_discovery",
+      "secondary_categories": [
+        "error_handling_security"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 12000,
+      "target_ranks": {
+        "src/openjarvis/tools/file_read.py::FileReadTool.execute": 349,
+        "src/openjarvis/tools/file_read.py::FileReadTool._is_path_allowed": 56
+      },
+      "recall_at_10": 0.0,
+      "recall_at_50": 0.0,
+      "reciprocal_rank": 0.0,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 11999,
+      "chunks": 19,
+      "unique_files": 17,
+      "limited": true,
+      "skipped_ranges": 31,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 1,
+      "partial_symbol_chunks": 0,
+      "target_symbol_coverage": 0.0,
+      "target_line_coverage": {
+        "src/openjarvis/tools/file_read.py::FileReadTool.execute": 0.0,
+        "src/openjarvis/tools/file_read.py::FileReadTool._is_path_allowed": 0.0
+      },
+      "evidence_line_coverage": 0.0,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/engine/apple_fm.py",
+          "AppleFMEngine.can_serve",
+          248,
+          256,
+          481
+        ],
+        [
+          "src/openjarvis/cli/_model_switch.py",
+          "tty_wants_model_picker",
+          31,
+          39,
+          410
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_pick_recommended_model",
+          345,
+          384,
+          1628
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "create_agent_manager_router.recommended_model",
+          2364,
+          2376,
+          666
+        ],
+        [
+          "src/openjarvis/evals/scorers/security_scanner.py",
+          "_file_mentioned",
+          102,
+          105,
+          206
+        ],
+        [
+          "src/openjarvis/server/models.py",
+          "ChoiceMessage",
+          48,
+          52,
+          183
+        ],
+        [
+          "src/openjarvis/engine/_stubs.py",
+          "InferenceEngine.can_serve",
+          122,
+          131,
+          507
+        ],
+        [
+          "src/openjarvis/cli/doctor_cmd.py",
+          "_check_models",
+          196,
+          230,
+          1272
+        ],
+        [
+          "src/openjarvis/memory/service.py",
+          "MemoryService.submit",
+          101,
+          117,
+          743
+        ],
+        [
+          "src/openjarvis/learning/spec_search/models.py",
+          "AutonomyMode",
+          81,
+          86,
+          300
+        ],
+        [
+          "src/openjarvis/agents/errors.py",
+          "suggest_action",
+          100,
+          116,
+          1032
+        ],
+        [
+          "src/openjarvis/engine/cloud.py",
+          "CloudEngine.can_serve",
+          2054,
+          2065,
+          670
+        ],
+        [
+          "src/openjarvis/learning/spec_search/execute/base.py",
+          "EditApplierRegistry.is_supported",
+          93,
+          95,
+          149
+        ],
+        [
+          "src/openjarvis/server/model_capabilities.py",
+          "is_embed_only_model",
+          17,
+          31,
+          633
+        ],
+        [
+          "src/openjarvis/speech/faster_whisper.py",
+          "FasterWhisperBackend.health",
+          170,
+          178,
+          321
+        ],
+        [
+          "src/openjarvis/connectors/embeddings.py",
+          "OllamaEmbedder.is_available",
+          78,
+          92,
+          588
+        ],
+        [
+          "src/openjarvis/cli/_bg_state.py",
+          "_read_model_markers",
+          44,
+          84,
+          1479
+        ],
+        [
+          "src/openjarvis/evals/core/export.py",
+          "_model_attributable",
+          29,
+          35,
+          340
+        ],
+        [
+          "src/openjarvis/cli/doctor_cmd.py",
+          "_check_default_model",
+          233,
+          243,
+          391
+        ]
+      ],
+      "serialized_chars": 15910,
+      "retrieval_seconds": 0.1361,
+      "packing_seconds": 0.0173,
+      "dependency_seconds": 0.0011,
+      "target_match_windows": {
+        "src/openjarvis/tools/file_read.py::FileReadTool.execute": {
+          "match_lines": [
+            62,
+            141
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "src/openjarvis/tools/file_read.py::FileReadTool._is_path_allowed": {
+          "match_lines": [
+            53,
+            60
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_oj_nl_file_read_access",
+      "category": "natural_language_discovery",
+      "secondary_categories": [
+        "error_handling_security"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 24000,
+      "target_ranks": {
+        "src/openjarvis/tools/file_read.py::FileReadTool.execute": 349,
+        "src/openjarvis/tools/file_read.py::FileReadTool._is_path_allowed": 56
+      },
+      "recall_at_10": 0.0,
+      "recall_at_50": 0.0,
+      "reciprocal_rank": 0.0,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 14237,
+      "chunks": 20,
+      "unique_files": 17,
+      "limited": true,
+      "skipped_ranges": 0,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 0,
+      "partial_symbol_chunks": 0,
+      "target_symbol_coverage": 0.0,
+      "target_line_coverage": {
+        "src/openjarvis/tools/file_read.py::FileReadTool.execute": 0.0,
+        "src/openjarvis/tools/file_read.py::FileReadTool._is_path_allowed": 0.0
+      },
+      "evidence_line_coverage": 0.0,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.0
+      },
+      "annotated_evidence_char_ratio": 0.0,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/engine/apple_fm.py",
+          "AppleFMEngine.can_serve",
+          248,
+          256,
+          481
+        ],
+        [
+          "src/openjarvis/cli/_model_switch.py",
+          "tty_wants_model_picker",
+          31,
+          39,
+          410
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_pick_recommended_model",
+          345,
+          384,
+          1628
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "create_agent_manager_router.recommended_model",
+          2364,
+          2376,
+          666
+        ],
+        [
+          "src/openjarvis/evals/scorers/security_scanner.py",
+          "_file_mentioned",
+          102,
+          105,
+          206
+        ],
+        [
+          "src/openjarvis/server/models.py",
+          "ChoiceMessage",
+          48,
+          52,
+          183
+        ],
+        [
+          "src/openjarvis/engine/_stubs.py",
+          "InferenceEngine.can_serve",
+          122,
+          131,
+          507
+        ],
+        [
+          "src/openjarvis/cli/doctor_cmd.py",
+          "_check_models",
+          196,
+          230,
+          1272
+        ],
+        [
+          "src/openjarvis/memory/service.py",
+          "MemoryService.submit",
+          101,
+          117,
+          743
+        ],
+        [
+          "src/openjarvis/learning/spec_search/models.py",
+          "AutonomyMode",
+          81,
+          86,
+          300
+        ],
+        [
+          "src/openjarvis/agents/errors.py",
+          "suggest_action",
+          100,
+          116,
+          1032
+        ],
+        [
+          "src/openjarvis/engine/cloud.py",
+          "CloudEngine.can_serve",
+          2054,
+          2065,
+          670
+        ],
+        [
+          "src/openjarvis/learning/spec_search/execute/base.py",
+          "EditApplierRegistry.is_supported",
+          93,
+          95,
+          149
+        ],
+        [
+          "src/openjarvis/server/model_capabilities.py",
+          "is_embed_only_model",
+          17,
+          31,
+          633
+        ],
+        [
+          "src/openjarvis/speech/faster_whisper.py",
+          "FasterWhisperBackend.health",
+          170,
+          178,
+          321
+        ],
+        [
+          "src/openjarvis/connectors/embeddings.py",
+          "OllamaEmbedder.is_available",
+          78,
+          92,
+          588
+        ],
+        [
+          "src/openjarvis/cli/_bg_state.py",
+          "_read_model_markers",
+          44,
+          84,
+          1479
+        ],
+        [
+          "src/openjarvis/evals/core/export.py",
+          "_model_attributable",
+          29,
+          35,
+          340
+        ],
+        [
+          "src/openjarvis/cli/doctor_cmd.py",
+          "_check_default_model",
+          233,
+          286,
+          1954
+        ],
+        [
+          "src/openjarvis/speech/faster_whisper.py",
+          "FasterWhisperBackend._ensure_model",
+          82,
+          98,
+          675
+        ]
+      ],
+      "serialized_chars": 18385,
+      "retrieval_seconds": 0.1361,
+      "packing_seconds": 0.0074,
+      "dependency_seconds": 0.0008,
+      "target_match_windows": {
+        "src/openjarvis/tools/file_read.py::FileReadTool.execute": {
+          "match_lines": [
+            62,
+            141
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        },
+        "src/openjarvis/tools/file_read.py::FileReadTool._is_path_allowed": {
+          "match_lines": [
+            53,
+            60
+          ],
+          "match_window": [
+            1,
+            1
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_oj_config_tool_resolution_precedence",
+      "category": "configuration_runtime",
+      "secondary_categories": [
+        "cross_module_trace"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 4000,
+      "target_ranks": {
+        "src/openjarvis/agents/tool_resolver.py::resolve_agent_tools": 2
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 3999,
+      "chunks": 5,
+      "unique_files": 4,
+      "limited": true,
+      "skipped_ranges": 43,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 3,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "src/openjarvis/agents/tool_resolver.py::resolve_agent_tools": 0.2657
+      },
+      "evidence_line_coverage": 0.5,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.9333
+      },
+      "annotated_evidence_char_ratio": 0.268,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_LightweightSystem.get_managed_agent_mcp_tools",
+          261,
+          276,
+          689
+        ],
+        [
+          "src/openjarvis/agents/tool_resolver.py",
+          "resolve_agent_tools",
+          420,
+          459,
+          1404
+        ],
+        [
+          "src/openjarvis/cli/ask.py",
+          "_run_agent",
+          397,
+          436,
+          1563
+        ],
+        [
+          "src/openjarvis/mcp/server.py",
+          "MCPServer.__init__",
+          57,
+          66,
+          327
+        ],
+        [
+          "src/openjarvis/mcp/server.py",
+          "MCPServer",
+          43,
+          43,
+          16
+        ]
+      ],
+      "serialized_chars": 5755,
+      "retrieval_seconds": 0.136,
+      "packing_seconds": 0.0413,
+      "dependency_seconds": 0.0013,
+      "target_match_windows": {
+        "src/openjarvis/agents/tool_resolver.py::resolve_agent_tools": {
+          "match_lines": [
+            420,
+            459
+          ],
+          "match_window": [
+            4,
+            5
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_oj_config_tool_resolution_precedence",
+      "category": "configuration_runtime",
+      "secondary_categories": [
+        "cross_module_trace"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 8000,
+      "target_ranks": {
+        "src/openjarvis/agents/tool_resolver.py::resolve_agent_tools": 2
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 8000,
+      "chunks": 9,
+      "unique_files": 5,
+      "limited": true,
+      "skipped_ranges": 4,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 4,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "src/openjarvis/agents/tool_resolver.py::resolve_agent_tools": 0.2657
+      },
+      "evidence_line_coverage": 0.5,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.9333
+      },
+      "annotated_evidence_char_ratio": 0.134,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_LightweightSystem.get_managed_agent_mcp_tools",
+          261,
+          276,
+          689
+        ],
+        [
+          "src/openjarvis/agents/tool_resolver.py",
+          "resolve_agent_tools",
+          420,
+          459,
+          1404
+        ],
+        [
+          "src/openjarvis/cli/ask.py",
+          "_run_agent",
+          397,
+          436,
+          1563
+        ],
+        [
+          "src/openjarvis/mcp/server.py",
+          "MCPServer.__init__",
+          57,
+          89,
+          1410
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_get_mcp_tools",
+          660,
+          668,
+          408
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_stream_managed_agent",
+          940,
+          979,
+          1656
+        ],
+        [
+          "src/openjarvis/connectors/_stubs.py",
+          "BaseConnector.mcp_tools",
+          113,
+          115,
+          136
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_get_mcp_tools_locked",
+          791,
+          811,
+          704
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_instantiate_managed_tool",
+          592,
+          592,
+          30
+        ]
+      ],
+      "serialized_chars": 10454,
+      "retrieval_seconds": 0.136,
+      "packing_seconds": 0.0259,
+      "dependency_seconds": 0.0009,
+      "target_match_windows": {
+        "src/openjarvis/agents/tool_resolver.py::resolve_agent_tools": {
+          "match_lines": [
+            420,
+            459
+          ],
+          "match_window": [
+            4,
+            5
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_oj_config_tool_resolution_precedence",
+      "category": "configuration_runtime",
+      "secondary_categories": [
+        "cross_module_trace"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 12000,
+      "target_ranks": {
+        "src/openjarvis/agents/tool_resolver.py::resolve_agent_tools": 2
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 11999,
+      "chunks": 15,
+      "unique_files": 6,
+      "limited": true,
+      "skipped_ranges": 34,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 1,
+      "truncated_chunks": 2,
+      "partial_symbol_chunks": 6,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "src/openjarvis/agents/tool_resolver.py::resolve_agent_tools": 0.2657
+      },
+      "evidence_line_coverage": 0.5,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.9333
+      },
+      "annotated_evidence_char_ratio": 0.0893,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_LightweightSystem.get_managed_agent_mcp_tools",
+          261,
+          276,
+          689
+        ],
+        [
+          "src/openjarvis/agents/tool_resolver.py",
+          "resolve_agent_tools",
+          420,
+          459,
+          1404
+        ],
+        [
+          "src/openjarvis/cli/ask.py",
+          "_run_agent",
+          397,
+          436,
+          1563
+        ],
+        [
+          "src/openjarvis/mcp/server.py",
+          "MCPServer.__init__",
+          57,
+          89,
+          1410
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_get_mcp_tools",
+          660,
+          668,
+          408
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_stream_managed_agent",
+          940,
+          979,
+          1656
+        ],
+        [
+          "src/openjarvis/connectors/_stubs.py",
+          "BaseConnector.mcp_tools",
+          113,
+          115,
+          136
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_get_mcp_tools_locked",
+          791,
+          823,
+          1168
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_unregister_mcp_client",
+          215,
+          225,
+          420
+        ],
+        [
+          "src/openjarvis/mcp/server.py",
+          "MCPServer._auto_discover_tools",
+          212,
+          236,
+          1039
+        ],
+        [
+          "src/openjarvis/connectors/imap.py",
+          "IMAPConnector.mcp_tools",
+          280,
+          282,
+          128
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_register_mcp_client",
+          200,
+          212,
+          545
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "create_agent_manager_router.list_tools",
+          2383,
+          2402,
+          742
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_instantiate_managed_tool",
+          592,
+          615,
+          675
+        ],
+        [
+          "src/openjarvis/mcp/server.py",
+          "MCPServer",
+          43,
+          43,
+          16
+        ]
+      ],
+      "serialized_chars": 15433,
+      "retrieval_seconds": 0.136,
+      "packing_seconds": 0.0263,
+      "dependency_seconds": 0.0008,
+      "target_match_windows": {
+        "src/openjarvis/agents/tool_resolver.py::resolve_agent_tools": {
+          "match_lines": [
+            420,
+            459
+          ],
+          "match_window": [
+            4,
+            5
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    },
+    {
+      "task_id": "ho_oj_config_tool_resolution_precedence",
+      "category": "configuration_runtime",
+      "secondary_categories": [
+        "cross_module_trace"
+      ],
+      "single_file_task": true,
+      "method": "semantic",
+      "budget": 24000,
+      "target_ranks": {
+        "src/openjarvis/agents/tool_resolver.py::resolve_agent_tools": 2
+      },
+      "recall_at_10": 1.0,
+      "recall_at_50": 1.0,
+      "reciprocal_rank": 0.5,
+      "hard_negative_ranks": [],
+      "hard_negatives_above_first_target": 0,
+      "used_chars": 17803,
+      "chunks": 20,
+      "unique_files": 11,
+      "limited": true,
+      "skipped_ranges": 0,
+      "extraction_errors": 0,
+      "empty_chunks": 0,
+      "short_chunks": 0,
+      "truncated_chunks": 0,
+      "partial_symbol_chunks": 8,
+      "target_symbol_coverage": 1.0,
+      "target_line_coverage": {
+        "src/openjarvis/agents/tool_resolver.py::resolve_agent_tools": 0.2657
+      },
+      "evidence_line_coverage": 0.5,
+      "evidence_coverage_per_item": {
+        "e1": 0.0,
+        "e2": 0.9333
+      },
+      "annotated_evidence_char_ratio": 0.0602,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "budget_respected": true,
+      "chunk_list": [
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_LightweightSystem.get_managed_agent_mcp_tools",
+          261,
+          276,
+          689
+        ],
+        [
+          "src/openjarvis/agents/tool_resolver.py",
+          "resolve_agent_tools",
+          420,
+          459,
+          1404
+        ],
+        [
+          "src/openjarvis/cli/ask.py",
+          "_run_agent",
+          397,
+          436,
+          1563
+        ],
+        [
+          "src/openjarvis/mcp/server.py",
+          "MCPServer.__init__",
+          57,
+          89,
+          1410
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_get_mcp_tools",
+          660,
+          668,
+          408
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_stream_managed_agent",
+          940,
+          979,
+          1656
+        ],
+        [
+          "src/openjarvis/connectors/_stubs.py",
+          "BaseConnector.mcp_tools",
+          113,
+          115,
+          136
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_get_mcp_tools_locked",
+          791,
+          823,
+          1168
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_unregister_mcp_client",
+          215,
+          225,
+          420
+        ],
+        [
+          "src/openjarvis/mcp/server.py",
+          "MCPServer._auto_discover_tools",
+          212,
+          236,
+          1039
+        ],
+        [
+          "src/openjarvis/connectors/imap.py",
+          "IMAPConnector.mcp_tools",
+          280,
+          282,
+          128
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_register_mcp_client",
+          200,
+          212,
+          545
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "create_agent_manager_router.list_tools",
+          2383,
+          2402,
+          742
+        ],
+        [
+          "src/openjarvis/server/agent_manager_routes.py",
+          "_instantiate_managed_tool",
+          592,
+          619,
+          816
+        ],
+        [
+          "src/openjarvis/mcp/client.py",
+          "MCPClient.call_tool",
+          120,
+          133,
+          411
+        ],
+        [
+          "src/openjarvis/agents/hybrid/toolorchestra.py",
+          "ToolOrchestraAgent._run_rl",
+          1717,
+          1756,
+          1895
+        ],
+        [
+          "src/openjarvis/agents/hybrid/toolorchestra.py",
+          "ToolOrchestraAgent",
+          1115,
+          1123,
+          349
+        ],
+        [
+          "src/openjarvis/cli/chat_cmd.py",
+          "_load_mcp_tools",
+          32,
+          60,
+          1151
+        ],
+        [
+          "src/openjarvis/mcp/loader.py",
+          "load_mcp_tools_from_config",
+          154,
+          164,
+          410
+        ],
+        [
+          "src/openjarvis/tools/mcp_adapter.py",
+          "MCPToolAdapter",
+          12,
+          55,
+          1463
+        ]
+      ],
+      "serialized_chars": 22117,
+      "retrieval_seconds": 0.136,
+      "packing_seconds": 0.0211,
+      "dependency_seconds": 0.001,
+      "target_match_windows": {
+        "src/openjarvis/agents/tool_resolver.py::resolve_agent_tools": {
+          "match_lines": [
+            420,
+            459
+          ],
+          "match_window": [
+            4,
+            5
+          ],
+          "overlaps_evidence": true
+        }
+      }
+    }
+  ],
+  "summaries": {
+    "semantic@4000": {
+      "cases": 5,
+      "recall_at_10": 0.7,
+      "recall_at_50": 0.8,
+      "reciprocal_rank": 0.45,
+      "target_symbol_coverage": 0.7,
+      "evidence_line_coverage": 0.3827,
+      "annotated_evidence_char_ratio": 0.182,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "used_chars": 3997.4,
+      "serialized_chars": 5836.6,
+      "chunks": 5.8,
+      "unique_files": 4,
+      "empty_chunks": 0,
+      "short_chunks": 1.2,
+      "truncated_chunks": 2.2,
+      "retrieval_seconds": 0.1392,
+      "packing_seconds": 0.0227,
+      "report_chars": null,
+      "empty_chunks_total": 0,
+      "short_chunks_total": 6,
+      "budget_violations": 0
+    },
+    "semantic@8000": {
+      "cases": 5,
+      "recall_at_10": 0.7,
+      "recall_at_50": 0.8,
+      "reciprocal_rank": 0.45,
+      "target_symbol_coverage": 0.7,
+      "evidence_line_coverage": 0.569,
+      "annotated_evidence_char_ratio": 0.1265,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "used_chars": 7998.6,
+      "serialized_chars": 10545.8,
+      "chunks": 9.6,
+      "unique_files": 6,
+      "empty_chunks": 0,
+      "short_chunks": 0.8,
+      "truncated_chunks": 2,
+      "retrieval_seconds": 0.1392,
+      "packing_seconds": 0.0242,
+      "report_chars": null,
+      "empty_chunks_total": 0,
+      "short_chunks_total": 4,
+      "budget_violations": 0
+    },
+    "semantic@12000": {
+      "cases": 5,
+      "recall_at_10": 0.7,
+      "recall_at_50": 0.8,
+      "reciprocal_rank": 0.45,
+      "target_symbol_coverage": 0.7,
+      "evidence_line_coverage": 0.569,
+      "annotated_evidence_char_ratio": 0.0843,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "used_chars": 11997.8,
+      "serialized_chars": 15306.4,
+      "chunks": 14,
+      "unique_files": 8.2,
+      "empty_chunks": 0,
+      "short_chunks": 0.8,
+      "truncated_chunks": 1.8,
+      "retrieval_seconds": 0.1392,
+      "packing_seconds": 0.0177,
+      "report_chars": null,
+      "empty_chunks_total": 0,
+      "short_chunks_total": 4,
+      "budget_violations": 0
+    },
+    "semantic@24000": {
+      "cases": 5,
+      "recall_at_10": 0.7,
+      "recall_at_50": 0.8,
+      "reciprocal_rank": 0.45,
+      "target_symbol_coverage": 0.8,
+      "evidence_line_coverage": 0.6111,
+      "annotated_evidence_char_ratio": 0.0495,
+      "hard_negative_char_ratio": 0.0,
+      "duplicate_char_ratio": 0.0,
+      "used_chars": 20401.6,
+      "serialized_chars": 24879.2,
+      "chunks": 20,
+      "unique_files": 11.6,
+      "empty_chunks": 0,
+      "short_chunks": 0.4,
+      "truncated_chunks": 0.8,
+      "retrieval_seconds": 0.1392,
+      "packing_seconds": 0.0116,
+      "report_chars": null,
+      "empty_chunks_total": 0,
+      "short_chunks_total": 2,
+      "budget_violations": 0
+    }
+  },
+  "category_summaries": {
+    "semantic@4000": {
+      "configuration_runtime": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.5,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 0.5,
+        "annotated_evidence_char_ratio": 0.268,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 3999,
+        "serialized_chars": 5755,
+        "chunks": 5,
+        "unique_files": 4,
+        "empty_chunks": 0,
+        "short_chunks": 1,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.136,
+        "packing_seconds": 0.0413,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      },
+      "error_handling_security": {
+        "cases": 2,
+        "recall_at_10": 0.75,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.625,
+        "target_symbol_coverage": 0.75,
+        "evidence_line_coverage": 0.5733,
+        "annotated_evidence_char_ratio": 0.2346,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 3999.5,
+        "serialized_chars": 5831.5,
+        "chunks": 6,
+        "unique_files": 3,
+        "empty_chunks": 0,
+        "short_chunks": 2,
+        "truncated_chunks": 3,
+        "retrieval_seconds": 0.1373,
+        "packing_seconds": 0.0127,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 4,
+        "budget_violations": 0
+      },
+      "large_function": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.5,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 0.2667,
+        "annotated_evidence_char_ratio": 0.173,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 3991,
+        "serialized_chars": 5662,
+        "chunks": 4,
+        "unique_files": 3,
+        "empty_chunks": 0,
+        "short_chunks": 0,
+        "truncated_chunks": 1,
+        "retrieval_seconds": 0.1491,
+        "packing_seconds": 0.0254,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 0,
+        "budget_violations": 0
+      },
+      "natural_language_discovery": {
+        "cases": 1,
+        "recall_at_10": 0.0,
+        "recall_at_50": 0.0,
+        "reciprocal_rank": 0.0,
+        "target_symbol_coverage": 0.0,
+        "evidence_line_coverage": 0.0,
+        "annotated_evidence_char_ratio": 0.0,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 3998,
+        "serialized_chars": 6103,
+        "chunks": 8,
+        "unique_files": 7,
+        "empty_chunks": 0,
+        "short_chunks": 1,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.1361,
+        "packing_seconds": 0.0214,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      }
+    },
+    "semantic@8000": {
+      "configuration_runtime": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.5,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 0.5,
+        "annotated_evidence_char_ratio": 0.134,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 8000,
+        "serialized_chars": 10454,
+        "chunks": 9,
+        "unique_files": 5,
+        "empty_chunks": 0,
+        "short_chunks": 1,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.136,
+        "packing_seconds": 0.0259,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      },
+      "error_handling_security": {
+        "cases": 2,
+        "recall_at_10": 0.75,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.625,
+        "target_symbol_coverage": 0.75,
+        "evidence_line_coverage": 0.8947,
+        "annotated_evidence_char_ratio": 0.1676,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 7997.5,
+        "serialized_chars": 10206,
+        "chunks": 7,
+        "unique_files": 2.5,
+        "empty_chunks": 0,
+        "short_chunks": 0,
+        "truncated_chunks": 1,
+        "retrieval_seconds": 0.1373,
+        "packing_seconds": 0.013,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 0,
+        "budget_violations": 0
+      },
+      "large_function": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.5,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 0.5556,
+        "annotated_evidence_char_ratio": 0.1634,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 7999,
+        "serialized_chars": 10698,
+        "chunks": 10,
+        "unique_files": 6,
+        "empty_chunks": 0,
+        "short_chunks": 1,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.1491,
+        "packing_seconds": 0.0444,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      },
+      "natural_language_discovery": {
+        "cases": 1,
+        "recall_at_10": 0.0,
+        "recall_at_50": 0.0,
+        "reciprocal_rank": 0.0,
+        "target_symbol_coverage": 0.0,
+        "evidence_line_coverage": 0.0,
+        "annotated_evidence_char_ratio": 0.0,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 7999,
+        "serialized_chars": 11165,
+        "chunks": 15,
+        "unique_files": 14,
+        "empty_chunks": 0,
+        "short_chunks": 2,
+        "truncated_chunks": 4,
+        "retrieval_seconds": 0.1361,
+        "packing_seconds": 0.0245,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 2,
+        "budget_violations": 0
+      }
+    },
+    "semantic@12000": {
+      "configuration_runtime": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.5,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 0.5,
+        "annotated_evidence_char_ratio": 0.0893,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 11999,
+        "serialized_chars": 15433,
+        "chunks": 15,
+        "unique_files": 6,
+        "empty_chunks": 0,
+        "short_chunks": 1,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.136,
+        "packing_seconds": 0.0263,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      },
+      "error_handling_security": {
+        "cases": 2,
+        "recall_at_10": 0.75,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.625,
+        "target_symbol_coverage": 0.75,
+        "evidence_line_coverage": 0.8947,
+        "annotated_evidence_char_ratio": 0.1116,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 11999,
+        "serialized_chars": 14957.5,
+        "chunks": 11.5,
+        "unique_files": 6,
+        "empty_chunks": 0,
+        "short_chunks": 1,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.1373,
+        "packing_seconds": 0.0135,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 2,
+        "budget_violations": 0
+      },
+      "large_function": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.5,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 0.5556,
+        "annotated_evidence_char_ratio": 0.109,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 11993,
+        "serialized_chars": 15274,
+        "chunks": 13,
+        "unique_files": 6,
+        "empty_chunks": 0,
+        "short_chunks": 1,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.1491,
+        "packing_seconds": 0.0179,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      },
+      "natural_language_discovery": {
+        "cases": 1,
+        "recall_at_10": 0.0,
+        "recall_at_50": 0.0,
+        "reciprocal_rank": 0.0,
+        "target_symbol_coverage": 0.0,
+        "evidence_line_coverage": 0.0,
+        "annotated_evidence_char_ratio": 0.0,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 11999,
+        "serialized_chars": 15910,
+        "chunks": 19,
+        "unique_files": 17,
+        "empty_chunks": 0,
+        "short_chunks": 0,
+        "truncated_chunks": 1,
+        "retrieval_seconds": 0.1361,
+        "packing_seconds": 0.0173,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 0,
+        "budget_violations": 0
+      }
+    },
+    "semantic@24000": {
+      "configuration_runtime": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.5,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 0.5,
+        "annotated_evidence_char_ratio": 0.0602,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 17803,
+        "serialized_chars": 22117,
+        "chunks": 20,
+        "unique_files": 11,
+        "empty_chunks": 0,
+        "short_chunks": 0,
+        "truncated_chunks": 0,
+        "retrieval_seconds": 0.136,
+        "packing_seconds": 0.0211,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 0,
+        "budget_violations": 0
+      },
+      "error_handling_security": {
+        "cases": 2,
+        "recall_at_10": 0.75,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.625,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 1.0,
+        "annotated_evidence_char_ratio": 0.0665,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 22984.5,
+        "serialized_chars": 27608,
+        "chunks": 20,
+        "unique_files": 10.5,
+        "empty_chunks": 0,
+        "short_chunks": 0.5,
+        "truncated_chunks": 1,
+        "retrieval_seconds": 0.1373,
+        "packing_seconds": 0.0071,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      },
+      "large_function": {
+        "cases": 1,
+        "recall_at_10": 1.0,
+        "recall_at_50": 1.0,
+        "reciprocal_rank": 0.5,
+        "target_symbol_coverage": 1.0,
+        "evidence_line_coverage": 0.5556,
+        "annotated_evidence_char_ratio": 0.0545,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 23999,
+        "serialized_chars": 28678,
+        "chunks": 20,
+        "unique_files": 9,
+        "empty_chunks": 0,
+        "short_chunks": 1,
+        "truncated_chunks": 2,
+        "retrieval_seconds": 0.1491,
+        "packing_seconds": 0.0152,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 1,
+        "budget_violations": 0
+      },
+      "natural_language_discovery": {
+        "cases": 1,
+        "recall_at_10": 0.0,
+        "recall_at_50": 0.0,
+        "reciprocal_rank": 0.0,
+        "target_symbol_coverage": 0.0,
+        "evidence_line_coverage": 0.0,
+        "annotated_evidence_char_ratio": 0.0,
+        "hard_negative_char_ratio": 0.0,
+        "duplicate_char_ratio": 0.0,
+        "used_chars": 14237,
+        "serialized_chars": 18385,
+        "chunks": 20,
+        "unique_files": 17,
+        "empty_chunks": 0,
+        "short_chunks": 0,
+        "truncated_chunks": 0,
+        "retrieval_seconds": 0.1361,
+        "packing_seconds": 0.0074,
+        "report_chars": null,
+        "empty_chunks_total": 0,
+        "short_chunks_total": 0,
+        "budget_violations": 0
+      }
+    }
+  },
+  "lexical_scope_filtered": {
+    "test_file_candidates_dropped": 0,
+    "unmapped_symbols_dropped": 0
+  },
+  "process": {
+    "max_rss_kib": 602432,
+    "rss_kib_end": 212456
+  }
+}
