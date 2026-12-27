@@ -5,7 +5,10 @@ Makine tarafından okunabilir durum: `benchmarks/results/stage33/checkpoint.json
 
 ## Mevcut faz
 
-33.2/33.3 — rekabetçi temeller ve yerel ajan ölçümü (geliştirme seti), paralelde 33.4 döngü 1 (çevrimdışı).
+**DURAKLATILDI (2026-12-27 17:30, sahibin isteğiyle; iptal değil).** Devam için `STAGE33_RESUME_TR.md`. Bütün süreçler durduruldu, Ollama'da yüklü model yok.
+
+- Kesildi: ajan dev temel ölçümü 105/140; held-out çevrimdışı çalıştırması çıktı yazılmadan durdu (sonuç görülmedi, baştan çalıştırılacak).
+- Bekleyen: 33.9 held-out (çevrimdışı + ajan), 33.7 cevap kalitesi, 33.5 raporu, 34.0 kararı ve devir raporu.
 
 ## Tamamlananlar
 
@@ -17,6 +20,13 @@ Makine tarafından okunabilir durum: `benchmarks/results/stage33/checkpoint.json
 
 - Çevrimdışı dev 12k birincil metrik (kanıt öğesi recall'u): RRF 0,654 · A0 0,608 · BM25 0,579 · A2 0,563 (`offline-dev-baselines-20261227.json`).
 - Pilot (2 görev): güçlü native (B) eski OpenJarvis temelinden belirgin şekilde iyi; F bir görevde bağlam penceresini doldurdu.
+
+- **33.4** — üç döngü (`STAGE33_RETRIEVAL_OPTIMIZATION_TR.md`). Paketleme genişliği ve kök kırpma/tanımlayıcı/pencere füzyonu reddedildi. Yerel LLM sorgu genişletme tutuldu. Final aday H = `Prrfrw_L120_K20`: val 12k 0,650 (A0 0,550, RRF 0,583). Kalite kapısı 0,75 doğrulamada da karşılanmıyor.
+- **33.5** — belirleyici uyarlamalı takip (`AD_rrf`): dev 0,650, val 0,625. Rapor bekliyor.
+- **33.6** — `STAGE33_INDEXING_REPORT_TR.md`: gömme işi zaten artımlı (tek dosya değişikliğinde 1 yeni gömme); yenileme OJ ≈8 s, MCP ≈1 s. Yeni alt sistem yazılmadı.
+- **33.8** — `STAGE33_SECURITY_AND_REGRESSION_TR.md`: `src/` değişmedi; 1620 test, MCP 80/80.
+- **33.9 ön kaydı** commit edildi (`benchmarks/results/stage33/final-protocol-preregistration.md`).
+- **Ajan dev ara sonucu** (12 görev, `stage33_analyze.py`): B iddia kapsamı 0,715, medyan ≈52,8k token. Bağlam araçlı koşullar 0,64–0,85 iddia kapsamıyla ≈5–6k token kullanıyor (≈%89 daha az). Fark GA'ları sıfırı geniş kapsıyor. Tam dev analizi devamda yapılacak.
 
 ## Kararlar
 

@@ -1,15 +1,57 @@
 {
- "schema": "stage33-checkpoint/1",
+ "schema": "stage33-checkpoint/2",
+ "paused_at": "2026-12-27T17:30+03:00",
+ "pause_reason": "owner requested a safe pause (needs the machine); not a cancellation",
  "branch": "optimization/phase-33-product-validation",
  "base": "51755d4",
- "phase": "33.2-33.3 (harness pilot)",
- "completed": ["33.0 audit", "33.1 datasets frozen"],
+ "head_before_pause_commit": "c8f2fe5",
+ "phase": "33.9 (pre-registered; held-out offline run interrupted before any output)",
+ "completed": [
+  "33.0 audit (STAGE33_REPOSITORY_AUDIT_TR.md)",
+  "33.1 datasets frozen (STAGE33_DATASET_PROTOCOL_TR.md)",
+  "33.3 local agent harness (benchmarks/stage33_agent.py)",
+  "33.4 three retrieval cycles + validation selection; H = Prrfrw_L120_K20 (STAGE33_RETRIEVAL_OPTIMIZATION_TR.md)",
+  "33.5 deterministic adaptive configs AD_rrf* evaluated offline on dev/val (report not yet written)",
+  "33.6 indexing measurements (STAGE33_INDEXING_REPORT_TR.md)",
+  "33.8 security & regression (STAGE33_SECURITY_AND_REGRESSION_TR.md): 1620 tests pass, ruff clean, MCP 80/80",
+  "33.9 pre-registration committed (benchmarks/results/stage33/final-protocol-preregistration.md)",
+  "agent dev H: 20/20 runs (agent-dev-H-20261227.jsonl)"
+ ],
+ "interrupted": {
+  "agent_dev_baselines": {
+   "output": "benchmarks/results/stage33/agent-dev-baselines-20261227.jsonl",
+   "done_runs": 105, "planned_runs": 140,
+   "detail": "15 of 20 dev tasks x 7 conditions (B,C,D,E,F,G,X) complete; 5 tasks x 7 remain. All 105 lines are complete records (102 completed, 3 context_overflow). The run in progress at SIGTERM was not written.",
+   "resume": "same command, same --output: completed (task, condition, rep) keys are skipped"
+  },
+  "holdout_offline": {
+   "output": "benchmarks/results/stage33/offline-holdout-final-20261227.json (NOT written)",
+   "detail": "Killed before writing output. No held-out outcome has been viewed. The partial log scratchpad/s33/holdout-offline.log and the task output file were deliberately NOT read; do not read them, rerun from scratch. Held-out query expansions were appended to rewrite-cache.jsonl (model outputs from question text only; reused deterministically on rerun)."
+  }
+ },
+ "pending": [
+  "finish agent dev baselines (35 runs)",
+  "33.9 held-out offline run (once, pre-registered configs)",
+  "33.9 held-out agent runs: rep0 B,D,E,F,H,X; rep1 B,F,H (270 runs, ~2-3 h)",
+  "33.7 scoring + secondary judge (qwen3:4b) on held-out B,F,H rep0",
+  "reports: STAGE33_COMPETITIVE_BASELINES_TR.md, STAGE33_ADAPTIVE_CONTEXT_ENGINE_TR.md, STAGE33_ANSWER_QUALITY_TR.md, STAGE33_FINAL_BENCHMARK_TR.md, FINAL_PRODUCT_DECISION_STAGE33_TR.md, FINAL_STAGE33_HANDOVER_TR.md",
+  "34.0 decision + release docs (no publishing)"
+ ],
+ "failed": [],
+ "known_issues": [
+  "Owner's ~/AI/OpenJarvis moved to a feature branch (HEAD 0d190a82) at 16:13; Stage 33 now uses the pinned local clone ~/AI/corpora/openjarvis-70643a08. Earlier dev/val runs after 16:38 saw 50 extra voice-assistant files (limitation).",
+  "Commit 0eeb1a9 was made while 3 dataset tests failed due to that drift; fixed in c8f2fe5."
+ ],
+ "environment": {
+  "embedding_cache": "/tmp/claude-1000/s/744095573001/scratchpad/s31-cache.sqlite3 (scratch; if missing, a cold rebuild takes ~6-7 min for OpenJarvis)",
+  "ollama": "http://127.0.0.1:11434; models qwen3.5:4b (agent + query expansion), qwen3:4b (judge), nomic-embed-text",
+  "corpora": {"openjarvis": "~/AI/corpora/openjarvis-70643a08", "celery": "~/AI/celery", "mcp_sdk": "~/AI/corpora/mcp-python-sdk-1.30.0"}
+ },
  "datasets": {
   "development": "benchmarks/grounded_tasks_stage33_development.json",
   "validation": "benchmarks/grounded_tasks_stage33_validation.json",
   "final_holdout": "benchmarks/grounded_tasks_stage33_holdout.json",
   "manifest": "benchmarks/grounded_tasks_manifest_stage33.json"
  },
- "jobs": {},
- "notes": "Agent runs are resumable: stage33_agent.py skips (task, condition, rep) keys already in its output JSONL."
+ "resume_doc": "STAGE33_RESUME_TR.md"
 }
