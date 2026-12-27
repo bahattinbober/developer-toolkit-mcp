@@ -66,6 +66,12 @@ file per session:
 claude --mcp-config devtoolkit.json
 ```
 
+Optional: expose only some tools with `DEVTOOLKIT_TOOLS` (comma-separated
+names; unknown names stop the server). Every exposed tool's schema is sent with
+each model request, so fewer tools means less context, e.g.
+`--env DEVTOOLKIT_TOOLS=search_code,extract_source,semantic_search,get_task_context`
+(≈3.8k instead of ≈5.6k schema characters).
+
 Any other MCP client that can launch a stdio server works the same way:
 command `/bin/bash`, argument `scripts/run_mcp.sh`, environment
 `DEVTOOLKIT_WORKSPACE`.

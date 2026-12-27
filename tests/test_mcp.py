@@ -412,3 +412,47 @@ async def test_mcp_search_code_single_file_scope(server_parameters):
 
         assert data["path"] == "main.py"
         assert [match["line"] for match in data["matches"]] == [1]
+
+
+def test_tool_selection_parsing():
+    from developer_toolkit.server import parse_tool_selection
+
+    assert parse_tool_selection(None) is None
+    assert parse_tool_selection("  ") is None
+    assert parse_tool_selection("search_code, extract_source,") == {
+        "search_code",
+        "extract_source",
+    }
+
+    with pytest.raises(ValueError):
+        parse_tool_selection(" , ")
+
+
+def test_create_server_rejects_unknown_tool(tmp_path):
+    from developer_toolkit.config import ToolkitConfig
+    from developer_toolkit.server import create_server
+
+    with pytest.raises(ValueError, match="nonexistent"):
+        create_server(ToolkitConfig(workspace=tmp_path), tools={"nonexistent"})
+
+
+@pytest.mark.asyncio
+async def test_mcp_tool_selection_from_environment(server_parameters):
+    server_parameters.env["DEVTOOLKIT_TOOLS"] = "search_code,extract_source"
+
+    async with (
+        stdio_client(server_parameters) as streams,
+        ClientSession(*streams) as session,
+    ):
+        await session.initialize()
+
+        tools = await session.list_tools()
+
+        assert {tool.name for tool in tools.tools} == {
+            "search_code",
+            "extract_source",
+        }
+
+        result = await session.call_tool("generate_uuid", arguments={})
+
+        assert result.isError

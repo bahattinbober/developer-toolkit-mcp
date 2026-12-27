@@ -1,6 +1,8 @@
 """MCP server for the developer intelligence toolkit."""
 
 import asyncio
+import os
+from collections.abc import Iterable
 from typing import Literal
 
 from mcp.server.fastmcp import FastMCP
@@ -19,9 +21,30 @@ from developer_toolkit.tools.utilities import (
     get_current_datetime,
 )
 
+TOOLS_ENV_VAR = "DEVTOOLKIT_TOOLS"
 
-def create_server(config: ToolkitConfig) -> FastMCP:
+
+def parse_tool_selection(value: str | None) -> set[str] | None:
+    """Parse a comma-separated tool allowlist; None/blank means all tools."""
+    if value is None or not value.strip():
+        return None
+
+    names = {name.strip() for name in value.split(",") if name.strip()}
+
+    if not names:
+        raise ValueError(f"{TOOLS_ENV_VAR} names no tools.")
+
+    return names
+
+
+def create_server(
+    config: ToolkitConfig,
+    tools: Iterable[str] | None = None,
+) -> FastMCP:
     """Create an MCP server with a fixed workspace.
+
+    ``tools`` optionally restricts the exposed tools (default: all); fewer
+    tools means smaller tool schemas in every model request.
 
     Tools return their JSON/text as plain text content only
     (structured_output=False): with FastMCP's default a ``str`` result is
@@ -220,13 +243,28 @@ def create_server(config: ToolkitConfig) -> FastMCP:
             index_status,
         )
 
+    if tools is not None:
+        selected = set(tools)
+        registered = {tool.name for tool in mcp._tool_manager.list_tools()}
+        unknown = selected - registered
+
+        if unknown:
+            raise ValueError(
+                f"Unknown tool names in {TOOLS_ENV_VAR}: {', '.join(sorted(unknown))}"
+            )
+
+        for name in registered - selected:
+            mcp.remove_tool(name)
+
     return mcp
 
 
 def main() -> None:
     """Start the MCP server using stdio transport."""
     config = ToolkitConfig.from_env()
-    server = create_server(config)
+    server = create_server(
+        config, tools=parse_tool_selection(os.environ.get(TOOLS_ENV_VAR))
+    )
     server.run(transport="stdio")
 
 
