@@ -116,7 +116,7 @@ def test_tools_for_conditions(workspace: Path) -> None:
 
     class FakeLab:
         def build(self, name, task, budget):
-            return {"compact": f"{name}:{task}:{budget}"}
+            return {"compact": f"{name}:{task}:{budget}", "meta": {}}
 
     _, handlers = tools_for("X", workspace, FakeLab())
     assert set(handlers) == {"get_task_context"}

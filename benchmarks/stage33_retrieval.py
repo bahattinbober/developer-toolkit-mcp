@@ -111,7 +111,16 @@ def register_packing(ranker: str, lines: int, chunks: int) -> str:
             max_lines=lines,
             match_windows=representation == "window",
         )
-        return result, compact, ranking, {"representation": representation, "lines": lines, "chunks": chunks}
+        meta = {"representation": representation, "lines": lines, "chunks": chunks}
+        if ranker in ("rrfrw", "rrfrw2"):
+            entry = rewrite(query)
+            meta["internal_llm"] = {
+                "model": entry["model"],
+                "prompt_tokens": entry["prompt_tokens"],
+                "completion_tokens": entry["completion_tokens"],
+                "seconds": entry["seconds"],
+            }
+        return result, compact, ranking, meta
 
     CONFIGS[name] = build
     return name
@@ -281,3 +290,211 @@ for _ranker in RANKERS:
 
 
 __all__ = ["PackingOptions", "pack", "register", "register_packing"]
+
+
+# ---------------------------------------------------------------------------
+# Stage 33.5: bounded deterministic adaptive retrieval.
+# ---------------------------------------------------------------------------
+
+CALLED = re.compile(r"(?:\.|\b)([A-Za-z_][A-Za-z0-9_]{2,})\s*\(")
+
+
+def adaptive_ranking(
+    lab: Lab,
+    query: str,
+    budget: int,
+    *,
+    base: str = "rrf",
+    lines: int = 120,
+    chunks: int = 20,
+    first_share: float = 0.5,
+    relevance_depth: int = 200,
+    max_iterations: int = 3,
+    max_followups: int = 8,
+) -> tuple[list[str], dict]:
+    """Reorder a base ranking with up to ``max_iterations`` - 1 follow-ups.
+
+    Iteration 1 packs the base ranking with ``first_share`` of the budget.
+    Assessment: (a) names called in the packed code that resolve to repository
+    symbols not yet packed; (b) query terms absent from the packed text.
+    Follow-up: (a) referenced symbols are admitted only if they rank within
+    ``relevance_depth`` of the base ranking (relevance filter; addresses the
+    Stage 31 call-expansion failure of adding unrelated helpers); (b) a second
+    retrieval on the uncovered terms. Terminates when nothing new is found,
+    the iteration limit is reached, or the budget share is spent. Returns the
+    final ranking (packed-first, then follow-ups, then the rest) and a trace.
+    """
+
+    ranking, _, _ = _ranking(lab, base, query)
+    documents = lab.rankers["symbol"].documents
+    position = {document_id: index for index, document_id in enumerate(ranking)}
+    by_last: dict[str, list[str]] = defaultdict(list)
+    for document_id, document in documents.items():
+        by_last[document.qualified_name.rsplit(".", 1)[-1]].append(document_id)
+
+    ordered: list[str] = []
+    trace: dict = {"iterations": []}
+    pending = list(ranking)
+    share = int(budget * first_share)
+    query_terms = {light_stem(t) for t in tokenize(query)}
+    for iteration in range(max_iterations):
+        current = ordered + [d for d in pending if d not in ordered]
+        result, _ = pack(lab, query, current, "rrf_semantic_bm25", share, chunks, max_lines=lines)
+        packed_chunks = result["context"]["chunks"]
+        packed_ids = []
+        for chunk in packed_chunks:
+            rank = chunk.get("candidate_rank")
+            if rank and rank <= len(current) and current[rank - 1] not in packed_ids:
+                packed_ids.append(current[rank - 1])
+        for document_id in packed_ids:
+            if document_id not in ordered:
+                ordered.append(document_id)
+        text = "\n".join(chunk["content"] for chunk in packed_chunks)
+        covered_terms = {light_stem(t) for t in tokenize(text)}
+        uncovered = sorted(query_terms - covered_terms)
+        referenced = []
+        for name in dict.fromkeys(CALLED.findall(text)):
+            for document_id in by_last.get(name, []):
+                if (
+                    document_id not in ordered
+                    and position.get(document_id, 10**9) < relevance_depth
+                    and document_id not in referenced
+                ):
+                    referenced.append(document_id)
+        referenced.sort(key=lambda d: position.get(d, 10**9))
+        followups = referenced[:max_followups]
+        if len(uncovered) >= 2 and iteration + 1 < max_iterations:
+            extra, _, _ = _ranking(lab, base, " ".join(uncovered))
+            followups += [d for d in extra[:max_followups] if d not in ordered and d not in followups]
+        trace["iterations"].append(
+            {"packed": len(packed_ids), "uncovered_terms": len(uncovered), "referenced": len(referenced), "followups": len(followups)}
+        )
+        if not followups or iteration + 1 == max_iterations:
+            break
+        ordered.extend(followups)
+        pending = [d for d in pending if d not in ordered]
+        share = budget if iteration + 1 == max_iterations - 1 else int(budget * min(1.0, first_share * (iteration + 2)))
+    final = ordered + [d for d in ranking if d not in ordered]
+    return final, trace
+
+
+def register_adaptive(name: str, **parameters) -> None:
+    def build(lab: Lab, query: str, budget: int, max_chunks: int):
+        final, trace = adaptive_ranking(lab, query, budget, **parameters)
+        result, compact = pack(
+            lab, query, final, "rrf_semantic_bm25", budget, parameters.get("chunks", 20),
+            max_lines=parameters.get("lines", 120),
+        )
+        return result, compact, final, {"adaptive": trace}
+
+    CONFIGS[name] = build
+
+
+register_adaptive("AD_rrf")
+register_adaptive("AD_rrf_refs_only", max_iterations=2)
+register_adaptive("AD_rrf_share35", first_share=0.35)
+
+
+# ---------------------------------------------------------------------------
+# Cycle 3: bounded local-LLM query expansion (33.4.1).
+# ---------------------------------------------------------------------------
+
+import hashlib
+import json
+import os
+import urllib.request
+from pathlib import Path
+
+REWRITE_MODEL = os.environ.get("STAGE33_REWRITE_MODEL", "qwen3.5:4b")
+REWRITE_CACHE = Path(os.environ.get("STAGE33_REWRITE_CACHE", "benchmarks/results/stage33/rewrite-cache.jsonl"))
+REWRITE_PROMPT = (
+    "A developer asks a question about a Python code base. Write the words that "
+    "are likely to appear in the relevant source code: probable function, class, "
+    "method, variable and configuration names (snake_case or CamelCase), error "
+    "names and technical synonyms. Output one line of at most 25 space-separated "
+    "terms, nothing else.\n\nQuestion: "
+)
+_REWRITES: dict[str, dict] = {}
+REWRITE_STATS = {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0, "seconds": 0.0}
+
+
+def _load_rewrites() -> None:
+    if _REWRITES or not REWRITE_CACHE.exists():
+        return
+    for line in REWRITE_CACHE.read_text().splitlines():
+        entry = json.loads(line)
+        _REWRITES[entry["key"]] = entry
+
+
+def rewrite(query: str) -> dict:
+    """Deterministic (temperature 0, seed 0) expansion, cached by query hash.
+
+    Every model call is recorded with its token counts so the cost can be
+    charged to the toolkit side of any comparison.
+    """
+
+    _load_rewrites()
+    key = hashlib.sha256(f"{REWRITE_MODEL}\n{REWRITE_PROMPT}\n{query}".encode()).hexdigest()
+    if key in _REWRITES:
+        return _REWRITES[key]
+    body = {
+        "model": REWRITE_MODEL,
+        "messages": [{"role": "user", "content": REWRITE_PROMPT + query}],
+        "stream": False,
+        "think": False,
+        "options": {"temperature": 0, "seed": 0, "num_predict": 96, "num_ctx": 2048},
+    }
+    request = urllib.request.Request(
+        "http://127.0.0.1:11434/api/chat", json.dumps(body).encode(), {"Content-Type": "application/json"}
+    )
+    with urllib.request.urlopen(request, timeout=60) as response:
+        data = json.load(response)
+    text = " ".join(data["message"].get("content", "").split())[:600]
+    entry = {
+        "key": key,
+        "model": REWRITE_MODEL,
+        "terms": text,
+        "prompt_tokens": data.get("prompt_eval_count"),
+        "completion_tokens": data.get("eval_count"),
+        "seconds": round((data.get("total_duration") or 0) / 1e9, 3),
+    }
+    _REWRITES[key] = entry
+    REWRITE_CACHE.parent.mkdir(parents=True, exist_ok=True)
+    with REWRITE_CACHE.open("a") as handle:
+        handle.write(json.dumps(entry) + "\n")
+    return entry
+
+
+def r_rrf_rewrite(lab: Lab, query: str) -> list[str]:
+    """RRF over (semantic, BM25) of the original query and BM25 of the
+    expansion terms."""
+
+    terms = rewrite(query)["terms"]
+    rankers = lab.rankers["symbol"]
+    return fuse(
+        lab,
+        {
+            "semantic": rankers.semantic(query),
+            "bm25": rankers.bm25_rank(query),
+            "bm25_expanded": rankers.bm25_rank(terms) if terms else [],
+        },
+    )
+
+
+def r_rrf_rewrite_all(lab: Lab, query: str) -> list[str]:
+    """As above plus semantic search on query + expansion."""
+
+    terms = rewrite(query)["terms"]
+    rankers = lab.rankers["symbol"]
+    lists = {"semantic": rankers.semantic(query), "bm25": rankers.bm25_rank(query)}
+    if terms:
+        lists["bm25_expanded"] = rankers.bm25_rank(terms)
+        lists["semantic_expanded"] = rankers.semantic(f"{query} {terms}")
+    return fuse(lab, lists)
+
+
+RANKERS["rrfrw"] = r_rrf_rewrite
+RANKERS["rrfrw2"] = r_rrf_rewrite_all
+for _ranker in ("rrfrw", "rrfrw2"):
+    for _lines in (40, 120):
+        register_packing(_ranker, _lines, 20)

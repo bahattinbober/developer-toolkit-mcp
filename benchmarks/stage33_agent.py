@@ -59,6 +59,10 @@ SYSTEM_PROMPT = (
 )
 
 
+# Model calls made inside tools (e.g. query expansion); charged to the run.
+INTERNAL_LLM: list[dict] = []
+
+
 class ToolError(ValueError):
     pass
 
@@ -307,6 +311,9 @@ CONDITIONS: dict[str, dict[str, Any]] = {
     "F": {"native": True, "repo_map": False, "context": "A0"},
     "G": {"native": True, "repo_map": False, "context": "A2"},
     "X": {"native": False, "repo_map": False, "context": "A0"},
+    # Stage 33 candidate (selected on validation, 2026-12-27): RRF of semantic,
+    # BM25 and BM25 over local-LLM query expansion terms; production packing.
+    "H": {"native": True, "repo_map": False, "context": "Prrfrw_L120_K20"},
 }
 
 
@@ -333,7 +340,11 @@ def tools_for(condition: str, root: Path, lab: Any) -> tuple[list[dict], dict[st
         def context(task: str) -> str:
             if not isinstance(task, str) or not task.strip() or len(task) > 2000:
                 raise ToolError("task must be non-empty text (at most 2000 characters)")
-            return lab.build(name, task, budget=12000)["compact"]
+            built = lab.build(name, task, budget=12000)
+            internal = built["meta"].get("internal_llm")
+            if internal:
+                INTERNAL_LLM.append(internal)
+            return built["compact"]
 
         schemas.append(CONTEXT_SCHEMA)
         handlers["get_task_context"] = context
@@ -363,6 +374,7 @@ def run_agent(
 ) -> dict:
     """Run one bounded agent episode. Never raises for model/tool failures."""
 
+    INTERNAL_LLM.clear()
     messages: list[dict] = [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": question},
@@ -463,7 +475,13 @@ def run_agent(
     overflow = any(p >= num_ctx - 64 for p in prompt)
     if status == "completed" and overflow:
         status = "context_overflow"
+    internal_prompt = sum(c.get("prompt_tokens") or 0 for c in INTERNAL_LLM)
+    internal_completion = sum(c.get("completion_tokens") or 0 for c in INTERNAL_LLM)
     return {
+        "internal_llm_calls": len(INTERNAL_LLM),
+        "internal_prompt_tokens": internal_prompt,
+        "internal_completion_tokens": internal_completion,
+        "all_processed_tokens": sum(prompt) + sum(completion) + internal_prompt + internal_completion,
         "num_ctx": num_ctx,
         "context_overflow": overflow,
         "status": status,
