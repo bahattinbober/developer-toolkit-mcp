@@ -2,21 +2,44 @@
  "schema": "stage35-checkpoint/1",
  "branch": "release/stage35-productization",
  "base": "de1f172",
- "phase": "35.1 exploratory turn-budget runs; 35.3 fresh dataset authoring",
+ "phase": "35.1/35.2 agent runs (exploratory then confirmatory chain)",
  "completed": [
   "35 initial audit (STAGE35_INITIAL_AUDIT_TR.md)",
   "35.0 production RRF default (d7d4046), equivalence 20/20 dev",
   "35.1 harness: N/P/Q conditions, find_definition, history compaction (2f6fdd9)",
-  "qwen3:8b downloaded and feasibility measured"
+  "qwen3:8b downloaded and feasibility measured",
+  "35.3 fresh set frozen (3cd169d, sha ecb33bf8...), protocol pre-registered",
+  "35.3 offline confirmatory retrieval (offline-confirm-20261227.json)",
+  "35.4 packaging (6b75bda), clean-clone + wheel validation, reliability 11/11 scenarios, fallback fix (74e240d)",
+  "35.5 docs/*.md, demo, CONTRIBUTING, SECURITY, CI, owner guide (draft)",
+  "35.6 intermittent test: plausible zombie race fixed in test (bounded wait)"
  ],
  "running": {
-  "explore_4b": "benchmarks/results/stage35/agent-explore-4b-20261227.jsonl (N,P x T10,T30 on Stage 33 dev+val, 120 runs)",
-  "authors": "3 isolated authoring agents -> benchmarks/stage35_specs/eval_{httpx,starlette,click}.json"
+  "explore_4b": "agent-explore-4b-20261227.jsonl (resumable)",
+  "confirm_chain": "benchmarks/stage35_confirm.sh -> agent-confirm-20261227.jsonl, starts after explore exits (waiter loop, 3h bound)",
+  "security_review": "independent read-only review agent"
  },
- "pending": ["freeze fresh set + preregistration", "confirmatory 4B + 8B runs", "judge", "reports/docs/QA/release"],
+ "pending": [
+  "judge on confirm answers (qwen3:4b)",
+  "analysis + reports 35.1/35.2/35.3",
+  "human review packet",
+  "README + BENCHMARKS.md",
+  "final QA report",
+  "CHANGELOG/release notes/version",
+  "handover + Desktop copy",
+  "unload models"
+ ],
  "environment": {
   "embedding_cache": "~/.cache/developer-toolkit/stage33-experiments.sqlite3",
-  "models": {"reference": "qwen3.5:4b", "second": "qwen3:8b", "judge": "qwen3:4b", "embedding": "nomic-embed-text:latest"}
+  "models": {
+   "reference": "qwen3.5:4b",
+   "second": "qwen3:8b",
+   "judge": "qwen3:4b",
+   "embedding": "nomic-embed-text:latest"
+  }
  },
- "resume_doc": "STAGE35_RESUME_TR.md"
+ "resume_doc": "STAGE35_RESUME_TR.md",
+ "updated": "2026-12-28T00:05+03:00",
+ "head": "74e240d",
+ "tests": "1655 passed (pytest), ruff clean, MCP 72/72 (68/68 skip-semantic)"
 }
