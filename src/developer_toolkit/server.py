@@ -1,8 +1,11 @@
 """MCP server for the developer intelligence toolkit."""
 
+import argparse
 import asyncio
 import os
+import sys
 from collections.abc import Iterable
+from importlib.metadata import PackageNotFoundError, version
 from typing import Literal
 
 from mcp.server.fastmcp import FastMCP
@@ -264,14 +267,44 @@ def create_server(
     return mcp
 
 
-def main() -> None:
+def _package_version() -> str:
+    try:
+        return version("developer-toolkit-mcp")
+    except PackageNotFoundError:
+        return "unknown (not installed)"
+
+
+def main(argv: list[str] | None = None) -> int:
     """Start the MCP server using stdio transport."""
-    config = ToolkitConfig.from_env()
-    server = create_server(
-        config, tools=parse_tool_selection(os.environ.get(TOOLS_ENV_VAR))
+    parser = argparse.ArgumentParser(
+        prog="developer-toolkit-mcp",
+        description=(
+            "Local-first MCP server (stdio) for Python repository context. "
+            "It is started by an MCP client, not used interactively."
+        ),
+        epilog=(
+            "Environment: DEVTOOLKIT_WORKSPACE (required) is the repository "
+            "to serve; DEVTOOLKIT_TOOLS (optional) is a comma-separated list "
+            "of tools to expose. Semantic retrieval uses Ollama at "
+            "127.0.0.1:11434 with nomic-embed-text; without it, "
+            "get_task_context falls back to lexical retrieval."
+        ),
     )
+    parser.add_argument(
+        "--version", action="version", version=f"%(prog)s {_package_version()}"
+    )
+    parser.parse_args(argv)
+    try:
+        config = ToolkitConfig.from_env()
+        server = create_server(
+            config, tools=parse_tool_selection(os.environ.get(TOOLS_ENV_VAR))
+        )
+    except (ValueError, OSError) as exc:  # includes WorkspaceAccessError
+        print(f"developer-toolkit-mcp: configuration error: {exc}", file=sys.stderr)
+        return 2
     server.run(transport="stdio")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
