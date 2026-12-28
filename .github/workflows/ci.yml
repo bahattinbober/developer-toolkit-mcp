@@ -24,3 +24,23 @@ jobs:
       # local benchmark corpora skip themselves.
       - run: uv run python -m pytest -q
       - run: uv run python scripts/validate_mcp_tools.py --skip-semantic --output mcp-validation.json
+
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv build
+      # Install the built wheel into a fresh environment and check the entry point.
+      - run: |
+          uv venv /tmp/wheel-env
+          VIRTUAL_ENV=/tmp/wheel-env uv pip install dist/*.whl
+          /tmp/wheel-env/bin/developer-toolkit-mcp --version
+          /tmp/wheel-env/bin/developer-toolkit-mcp --help
+      # Known-vulnerability check of the locked dependencies (package names and
+      # versions are sent to the advisory database; no source code is uploaded).
+      - run: |
+          uv export --frozen --no-emit-project --no-hashes -o /tmp/requirements.txt
+          uvx --from pip-audit pip-audit -r /tmp/requirements.txt --no-deps --disable-pip --progress-spinner off
