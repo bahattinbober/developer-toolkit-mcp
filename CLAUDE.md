@@ -87,8 +87,12 @@ uv run python -m pytest -q
   `-P`/`PYTHONSAFEPATH=1` (never import from the workspace cwd).
 - `security/secure_open.read_workspace_bytes` — bounded race-free read; used
   by `analyze_project` (64 MiB total cap) and the dependency graph.
-- Root `server.py` is a legacy prototype (hard-coded OpenJarvis path); not
-  used by `scripts/run_mcp.sh`.
+- `legacy/prototype_server.py` (moved from the root in Stage 37) is the
+  first prototype (hard-coded OpenJarvis path); not used, tested or packaged.
+- CLI (Stage 37): `developer-toolkit-mcp --help/--version`; configuration
+  errors print one line to stderr and exit 2 (`tests/test_cli.py`).
+- License: Apache-2.0 (`LICENSE`, canonical text); third-party excerpts in
+  benchmark files are covered by `THIRD_PARTY_NOTICES.md`.
 
 ## Benchmarks (benchmarks/)
 
@@ -193,12 +197,20 @@ PYTHONPATH=src:benchmarks uv run python benchmarks/run_grounded_evaluation.py \
   --label <label> --output benchmarks/results/grounded-dev-<label>-<date>.json
 ```
 
-## Latest phase — Stage 35–36 (branch `release/stage35-productization`, not pushed)
+## Latest phase — Stage 37 release gate (branch `release/stage37-gate`, not pushed)
+
+- Handover `FINAL_STAGE37_RELEASE_HANDOVER_TR.md`; checklist
+  `STAGE37_RELEASE_CHECKLIST.md`; publication guide `GITHUB_PUBLICATION_GUIDE_TR.md`.
+- Release work only: license, claim corrections, demo ground truth
+  (`docs/DEMO.md`), dependency/secret scans, packaging, CI package job. No new
+  benchmarks, datasets or retrieval changes.
+
+## Previous phase — Stage 35–36 (branch `release/stage35-productization`, not pushed)
 
 - Handover `FINAL_STAGE35_36_HANDOVER_TR.md`; reports `STAGE35_*_TR.md`;
   owner guide `OWNER_TECHNICAL_GUIDE_TR.md`; English docs in `docs/`.
 - Version 1.1.0rc1 (not tagged). Decision B (public RC with documented
-  limitations) — blocked on the owner choosing a license (none exists).
+  limitations); license adopted in Stage 37 (Apache-2.0).
 - Stage 35 fresh set `benchmarks/grounded_tasks_stage35_eval.json` (httpx,
   Starlette, Click wheel snapshots under `~/AI/corpora/`), FROZEN and used
   once (protocol `STAGE35_EVALUATION_PROTOCOL_TR.md`). Do not tune on it.

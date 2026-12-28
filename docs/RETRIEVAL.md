@@ -58,23 +58,31 @@ tokens, plus about 1 000–1 500 characters of JSON metadata.
 
 ## Why RRF is the default
 
-Evidence item recall (share of labelled evidence regions with ≥ 50 % of
-their lines in the 12 000-character package), from `benchmarks/results/stage33/`:
+Evidence item recall is the share of labelled evidence regions with at least
+50 % of their lines in the 12 000-character package. Sources:
+`benchmarks/results/stage33/offline-*.json` and
+`benchmarks/results/stage35/offline-confirm-20261227.json`.
 
-| Ranking | Stage 33 dev (20) | Stage 33 validation (10) | Stage 33 held-out (30) |
-|---|---|---|---|
-| BM25 | 0.579 | 0.558 | 0.458 |
-| Semantic (previous default) | 0.608 | 0.550 | 0.506 |
-| **RRF (current default)** | **0.654** | **0.583** | **0.572** |
+| Ranking | Stage 33 dev (20) | Stage 33 validation (10) | Stage 33 held-out (30) | Stage 35 evaluation (30) |
+|---|---|---|---|---|
+| BM25 | 0.579 | 0.558 | 0.458 | 0.434 |
+| Semantic (previous default) | 0.608 | 0.550 | 0.506 | **0.571** |
+| **RRF (current default)** | **0.654** | **0.583** | **0.572** | 0.509 |
 
-RRF was better than semantic-only ranking on all three sets. Results on the
-Stage 35 evaluation set are in [Benchmarks](BENCHMARKS.md). In absolute
-terms, retrieval is far from complete: roughly 40 % of the labelled evidence
-does not fit in a 12 000-character package.
+RRF was better than semantic-only ranking on the three Stage 33 sets. On the
+fresh Stage 35 set it was worse: −0.06, paired 95 % CI −0.16 … +0.03, not
+significant. RRF still ranked the first relevant symbol higher there (MRR
+0.561 vs 0.479). RRF remains the default because it was better on more sets
+and needs no extra model call. It is **not** better on every repository, and
+`method="semantic"` remains available.
+
+In absolute terms, retrieval is far from complete. The target was 0.75, and
+no configuration reached it: 40–50 % of the labelled evidence does not fit
+in a 12 000-character package.
 
 ## Measured and rejected alternatives
 
-All on the Stage 33 sets (`STAGE33_RETRIEVAL_OPTIMIZATION_TR.md`):
+On the Stage 33 sets unless noted (`STAGE33_RETRIEVAL_OPTIMIZATION_TR.md`):
 
 | Idea | Result |
 |---|---|
@@ -82,7 +90,7 @@ All on the Stage 33 sets (`STAGE33_RETRIEVAL_OPTIMIZATION_TR.md`):
 | Smaller chunks / more chunks | +0.02 on development, −0.05 on validation. Rejected. |
 | Suffix stemming, identifier list, window fusion | No gain or worse. Rejected. |
 | Deterministic multi-step follow-up retrieval | Neutral on development, +0.04 on validation, held-out 0.453. Rejected. |
-| Local-LLM query expansion (Stage 33 "H") | +0.07 on validation; on held-out equal to RRF at 12k (0.564 vs 0.572), better at 8k, worse at 24k; costs one model call per query. Kept only as a benchmark configuration (`benchmarks/stage33_retrieval.py`), not in the product. |
+| Local-LLM query expansion (Stage 33 "H") | +0.07 on validation; on the Stage 33 held-out set equal to RRF at 12k (0.564 vs 0.572), better at 8k, worse at 24k; on the Stage 35 set better (0.589 vs 0.509). Costs one model call per query. Kept only as a benchmark configuration (`benchmarks/stage33_retrieval.py`), not in the product. |
 
 ## Limitations
 

@@ -1,7 +1,7 @@
 # Developer Intelligence Toolkit
 
-A local-first MCP code intelligence server that helps resource-constrained
-local language models retrieve relevant Python repository context efficiently.
+A local-first MCP code intelligence server that helps small local language
+models retrieve relevant Python repository context more efficiently.
 
 One tool call, `get_task_context`, turns a natural-language question into a
 bounded package of line-numbered source excerpts. The excerpts are ranked by
@@ -12,19 +12,26 @@ instance, which computes the embeddings.
 
 > **Status: release candidate (v1.1.0rc1).**
 >
-> Measured benefits so far:
-> - **Narrow setting:** a 4B local model in an agent loop processed far fewer
->   tokens per typical task with the toolkit (median −84 % in two
->   evaluations). Answer quality improved in one evaluation and was unchanged
->   in the other.
-> - **No benefit:** Claude Code, which already has strong built-in file tools.
+> What has been measured so far:
+> - **Where it helped.** A 4B local model (`qwen3.5:4b`) in an agent loop on
+>   Python repositories. With the toolkit it processed fewer tokens: median
+>   per task −84 % in two evaluations; total over the tasks −45 % on the newer
+>   set. Some tasks used more tokens with the toolkit. Answer quality improved
+>   in one evaluation and was unchanged in the other; non-inferiority was not
+>   established.
+> - **Where it did not help.** No benefit was shown for an 8B model
+>   (`qwen3:8b`), which rarely called tools, or for Claude Code, which already
+>   has strong built-in file tools.
+> - **What is still missing.** The retrieval quality target was not reached,
+>   and human review of the answers has not been done yet.
 >
 > Read [Results](#results) and [Limitations](#limitations) before relying on it.
 
 ## Who it is for
 
-- Small local models (about 4–8B parameters, 16k context) answering questions
-  about a Python repository. A context window this small fills up quickly when
+- Small local models answering questions about a Python repository. The
+  benefit was measured with a 4B model and a 16k context; an 8B model showed
+  no measurable benefit. A context window this small fills up quickly when
   the model greps and reads files on its own.
 - MCP clients that have no built-in repository search or file reading.
 - People who want bounded, read-only, workspace-confined code access for an
@@ -117,6 +124,11 @@ Response (abridged: first 4 of 13 chunks, `code` shortened, other fields omitted
 
 The same demo also shows a real limitation. The module-level constant
 `MAX_ATTEMPTS = 4` is not part of any function, so it is not in the package.
+The correct answer, verified by running the code, is 4 attempts: the first
+plus 3 retries. In the recorded run, both `qwen3.5:4b` answers got the count
+wrong, the one from native evidence as well as the one from the context
+package. See [docs/DEMO.md](docs/DEMO.md) for the ground truth and an
+annotated run.
 
 ## Tools
 
@@ -169,15 +181,20 @@ described in [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
 **Small local agent, Stage 33.** Setup: `qwen3.5:4b`, 16k context, 10-turn
 budget, 30 frozen held-out tasks on 3 Python repositories, one paired run per
-task. The baseline is strong native tools: list_dir, glob, regex grep and
-line-range read. Adding an RRF context tool to the native tools changed the
-following:
-- **Median processed tokens:** 36 122 → 5 937, about 83 % fewer.
+task. The baseline was native tools: list_dir, glob, grep and line-range
+read. Its `grep` treated patterns literally unless `regex=true` was passed (see
+the sensitivity run below). Adding an RRF context tool to the native tools
+changed the following:
+- **Median processed tokens:** 36 122 → 5 937, about 84 % fewer.
 - **Keyword-based claim coverage:** 0.63 → 0.78 (paired 95 % CI +0.04 … +0.27).
 
-This is a reduction in tokens processed by a local model. It is **not** a
-measured cost or wall-clock saving. The baseline hit the turn limit on 17 of
-30 tasks.
+*Processed tokens* means the prompt and completion tokens of every model
+turn, summed. The prompt is re-processed on each turn. This is a reduction in
+tokens processed by a local model. It is **not** a measured cost or
+wall-clock saving. The baseline hit the turn limit on 17 of 30 tasks. The
+context tool used the benchmark implementation of RRF, which matched the
+production ranking on 20 of 20 development tasks. An experimental variant
+with LLM query rewriting (claim coverage 0.83) is not part of the product.
 
 **Small local agent, Stage 35 (fresh, pre-registered).** The tasks were 30
 new questions on httpx, Starlette and Click. The baseline was strengthened:
@@ -201,8 +218,12 @@ in either condition.
 A post-hoc sensitivity run found and fixed a baseline flaw: the native
 `grep` treated patterns literally, so `a|b` alternations returned nothing.
 With regex enabled by default, the baseline improved (claim coverage 0.867).
-The quality difference stayed the same (−0.02), and the token reduction grew
-(median −89 %, total −51 %). See `STAGE35_FINAL_VALIDATION_TR.md`.
+The quality difference stayed the same (−0.02), and the token reduction grew:
+median −89 %, total −51 %, with 6 of 30 tasks costing more with the toolkit.
+This run reused the same 30 tasks after their results were known. It is a
+sensitivity check, not a new confirmatory evaluation, and the headline
+figures above remain the pre-registered ones. The Stage 33 baseline had the
+same flaw and was not re-run. See `STAGE35_FINAL_VALIDATION_TR.md`.
 
 **Retrieval only.** Metric: evidence-item recall at 12 000 characters, i.e.
 the share of labelled evidence regions that fit in the package. The target
@@ -218,7 +239,8 @@ RRF was better on three of four task sets but not on the fresh Stage 35 set.
 On that set the difference to semantic-only ranking (−0.06, CI −0.16 … +0.03)
 is not significant. `method="semantic"` remains available.
 
-**Claude Code.** Sonnet 5.5, 15 development tasks. Adding the toolkit to
+**Claude Code.** Claude Code with its `sonnet` model alias, 15 development
+tasks. Adding the toolkit to
 Claude Code's built-in tools gave no measured benefit: the toolkit was used
 in 1 of 15 runs, and median input tokens rose by 1.27× because of the extra
 tool schemas.
@@ -227,6 +249,11 @@ tool schemas.
 
 - **Python only.** Module-level constants and non-Python files are not
   indexed.
+- **Savings are not model-independent.** They were shown for one 4B model
+  in one agent harness. They vary by task: some tasks used more tokens. They
+  do not translate one-to-one into cost or latency.
+- **Answer quality is not proven equal or better.** Non-inferiority was not
+  established, and human review is pending (`STAGE35_HUMAN_REVIEW_PACKET.md`).
 - **Tested scope is small.** Task sets were written by LLM agents and checked
   automatically, not by humans. Answer quality is measured with keyword
   proxies and a small local judge. Results come from two local models and six
@@ -255,5 +282,8 @@ Turkish) is kept in the repository root and in `benchmarks/results/`.
 
 ## License
 
-No license file has been chosen yet. Until one is added, all rights are
-reserved by the author.
+Licensed under the [Apache License 2.0](LICENSE).
+
+Benchmark files quote short excerpts of third-party projects. Those excerpts
+remain under their own licenses; see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

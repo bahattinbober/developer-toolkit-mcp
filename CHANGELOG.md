@@ -25,6 +25,9 @@ All notable changes to this project. Versions follow
   notice. An explicit `"semantic"` request still fails.
 
 ### Added
+- Apache License 2.0 (`LICENSE`) and `THIRD_PARTY_NOTICES.md` for the
+  third-party excerpts quoted in benchmark files. Package metadata now
+  declares the license, the README and classifiers.
 - An installable package (hatchling) with a `developer-toolkit-mcp` console
   entry point. `scripts/run_mcp.sh` still works. The sdist contains only the
   source, tests, docs and scripts.

@@ -23,15 +23,21 @@ retrieve relevant Python repository context. Full list of changes in
   a contributing guide and a security policy.
 
 ### Evidence (see `docs/BENCHMARKS.md`)
-- `qwen3.5:4b` agent, two frozen 30-task evaluations: median processed
-  tokens per task were 84 % lower with the tool. Total tokens were 45 % lower
-  on the newer set, where 11 of 30 tasks cost more with the tool.
+- `qwen3.5:4b` agent, two frozen 30-task evaluations. *Processed tokens* are
+  the prompt and completion tokens of all turns.
+  - Median processed tokens per task were 84 % lower with the tool in both
+    evaluations.
+  - Total processed tokens were 50 % lower on the older set and 45 % lower on
+    the newer set.
+  - On the newer set, 11 of 30 tasks cost more with the tool.
+  - This is not a cost or latency guarantee.
 - Answer quality improved on the older set of larger repositories and was
   unchanged on the newer set of smaller, well-known libraries. A
   non-inferiority margin of 0.05 was not established.
 - A post-hoc baseline fix: the native `grep` had treated patterns literally.
-  With regex enabled by default, the quality difference stayed the same and
-  the token reduction grew (median −89 %, total −51 %).
+  With regex enabled by default, on the same 30 tasks, the quality difference
+  stayed the same and the token reduction grew (median −89 %, total −51 %).
+  This is a sensitivity check, not a new confirmatory evaluation.
 - `qwen3:8b` mostly answered without tools, so no benefit could be measured.
 - No token savings were measured with Claude Code.
 - Retrieval evidence recall at 12k characters is 0.51–0.57, below the 0.75
@@ -42,8 +48,10 @@ retrieve relevant Python repository context. Full list of changes in
 - Manual index refresh.
 - Weak lexical fallback.
 - Fixed Ollama endpoint.
-- Labels written by LLM agents; no human review yet.
-- **No license chosen yet.**
+- Labels written by LLM agents; human review of answers is pending.
+- Benefit shown for one 4B model only; not established for other models.
+- Licensed under Apache-2.0 (adopted in Stage 37). Third-party excerpts in
+  benchmark files are covered in `THIRD_PARTY_NOTICES.md`.
 
 
 ## v1.0.0rc1 (2026-12-27) — release candidate

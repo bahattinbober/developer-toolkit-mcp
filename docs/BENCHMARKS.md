@@ -59,7 +59,7 @@ single-loop harness. All conditions share these settings:
 
 | Condition | Tools |
 |---|---|
-| N (native) | `list_dir`, `glob`, regex `grep`, line-range `read_file`, `find_definition` |
+| N (native) | `list_dir`, `glob`, `grep` (literal unless `regex=true`; see the sensitivity run), line-range `read_file`, `find_definition` |
 | P (product) | N + `get_task_context` through the production `SemanticService.context` (default RRF, 12 000 characters) |
 | Stage 33 B / E | B = N without `find_definition` and without compaction; E = B + RRF context (benchmark implementation, shown identical to production on 20/20 development tasks) |
 
@@ -105,12 +105,16 @@ Sources: `benchmarks/results/stage33/offline-*.json` and
 
 ### Agent, Stage 33 held-out (`qwen3.5:4b`, 10 turns)
 
-| | B native | E + RRF context |
-|---|---|---|
-| Median processed tokens | 36 122 | 5 937 |
-| Claim coverage | 0.631 | 0.775 |
-| Fabrication proxy | 0.13 | 0.07 |
-| Turn limit reached | 17/30 | — |
+| | B native | E + RRF context | H + RRF with LLM query rewriting (experimental, not in the product) |
+|---|---|---|---|
+| Median processed tokens | 36 122 | 5 937 (−84 %) | 5 994 |
+| Mean processed tokens | 40 977 | 20 614 (−50 %) | 14 418 |
+| Claim coverage | 0.631 | 0.775 (+0.14, CI +0.04 … +0.27) | 0.828 |
+| Fabrication proxy | 0.13 | 0.07 | 0.10 |
+| Turn limit reached | 17/30 | — | — |
+
+E used the benchmark implementation of RRF. H − E was not significant. The
+B baseline had the same literal-`grep` flaw as Stage 35 N and was not re-run.
 
 Source: `benchmarks/results/stage33/agent-holdout-20261227.jsonl`. The
 fabrication proxy of the old A0 default was corrected from 0.13 to 0.10
@@ -153,8 +157,10 @@ Pre-registered criteria:
 a fabrication proxy of 0.77–0.87.
 
 Post-hoc sensitivity run: the native `grep` treated patterns literally,
-and 123 of 219 grep calls (`a|b` patterns) returned nothing. With regex as
-the default (`--regex-grep`):
+and 123 of 219 grep calls (`a|b` patterns) returned nothing. The same 30
+tasks were rerun with regex as the default (`--regex-grep`). The run was
+done after the results were known, so it is a sensitivity check, not an
+independent confirmation:
 
 | Cell | Claim coverage | Median tokens |
 |---|---|---|
