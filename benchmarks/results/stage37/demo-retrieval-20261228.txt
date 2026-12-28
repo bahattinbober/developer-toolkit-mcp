@@ -1,0 +1,19 @@
+Question: When a card payment fails, how many times is it retried, how long does it wait between attempts, and which failures are never retried?
+
+get_task_context returned (method rrf):
+  shop/payments/retry.py:16-28  charge_with_retry
+  shop/payments/retry.py:11-13  backoff
+  shop/payments/gateway.py:3-9  GatewayError
+  shop/payments/gateway.py:15-17  classify
+  shop/payments/gateway.py:21-22  Gateway.__init__
+  shop/payments/gateway.py:24-28  Gateway.charge
+  shop/payments/gateway.py:20-20  Gateway
+  shop/notifications/email.py:6-10  send_receipt
+  shop/orders/checkout.py:6-12  checkout
+  shop/orders/cart.py:21-22  Cart.mark_paid
+  shop/inventory/stock.py:3-6  reserve
+  shop/orders/cart.py:14-20  Cart
+  shop/orders/cart.py:7-10  Item
+
+native   calls=4  characters=  4034  seconds=0.01
+context  calls=1  characters=  4545  seconds=0.57

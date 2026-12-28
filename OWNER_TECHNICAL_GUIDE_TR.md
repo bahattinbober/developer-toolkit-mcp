@@ -84,7 +84,7 @@ RRF(d) = Σ_r  1 / (k + sıra_r(d)),   k = 60
 
 | Belge | Semantik sıra | BM25 sıra | RRF |
 |---|---|---|---|
-| `charge_with_retry` | 3 | 1 | 1/63 + 1/61 = 0,01587 + 0,01639 = **0,03226** |
+| `charge_with_retry` | 3 | 1 | 1/63 + 1/61 = 0,01587 + 0,01639 = **0,03227** |
 | `send_receipt` | 1 | yok | 1/61 = **0,01639** |
 | `backoff` | 5 | 2 | 1/65 + 1/62 = 0,01538 + 0,01613 = **0,03151** |
 
@@ -176,7 +176,7 @@ Belirlenimci tekrarlar (aynı seed ile aynı çıktı) yeni örnek değildir. Bu
 
 30 görevlik held-out sette, `qwen3.5:4b` ve 10 tur sınırıyla:
 
-- **Token:** RRF bağlamlı koşul E'nin medyan işlenen tokenı 5 937, güçlü native B'nin 36 122. Bu yaklaşık **%83 daha az işlenen token** demek.
+- **Token:** RRF bağlamlı koşul E'nin medyan işlenen tokenı 5 937, güçlü native B'nin 36 122. Bu yaklaşık **%84 daha az işlenen token** demek (tam değer %83,6). Toplam tokenda azalma yaklaşık %50 (ortalama 40 977 yerine 20 614). Medyan ile toplam aynı şey değildir: medyan tipik görevi, toplam bütün işi gösterir.
 - **İddia kapsamı:** E 0,775, B 0,631.
 
 Bu sonuç dar bir alanda geçerlidir:
@@ -185,7 +185,9 @@ Bu sonuç dar bir alanda geçerlidir:
 - üç depo,
 - anahtar kelime tabanlı puanlama.
 
-%83 token azalması API maliyetinde %83 tasarruf veya %83 hız demek değildir.
+Medyandaki %84 azalma, API maliyetinde %84 tasarruf veya %84 hız demek değildir.
+
+Sonradan bir kusur bulundu: native taban çizgisinin `grep` aracı desenleri varsayılan olarak literal arıyordu. Bu yüzden `a|b` gibi desenler boş dönüyordu. Stage 33 taban çizgisi bu kusurla ölçüldü ve yeniden çalıştırılmadı.
 
 ## 13a. Stage 35 bu sonucu nasıl sınadı?
 
@@ -316,12 +318,12 @@ Karar: Ürün varsayılanı basit, belirlenimci ve ek model gerektirmeyen RRF. H
    İzole LLM yazar ajanları yazdı. Otomatik doğrulayıcı sembolleri AST ile, aralıkları çapa dizeleriyle ve sabitlenmiş commit'e göre kontrol eder. İnsan doğrulaması yok. Bu açık bir sınırlamadır ve bir insan inceleme paketi hazırlandı.
 8. **Held-out setini nasıl korudunuz?**
    Dosya hash'i bir manifestoda ve bir testte sabit. Erişim için ayrı bir bayrak gerekiyor. Ayar yalnızca dev setinde yapıldı. Stage 33 held-out kullanıldıktan sonra yeni ölçümler için yeni bir set yazıldı.
-9. **%83 token azalması ne anlama geliyor?**
-   O koşullarda (4B model, 10 tur, 30 görev) medyan işlenen token yaklaşık 6 kat az. Maliyet veya hız iddiası değildir.
+9. **%84 token azalması ne anlama geliyor?**
+   O koşullarda (4B model, 30 görev) tipik bir görevde (medyan) işlenen token yaklaşık 6 kat az. Toplam tokendaki azalma daha küçük: Stage 33'te yaklaşık %50, Stage 35'te %45. Bazı görevlerde araç daha pahalıya geldi. Maliyet veya hız iddiası değildir.
 10. **Tur sınırı sonucu çarpıtmış olabilir mi?**
     Kısmen. Stage 35'te native taban 30 turla ölçüldü. Keşif setlerinde 30 tur kapsamı +0,09 artırdı ama tokenı 1,8 katına çıkardı. Yeni sette 10 ile 30 tur eşit çıktı. Token farkı tur bütçesiyle kapanmıyor; doğruluk farkı ise yeni sette zaten yoktu (`STAGE35_BASELINE_FAIRNESS_TR.md`).
 11. **Baseline'ı zayıf bırakmadığınızı nasıl gösterirsiniz?**
-    Regex grep, glob, satır aralıklı okuma, tanım bulma, bağlam budama ve aynı tur bütçesi var. Ayrıca baseline'a daha fazla tur verildi.
+    Glob, grep, satır aralıklı okuma, tanım bulma, bağlam budama ve aynı tur bütçesi var; baseline'a daha fazla tur da verildi. Ama baseline kusursuz değildi: `grep` varsayılan olarak literal arıyordu ve 4B'nin grep çağrılarının yarısından fazlası boş döndü. Bunu kendim buldum ve raporladım. Regex varsayılanıyla yapılan duyarlılık çalıştırmasında doğruluk farkı aynı kaldı, token farkı büyüdü. Ancak bu çalıştırma aynı görevlerle ve sonuçlar bilindikten sonra yapıldı; bağımsız bir doğrulama değildir.
 12. **Belirlenimci tekrarlar neden bağımsız örnek değil?**
     temperature 0 ve sabit seed ile aynı girdi aynı çıktıyı verir. Bağımsız birim görevdir.
 13. **Halüsinasyonu nasıl ölçtünüz?**
@@ -368,3 +370,22 @@ Karar: Ürün varsayılanı basit, belirlenimci ve ek model gerektirmeyen RRF. H
 > "Küçük yerel dil modelleri kod depolarında soru yanıtlarken çok fazla bağlam tüketiyor. Dosyaları tek tek arayıp okuyorlar ve 16k pencereleri çabuk doluyor. Bunun için yerel çalışan bir MCP sunucusu geliştirdim; geliştirmeyi bir yapay zekâ kodlama ajanını yöneterek yaptım. Sunucu bir Python deposundaki her fonksiyon ve sınıfı AST ile çıkarıyor, yerel bir embedding modeliyle anlamsal olarak ve BM25 ile anahtar kelimeyle sıralıyor. Bu iki sıralamayı Reciprocal Rank Fusion ile birleştirip tek çağrıda, karakter bütçesi içinde, satır numaralı kaynak parçaları döndürüyor.
 >
 > Değeri varsaymak yerine ölçtüm. Dondurulmuş ve sonuçlardan önce kayda geçirilmiş test setleri kullandım, güçlü bir native araç taban çizgisi kurdum ve bulguları ham veriden doğruladım. 4 milyar parametreli bir modelle iki ayrı 30 görevlik değerlendirmede, tipik görevde işlenen token yaklaşık %84 azaldı. Daha büyük ve az bilinen depolarda cevap kalitesi de arttı. Daha küçük ve iyi bilinen kütüphanelerde, güçlendirilmiş bir taban çizgisine karşı ise kalite değişmedi; toplam token %45 azaldı ve bazı görevlerde araç daha pahalıya geldi. 8 milyarlık modele genellenemedi, çünkü o model araçları çoğunlukla hiç kullanmadı. Retrieval hedefim olan 0,75'e ulaşmadım ve Claude Code'da tasarruf görülmedi. Bu yüzden ürünü dar ama savunulabilir biçimde konumlandırdım: kaynakları sınırlı yerel modeller ve büyük Python depoları için."
+
+## Ek: Stage 37 — sürüm kapısı (2026-12-28)
+
+**Lisans.** Proje Apache-2.0 ile lisanslandı. `LICENSE` dosyası resmi metnin değiştirilmemiş kopyası. Benchmark dosyalarında üçüncü taraf projelerden (OpenJarvis, Celery, MCP SDK, httpx, Starlette, Click) kod alıntıları var. Bu alıntılar kendi lisanslarına tabi; ayrıntı `THIRD_PARTY_NOTICES.md` dosyasında. Bağımlılıklar pakete gömülmez, kurulumda indirilir.
+
+**Demo.** `docs/DEMO.md` doğru cevabı koddan çıkarıyor ve kodu çalıştırarak doğruluyor: toplam 4 deneme (ilk deneme + 3 yeniden deneme), bekleme süreleri 0,5 s, 1 s ve 2 s. Kayıtlı çalıştırmadaki iki model cevabı da deneme sayısını yanlış söylüyor ve satır numaralarının çoğunu yanlış veriyor. Demo, toolkit'in doğru kodu bulduğunu gösteriyor; modelin doğru cevap verdiğini göstermiyor. Mülakatta bunu açıkça söyleyin.
+
+**Komut satırı.** `developer-toolkit-mcp --help` ve `--version` artık çalışıyor. Eksik veya yanlış yapılandırmada traceback yerine tek satırlık bir hata mesajı çıkıyor (çıkış kodu 2).
+
+**Güvenlik taramaları.**
+- `pip-audit 2.10.1` bilinen bir açık bulmadı.
+- `detect-secrets 1.5.0` Git geçmişinin tamamını taradı; gerçek bir sır bulunmadı.
+- Temiz bir tarama projenin güvenli olduğunu kanıtlamaz; yalnızca bilinen açıkların ve kalıp eşleşmelerinin olmadığını gösterir.
+
+**Mülakatta nasıl anlatılır?** "Ölçtüm, dar bir alanda işe yaradı, sınırlarını da yazdım" çizgisinde kalın.
+- **Güçlü yan:** 4B model ve büyük Python depolarında medyan token azalması iki ayrı değerlendirmede tekrarlandı.
+- **Zayıf yanlar:** 8B modelde ve Claude Code'da fayda görülmedi; retrieval hedefi tutmadı; insan incelemesi henüz yapılmadı.
+- **Kullanılan algoritmalar:** BM25, embedding araması ve RRF yerleşik yöntemlerdir; bu projenin buluşu değildir. Projenin katkısı bunları güvenli, sınırlı ve ölçülmüş bir MCP aracında birleştirmektir.
+
